@@ -231,4 +231,29 @@ describe('dsh-fleet client slots', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it('keeps business Agent controls out of the Fleet console', async () => {
+    vi.stubGlobal('window', { setInterval: vi.fn(() => 1), clearInterval: vi.fn() })
+    vi.stubGlobal('document', { hidden: false })
+    const call = vi.fn(async (channel: string) => {
+      if (channel === '/dsh-fleet') return { ok: true, value: status }
+      return { ok: false, error: { message: 'unexpected call' } }
+    })
+    const ctx = { connection: { rpc: { call } }, slots: {} } as never
+    let component: TestRenderer.ReactTestRenderer | undefined
+    try {
+      await act(async () => {
+        component = TestRenderer.create(<FleetCard ctx={ctx} />)
+        await Promise.resolve()
+      })
+      const toggle = component!.root.findAllByType('button').find(button => button.props['aria-expanded'] === false)
+      await act(async () => { toggle!.props.onClick() })
+      const tabs = component!.root.findAllByProps({ role: 'tab' }).map(button => renderedText(button.props.children))
+      expect(tabs).toEqual(['状态', '更新', '操作'])
+      expect(call.mock.calls.some(([channel]) => channel === '/dsh-agent-platform')).toBe(false)
+    } finally {
+      await act(async () => { component?.unmount() })
+      vi.unstubAllGlobals()
+    }
+  })
 })

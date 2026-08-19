@@ -1,0 +1,38 @@
+# Aibaji Log Reader Delivery Evaluation
+
+Artifact version: 1.0.0
+Evaluation class: release-control and deterministic fact-path acceptance
+
+## Automatic checks
+
+- Config parsing resolves delivery artifact paths and rejects unknown fields.
+- Release identity contains 64-character hashes for source, config, Harness, tools, and all artifacts.
+- Manifest self-hash changes when any protected field changes.
+- Persisted manifest tampering fails controller startup.
+- Promotion cannot skip an environment or pass a missing gate.
+- Benchmark evidence must match release, config, runner, provider, model, and Harness.
+- Production probe must be bound to the release, query production, succeed deterministically, avoid model invocation, and contain a bundle hash.
+- Freeze and rollback preserve history and keep reasons out of the audit payload.
+- Console release mutations require session, exact Origin, and CSRF.
+- A2A behavior remains unchanged.
+
+## Runtime checks
+
+The exact built service must report a valid audit chain and all Agents ready. A new log-reader candidate is created after the final build. Test and build output hashes are recorded. A fresh Benchmark is run under that candidate.
+
+One structured production latest query for app 101 and limit 1 is then submitted. It must complete with:
+
+- executionMode=deterministic;
+- modelInvoked=false;
+- toolCallCount=1;
+- bundleId and bundleSha256 present;
+- task release id equal to the candidate id;
+- no write or external-network capability.
+
+The candidate may be promoted to Shadow after those checks. It must not be promoted to Production in this acceptance unless independent human business review and a real shadow scorecard are separately present.
+
+## Claims allowed
+
+Passing this evaluation proves that deterministic log work can be versioned, gated, audited, promoted to read-only Shadow, frozen, and rolled back.
+
+It does not prove model or Harness superiority, seven-day reliability, unit economics, multi-tenant safety, or production write readiness.

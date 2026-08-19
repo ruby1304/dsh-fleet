@@ -14,7 +14,8 @@ function run(command, args) {
     })
   })
 }
-for (const dir of ['dist-host', 'dist-testing', 'dist-agent', 'dist-client']) await rm(join(root, dir), { recursive: true, force: true })
+const outputDirs = ['dist-host', 'dist-testing', 'dist-agent', 'dist-client', 'dist-platform', 'dist-platform-console']
+for (const dir of outputDirs) await rm(join(root, dir), { recursive: true, force: true })
 await run(join(root, 'node_modules/.bin/tsc'), ['-p', 'tsconfig.json'])
 await run(join(root, 'node_modules/.bin/tsdown'), ['--config', 'tsdown.config.ts'])
 await copyFile(join(root, 'dist-host', 'index.js'), join(root, 'index.mjs'))
@@ -22,4 +23,6 @@ await copyFile(join(root, 'dist-testing', 'testing.js'), join(root, 'testing.mjs
 await copyFile(join(root, 'dist-agent', 'agent.js'), join(root, 'agent.mjs'))
 await copyFile(join(root, 'dist-client', 'client.js'), join(root, 'client.js'))
 await copyFile(join(root, 'dist-client', 'client.js.map'), join(root, 'client.js.map'))
-for (const dir of ['dist-host', 'dist-testing', 'dist-agent', 'dist-client']) await rm(join(root, dir), { recursive: true, force: true })
+await copyFile(join(root, 'dist-platform', 'platform.js'), join(root, 'platform.mjs'))
+await copyFile(join(root, 'dist-platform-console', 'platform-console.js'), join(root, 'platform-console.js'))
+for (const dir of outputDirs) await rm(join(root, dir), { recursive: true, force: true })

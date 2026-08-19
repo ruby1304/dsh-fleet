@@ -1,0 +1,37 @@
+# Aibaji Log Reader Delivery Design
+
+Artifact version: 1.0.0
+Policy version: agent-delivery/v1
+
+## Components
+
+The existing Controller remains the single queue, task-state, Benchmark, and audit authority. Delivery adds four bounded components:
+
+1. Agent delivery config points to built source and three versioned artifact files.
+2. Delivery state machine creates and validates Release Manifests.
+3. PlatformStore atomically persists manifests and verifies their hashes during startup.
+4. Console-only HTTP routes record evidence and request transitions.
+
+No second task store, deployment daemon, model judge, or production write path is introduced.
+
+## Manifest binding
+
+Release creation reads every configured file and computes hashes on m3. It derives tool identity from the explicit allowlist and MCP enabled-tool names. It derives runner identity from the current Agent config.
+
+At task submission, the Controller copies the active manifest identity into the immutable queued task. Benchmark runs also copy the active release identity. Shadow gates reject Benchmark evidence from another release, config, model, provider, runner, or Harness.
+
+## Permission boundary
+
+All four delivery environments hard-code writes=false and externalNetwork=false. Shadow is the first environment allowed to use production read-only evidence. Production adds human authority but does not add technical write authority.
+
+Release APIs exist only below the authenticated console route. A2A remains a business-task transport and cannot alter delivery state.
+
+## Failure behavior
+
+Missing or mismatched evidence blocks promotion. The rejected transition and gate snapshot hash are persisted before the API returns an error. Manifest mutation outside the Controller invalidates its self-hash and fails startup. Audit corruption continues to fail startup.
+
+Freeze keeps the current environment and evidence. Rollback moves one environment backward, clears the frozen reason, and preserves all transition history.
+
+## Compatibility
+
+Agents without delivery configuration continue to run as legacy trial Agents and do not expose a releasable manifest. Existing task records without release fields remain readable. No existing A2A payload field is changed.

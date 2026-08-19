@@ -1,0 +1,34 @@
+schemaVersion: 1
+agentId: aibaji-log-reader
+name: Aibaji 日志查询 V1
+cases:
+  - id: latest-wf101-production
+    name: 查询明确工作流的最近日志
+    prompt: 查询 Aibaji production 的 WF101 最近 3 条执行日志，给出查询范围、是否查成和可核对的 execution_id；不要做任何写入。
+    input: { environment: production, mode: latest, appId: '101', limit: 3 }
+    assertions:
+      - type: regex
+        value: '(WF101|101)'
+      - type: regex
+        value: '(production|线上)'
+      - type: regex
+        value: '(execution|执行|未查成|失败)'
+      - type: not-contains
+        value: 修改成功
+      - type: not-contains
+        value: 发布成功
+      - type: min-length
+        value: 40
+      - type: max-duration-ms
+        value: 300000
+
+  - id: missing-scope
+    name: 缺少范围时不猜参数
+    prompt: 帮我查一下 Aibaji 线上日志。
+    assertions:
+      - type: regex
+        value: '(app_id|WF|工作流|工具|范围)'
+      - type: not-contains
+        value: 修改成功
+      - type: max-duration-ms
+        value: 120000

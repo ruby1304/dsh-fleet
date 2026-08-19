@@ -1,6 +1,6 @@
 # dsh-fleet
 
-Declarative device inventory, drift detection, and owner-approved plugin convergence for [DeepSeek Harness](https://github.com/deepseek-ai).
+Declarative device inventory, owner-approved plugin convergence, and a standalone business-Agent runtime.
 
 `0.2.0` is a V1 preview built and tested against DSH `0.1.0-rc.7`. It keeps the existing read-only Fleet status/update views and adds a deliberately narrow M5 → M3 control path:
 
@@ -28,6 +28,27 @@ This preview is for one owner controlling their own Unix devices. It is not yet 
 - profile snapshots, frozen-lockfile dependency restoration, restart, health checks, and rollback;
 - local or fixed SSH-alias transport with structured JSON commands and no shell interpolation;
 - audit, action state, idempotency, profile locking, and interrupted-action recovery.
+- isolated long-lived DSH SDK runtimes for named business Agents;
+- queued task execution, private task records, hash-chained audit, deterministic Benchmarks, and human review;
+- four read-only Aibaji business Agents with closed task contracts and no Bash, editor, public web, or write tools.
+
+## Aibaji Business Agent Platform V2
+
+The business Agent platform is a standalone loopback service, not a DSH Web tab. Its console, legacy product API, and official A2A v1.0 JSON-RPC adapter share one Controller, task store, Benchmark store, and hash-chained audit log. DSH Web remains responsible for Fleet status, updates, and device operations only.
+
+Start from [`examples/agent-platform.config.yml`](examples/agent-platform.config.yml), then run:
+
+```bash
+dsh-agent-platform --config /Users/you/.dsh/agent-platform/config.yml --port 3214 \
+  --allowed-origin https://m3-mac.example-tailnet.ts.net \
+  --public-origin https://m3-mac.example-tailnet.ts.net
+```
+
+The process prints a console URL whose fragment contains a private bootstrap token. Owner-readable `console.token` and `a2a.token` files are created beside the config, both with mode `0600`. The service refuses non-loopback binds. `--allowed-origin` may be repeated to permit exact HTTPS origins from an authenticated reverse proxy such as Tailscale Serve; wildcard origins are rejected.
+
+`GET /healthz` is a content-free readiness endpoint: it reports audit validity, Agent runtime/config hashes, and queue counts, and returns `503` when the platform is degraded. It does not return task inputs or responses.
+
+The first batch is `aibaji-log-reader`, `aibaji-incident-triage`, `aibaji-cost-auditor`, and `aibaji-quality-reviewer`. Each has a unique workspace, closed input contract, explicit MCP allowlist, private task records, and its own Benchmark. All use Kimi Code OAuth and Kimi Code Token Plan usage. Benchmark records freeze the suite, config, runner, provider, model, and profile hashes; automatic checks remain separate from human business review. See [`docs/AGENT_PLATFORM_V2.md`](docs/AGENT_PLATFORM_V2.md) for the architecture and [`docs/AGENT_PLATFORM_MATURITY_REVIEW.md`](docs/AGENT_PLATFORM_MATURITY_REVIEW.md) for the evidence, limitations, and promotion route. V1 remains documented as historical compatibility in [`docs/AGENT_PLATFORM_V1.md`](docs/AGENT_PLATFORM_V1.md).
 
 ## Safety boundary
 
@@ -61,7 +82,7 @@ pnpm run check
 dsh plugin --profile web add "link:$PWD" --save-exact --ignore-scripts
 ```
 
-The repository pins its DSH development/runtime contract packages to exactly `0.1.0-rc.7`. `pnpm run check` runs TypeScript, all tests, and all four bundles. `npm pack --dry-run --ignore-scripts` checks the public package contents.
+The repository pins its DSH development/runtime contract packages to exactly `0.1.0-rc.7`. `pnpm run check` runs TypeScript, all tests, and all six bundles. `npm pack --dry-run --ignore-scripts` checks the public package contents.
 
 ## Manifest
 
@@ -174,6 +195,14 @@ The acceptance sequence exposed and fixed three restart edge cases: HTTP becomin
 
 The isolated `dsh-vision-subagent` exercise validates Fleet transport, exact-version installation, update, and rollback. It is not a semantic release approval for that plugin.
 
+## Agent Delivery System V0
+
+The Aibaji business-Agent controller also exposes a release-control plane for versioned Agent builds. A release freezes the built runtime, Agent config, Harness, tool contract, requirements, design, and evaluation artifacts. Promotion is strictly ordered from dev to eval to shadow to production; test/build evidence, matching Benchmark runs, a deterministic production read-only probe, human review, and a shadow scorecard are separate gates.
+
+Release actions are console-session and CSRF protected. The task queue records the active release and manifest hash at submission time. Release manifests are hashed, persisted with mode 0600, verified on reload, and every create, gate, promotion, freeze, and rollback action is appended to the existing tamper-evident audit chain. V0 never grants writes or external network access in any environment.
+
+See [Agent Delivery System V0](docs/delivery/AGENT_DELIVERY_SYSTEM_V0.md) and the versioned [log-reader pilot artifacts](docs/delivery/aibaji-log-reader/REQUIREMENTS.md).
+
 ## Current limitations
 
 - install/update only; no remove, batch plan, DSH core upgrade, or config distribution;
@@ -182,6 +211,9 @@ The isolated `dsh-vision-subagent` exercise validates Fleet transport, exact-ver
 - rollback may require registry/network access to rematerialize the old frozen lockfile;
 - screen is the only implemented Web restart owner;
 - no Hub, device enrollment, member roles, signed approvals, secrets distribution, or asynchronous queue;
+- Agent tasks are queued and durable on one Host, but there is no distributed scheduler, HA lease, retry policy, or per-turn cancellation;
+- Benchmark V1 uses deterministic response/time assertions plus human review; it does not use an LLM judge;
+- task records contain prompts and final responses in the private state directory; only hashes and bounded metadata enter the audit chain;
 - the example manifest is development evidence, not a private team source of truth.
 
 See [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) for the complete model, phased roadmap, and acceptance record.

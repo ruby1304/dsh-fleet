@@ -9,24 +9,41 @@
     "./testing": "./testing.mjs",
     "./client": "./client.js",
     "./agent": "./agent.mjs",
+    "./platform": "./platform.mjs",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "bin": {
-    "dsh-fleet-agent": "./agent.mjs"
+    "dsh-fleet-agent": "./agent.mjs",
+    "dsh-agent-platform": "./platform.mjs"
   },
   "files": [
     "index.mjs",
     "testing.mjs",
     "agent.mjs",
+    "platform.mjs",
+    "platform-console.js",
     "client.js",
     "client.js.map",
     "cordis.patch.yml",
     "README.md",
     "CHANGELOG.md",
+    "docs/AGENT_PLATFORM_V1.md",
+    "docs/AGENT_PLATFORM_V2.md",
+    "docs/AGENT_PLATFORM_V2_CONTEXT.md",
+    "docs/delivery",
     "LICENSE",
     "examples/fleet.lock.yaml",
-    "examples/agent.config.json"
+    "examples/agent.config.json",
+    "examples/agent-platform.config.yml",
+    "examples/aibaji-log-reader.kimi-agent.md",
+    "examples/aibaji-log-reader.benchmark.yml",
+    "examples/aibaji-incident-triage.kimi-agent.md",
+    "examples/aibaji-incident-triage.benchmark.yml",
+    "examples/aibaji-cost-auditor.kimi-agent.md",
+    "examples/aibaji-cost-auditor.benchmark.yml",
+    "examples/aibaji-quality-reviewer.kimi-agent.md",
+    "examples/aibaji-quality-reviewer.benchmark.yml"
   ],
   "dsh": {
     "bundle": {
@@ -72,6 +89,16 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@a2a-js/sdk": "1.0.1",
+    "@deepseek-ai/dsh-agent-spine-demo": "0.1.0-rc.7",
+    "@deepseek-ai/dsh-llm-deepseek": "0.1.0-rc.7",
+    "@deepseek-ai/dsh-mcp-client": "0.1.0-rc.7",
+    "@deepseek-ai/dsh-sdk-client": "0.1.0-rc.7",
+    "@deepseek-ai/dsh-sdk-jsonrpc-demo": "0.1.0-rc.7",
+    "@deepseek-ai/dsh-sdk-jsonrpc-server": "0.1.0-rc.7",
+    "@deepseek-ai/dsh-session-checkpoint-policy": "0.1.0-rc.7",
+    "@deepseek-ai/dsh-session-persistence-jsonl": "0.1.0-rc.7",
+    "express": "5.2.1",
     "semver": "^7.8.5",
     "yaml": "^2.8.1"
   },
@@ -80,12 +107,18 @@
     "@deepseek-ai/dsh": "0.1.0-rc.7",
     "@deepseek-ai/dsh-client-connection": "0.1.0-rc.7",
     "@deepseek-ai/dsh-host-apiproxy": "0.1.0-rc.7",
+    "@types/express": "5.0.6",
     "@types/node": "^24.10.0",
     "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.7",
     "@types/react-test-renderer": "18.3.1",
     "@types/semver": "^7.8.0",
+    "lucide-react": "^0.468.0",
     "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.1.0",
     "react-test-renderer": "18.3.1",
+    "remark-gfm": "^4.0.1",
     "tsdown": "^0.22.2",
     "typescript": "^5.9.3",
     "vitest": "^4.0.0"

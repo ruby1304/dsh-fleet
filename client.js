@@ -1168,11 +1168,12 @@ window.__ModuleLoader__.load({
 							role: "tablist",
 							"aria-label": "Fleet 视图",
 							style: {
-								display: "flex",
-								gap: 4,
+								display: "grid",
+								gridTemplateColumns: "repeat(3,minmax(0,1fr))",
+								gap: 3,
 								marginTop: 9,
 								padding: 3,
-								borderRadius: 999,
+								borderRadius: 8,
 								background: SM.bg2
 							},
 							children: [
@@ -1185,10 +1186,10 @@ window.__ModuleLoader__.load({
 								"aria-selected": tab === key,
 								onClick: () => setTab(key),
 								style: {
-									flex: 1,
+									minWidth: 0,
 									minHeight: 28,
 									border: 0,
-									borderRadius: 999,
+									borderRadius: 6,
 									background: tab === key ? SM.fg : "transparent",
 									color: tab === key ? SM.panel : SM.fg2,
 									cursor: "pointer",

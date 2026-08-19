@@ -1,0 +1,152 @@
+schemaVersion: 1
+stateDir: /Users/you/.dsh/agent-platform/state
+agents:
+  - id: aibaji-log-reader
+    name: Aibaji 日志查询
+    description: 只读查询 Aibaji production/test 执行日志，并返回可核对的执行证据。
+    enabled: true
+    taskKind: log-query
+    skills: [log-query, log-coverage, execution-evidence]
+    inputModes: [application/json]
+    outputModes: [text/plain]
+    runner:
+      kind: kimi-code
+      command: /Users/you/.kimi-code/bin/kimi
+      args: []
+      cwd: /Users/you/.dsh/agent-platform/workspaces/aibaji-log-reader
+      kimiHome: /Users/you/.kimi-code
+      agentFile: /Users/you/dev/dsh-fleet/examples/aibaji-log-reader.kimi-agent.md
+      model: kimi-code/k3
+      requestTimeoutMs: 600000
+      envAllowlist:
+        - HOME
+        - PATH
+      allowedTools:
+        - mcp__aibaji-ops__read_logs
+      mcpServers:
+        - name: aibaji-ops
+          command: /usr/bin/python3
+          args:
+            - /Users/you/dev/dsh-aibaji-plugins/bundles/dsh-aibaji-ops/mcp/aibaji_ops_server.py
+          env:
+            AIBAJI_WORKSPACE_ROOT: /Users/you/Local/claude-workspace
+            DSH_AIBAJI_PLUGINS_ROOT: /Users/you/dev/dsh-aibaji-plugins
+            AIBAJI_OPS_ENABLE_WRITE: '0'
+          enabledTools:
+            - read_logs
+          startupTimeoutMs: 300000
+          toolTimeoutMs: 300000
+      autostart: true
+    permissions:
+      mode: read-only
+      externalNetwork: false
+    benchmarkPath: /Users/you/dev/dsh-fleet/examples/aibaji-log-reader.benchmark.yml
+    executionMode: deterministic
+    delivery:
+      sourcePath: /Users/you/dev/dsh-fleet/platform.mjs
+      requirements: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/REQUIREMENTS.md }
+      design: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/DESIGN.md }
+      evaluation: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/EVALUATION.md }
+
+  - id: aibaji-incident-triage
+    name: Aibaji 事故归因
+    description: 根据执行记录或有界时间窗只读判断故障范围、指纹和下一步取证方向。
+    enabled: true
+    taskKind: incident-triage
+    skills: [incident-triage, failure-fingerprint, evidence-summary]
+    inputModes: [application/json]
+    outputModes: [text/plain]
+    runner:
+      kind: kimi-code
+      command: /Users/you/.kimi-code/bin/kimi
+      args: []
+      cwd: /Users/you/.dsh/agent-platform/workspaces/aibaji-incident-triage
+      kimiHome: /Users/you/.kimi-code
+      agentFile: /Users/you/dev/dsh-fleet/examples/aibaji-incident-triage.kimi-agent.md
+      model: kimi-code/k3
+      requestTimeoutMs: 600000
+      envAllowlist: [HOME, PATH]
+      allowedTools: [mcp__aibaji-ops__read_logs]
+      mcpServers:
+        - name: aibaji-ops
+          command: /usr/bin/python3
+          args: [/Users/you/dev/dsh-aibaji-plugins/bundles/dsh-aibaji-ops/mcp/aibaji_ops_server.py]
+          env:
+            AIBAJI_WORKSPACE_ROOT: /Users/you/Local/claude-workspace
+            DSH_AIBAJI_PLUGINS_ROOT: /Users/you/dev/dsh-aibaji-plugins
+            AIBAJI_OPS_ENABLE_WRITE: '0'
+          enabledTools: [read_logs]
+          startupTimeoutMs: 300000
+          toolTimeoutMs: 300000
+      autostart: true
+    permissions: { mode: read-only, externalNetwork: false }
+    benchmarkPath: /Users/you/dev/dsh-fleet/examples/aibaji-incident-triage.benchmark.yml
+
+  - id: aibaji-cost-auditor
+    name: Aibaji 成本审计
+    description: 用有界聚合查询核算节点成本、缓存效果和峰谷流量口径。
+    enabled: true
+    taskKind: cost-audit
+    skills: [cost-audit, cache-economics, traffic-weighting]
+    inputModes: [application/json]
+    outputModes: [text/plain]
+    runner:
+      kind: kimi-code
+      command: /Users/you/.kimi-code/bin/kimi
+      args: []
+      cwd: /Users/you/.dsh/agent-platform/workspaces/aibaji-cost-auditor
+      kimiHome: /Users/you/.kimi-code
+      agentFile: /Users/you/dev/dsh-fleet/examples/aibaji-cost-auditor.kimi-agent.md
+      model: kimi-code/k3
+      requestTimeoutMs: 600000
+      envAllowlist: [HOME, PATH]
+      allowedTools: [mcp__aibaji-ops__sql]
+      mcpServers:
+        - name: aibaji-ops
+          command: /usr/bin/python3
+          args: [/Users/you/dev/dsh-aibaji-plugins/bundles/dsh-aibaji-ops/mcp/aibaji_ops_server.py]
+          env:
+            AIBAJI_WORKSPACE_ROOT: /Users/you/Local/claude-workspace
+            DSH_AIBAJI_PLUGINS_ROOT: /Users/you/dev/dsh-aibaji-plugins
+            AIBAJI_OPS_ENABLE_WRITE: '0'
+          enabledTools: [sql]
+          startupTimeoutMs: 300000
+          toolTimeoutMs: 300000
+      autostart: true
+    permissions: { mode: read-only, externalNetwork: false }
+    benchmarkPath: /Users/you/dev/dsh-fleet/examples/aibaji-cost-auditor.benchmark.yml
+    executionMode: hybrid
+
+  - id: aibaji-quality-reviewer
+    name: Aibaji 生成质量复核
+    description: 对指定执行样本做有界质量复核，输出逐例证据和聚合 badcase。
+    enabled: true
+    taskKind: quality-review
+    skills: [quality-review, badcase-classification, privacy-review]
+    inputModes: [application/json]
+    outputModes: [text/plain]
+    runner:
+      kind: kimi-code
+      command: /Users/you/.kimi-code/bin/kimi
+      args: []
+      cwd: /Users/you/.dsh/agent-platform/workspaces/aibaji-quality-reviewer
+      kimiHome: /Users/you/.kimi-code
+      agentFile: /Users/you/dev/dsh-fleet/examples/aibaji-quality-reviewer.kimi-agent.md
+      model: kimi-code/k3
+      requestTimeoutMs: 600000
+      envAllowlist: [HOME, PATH]
+      allowedTools: [mcp__aibaji-ops__read_logs]
+      mcpServers:
+        - name: aibaji-ops
+          command: /usr/bin/python3
+          args: [/Users/you/dev/dsh-aibaji-plugins/bundles/dsh-aibaji-ops/mcp/aibaji_ops_server.py]
+          env:
+            AIBAJI_WORKSPACE_ROOT: /Users/you/Local/claude-workspace
+            DSH_AIBAJI_PLUGINS_ROOT: /Users/you/dev/dsh-aibaji-plugins
+            AIBAJI_OPS_ENABLE_WRITE: '0'
+          enabledTools: [read_logs]
+          startupTimeoutMs: 300000
+          toolTimeoutMs: 300000
+      autostart: true
+    permissions: { mode: read-only, externalNetwork: false }
+    benchmarkPath: /Users/you/dev/dsh-fleet/examples/aibaji-quality-reviewer.benchmark.yml

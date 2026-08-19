@@ -142,5 +142,7 @@ plugins: []
       deviceId: 'worker', pluginId: 'plugin-a', command: 'anything', argv: ['anything'], spec: 'latest',
     }, new AbortController().signal)
     expect(arbitrary).toMatchObject({ ok: false, error: { message: 'plan payload has unsupported or missing fields' } })
+
+    expect(registrations.has('/dsh-agent-platform')).toBe(false)
   })
 })
