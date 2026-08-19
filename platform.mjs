@@ -10249,6 +10249,15 @@ async function startAgentPlatformHttp(options) {
 	};
 }
 //#endregion
+//#region src/platform/startup-output.ts
+function formatStartupOutput(httpUrl, consoleTokenPath, a2aTokenPath) {
+	return [
+		`Aibaji 业务 Agent: ${httpUrl}/`,
+		`Console token file: ${consoleTokenPath}`,
+		`A2A token file: ${a2aTokenPath}`
+	].join("\n") + "\n";
+}
+//#endregion
 //#region src/platform/cli.ts
 function argument(name, fallback) {
 	const index = process.argv.indexOf(name);
@@ -10303,9 +10312,7 @@ const http = await startAgentPlatformHttp({
 	allowedOrigins,
 	...publicOrigin === void 0 ? {} : { publicOrigin }
 });
-process.stdout.write(`Aibaji 业务 Agent: ${http.url}/#token=${consoleToken}\n`);
-process.stdout.write(`Console token: ${consoleTokenPath}\n`);
-process.stdout.write(`A2A token: ${tokenPath}\n`);
+process.stdout.write(formatStartupOutput(http.url, consoleTokenPath, tokenPath));
 let closing = false;
 const close = async () => {
 	if (closing) return;

@@ -4,6 +4,7 @@ import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { createPlatformService } from './controller.ts'
 import { startAgentPlatformHttp } from './http.ts'
+import { formatStartupOutput } from './startup-output.ts'
 
 function argument(name: string, fallback?: string): string | undefined {
   const index = process.argv.indexOf(name)
@@ -59,9 +60,7 @@ const http = await startAgentPlatformHttp({
   ...(publicOrigin === undefined ? {} : { publicOrigin }),
 })
 
-process.stdout.write(`Aibaji 业务 Agent: ${http.url}/#token=${consoleToken}\n`)
-process.stdout.write(`Console token: ${consoleTokenPath}\n`)
-process.stdout.write(`A2A token: ${tokenPath}\n`)
+process.stdout.write(formatStartupOutput(http.url, consoleTokenPath, tokenPath))
 
 let closing = false
 const close = async (): Promise<void> => {

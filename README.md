@@ -44,7 +44,7 @@ dsh-agent-platform --config /Users/you/.dsh/agent-platform/config.yml --port 321
   --public-origin https://m3-mac.example-tailnet.ts.net
 ```
 
-The process prints a console URL whose fragment contains a private bootstrap token. Owner-readable `console.token` and `a2a.token` files are created beside the config, both with mode `0600`. The service refuses non-loopback binds. `--allowed-origin` may be repeated to permit exact HTTPS origins from an authenticated reverse proxy such as Tailscale Serve; wildcard origins are rejected.
+The process prints the console URL and the paths to owner-readable `console.token` and `a2a.token` files, both with mode `0600`; it never writes either token value to stdout or stderr. A local operator can read `console.token` and use it in the console or in a one-time `#token=...` URL fragment. The service refuses non-loopback binds. `--allowed-origin` may be repeated to permit exact HTTPS origins from an authenticated reverse proxy such as Tailscale Serve; wildcard origins are rejected.
 
 `GET /healthz` is a content-free readiness endpoint: it reports audit validity, Agent runtime/config hashes, and queue counts, and returns `503` when the platform is degraded. It does not return task inputs or responses.
 
