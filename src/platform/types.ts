@@ -205,7 +205,7 @@ export interface AuditEvent {
 
 export interface DeliveryEnvironmentPolicy {
   environment: DeliveryEnvironment
-  dataBoundary: 'synthetic-or-redacted' | 'frozen-fixtures' | 'production-read-only'
+  dataBoundary: 'synthetic-or-redacted' | 'test-or-frozen-fixtures' | 'production-read-only'
   productionData: boolean
   writes: false
   externalNetwork: false

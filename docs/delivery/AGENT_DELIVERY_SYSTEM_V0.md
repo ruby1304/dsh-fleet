@@ -28,7 +28,7 @@ Tasks copy the active release id, manifest hash, and delivery environment when t
 | Environment | Data boundary | Writes | External network | Promotion authority |
 | --- | --- | --- | --- | --- |
 | dev | synthetic or redacted | disabled | disabled | create candidate |
-| eval | frozen fixtures | disabled | disabled | automated evidence gates |
+| eval | test or frozen fixtures | disabled | disabled | automated evidence gates |
 | shadow | production read-only | disabled | disabled | matching Benchmark; production probes run here |
 | production | production read-only | disabled | disabled | Shadow probe, human review, and shadow scorecard |
 
@@ -40,7 +40,7 @@ Promotion is sequential and fail-closed.
 
 Dev to Eval requires versioned artifacts, frozen source, read-only permission, external-network denial, a valid audit chain, passing tests, and a passing build.
 
-Eval to Shadow additionally requires a Benchmark run from the same release/config/model/Harness identity with every automatic case passing. Eval evidence remains synthetic, redacted, or frozen; it cannot query production data.
+Eval to Shadow additionally requires a test-environment or frozen-fixture Benchmark run from the same release/config/model/Harness identity with every automatic case passing. Eval cannot query production data.
 
 After entry to Shadow, a production read-only probe may run. The task and its evidence must both record deliveryEnvironment=shadow, remain bound to the release, execute deterministically with no model invocation, and contain a hashed Evidence Bundle.
 

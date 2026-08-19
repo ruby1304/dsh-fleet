@@ -9,6 +9,7 @@ Evaluation class: release-control and deterministic fact-path acceptance
 - Release identity contains 64-character hashes for source, config, Harness, tools, and all artifacts.
 - Manifest self-hash changes when any protected field changes.
 - Persisted manifest tampering fails controller startup.
+- Structured production-data tasks are rejected while the active release is in Dev or Eval.
 - Promotion cannot skip an environment or pass a missing gate.
 - Benchmark evidence must match release, config, runner, provider, model, and Harness.
 - Production probe must be bound to the release in Shadow, query production, succeed deterministically, avoid model invocation, and contain a bundle hash.
@@ -18,7 +19,7 @@ Evaluation class: release-control and deterministic fact-path acceptance
 
 ## Runtime checks
 
-The exact built service must report a valid audit chain and all Agents ready. A new log-reader candidate is created after the final build. Test and build output hashes are recorded. A fresh Benchmark is run under that candidate.
+The exact built service must report a valid audit chain and all Agents ready. A new log-reader candidate is created after the final build. Test and build output hashes are recorded. A fresh Benchmark using Aibaji test data or frozen fixtures is run under that candidate; it must not query production.
 
 The candidate is promoted from Eval to Shadow using only the matching Benchmark. One structured production latest query for app 101 and limit 1 is then submitted in Shadow. It must complete with:
 

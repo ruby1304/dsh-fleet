@@ -15,7 +15,7 @@ R2. Delivery environments are distinct from the Aibaji data environment and prom
 
 R3. Dev and Eval cannot use production data as release evidence. Shadow and Production remain read-only and cannot use external web tools.
 
-R4. Eval requires passing source tests and build evidence. A matching automatic Benchmark is required before entering Shadow; a production-data probe may run only after the candidate is in Shadow.
+R4. Eval requires passing source tests and build evidence. A matching automatic Benchmark against test data or frozen fixtures is required before entering Shadow; a production-data probe may run only after the candidate is in Shadow.
 
 R5. Production requires a release-bound deterministic production probe created in Shadow, accepted human review, and an independent shadow scorecard. Automatic string assertions alone are insufficient.
 

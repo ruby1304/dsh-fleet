@@ -69,11 +69,11 @@ describe('agent delivery state machine', () => {
     let release = await createReleaseManifest(agent, { version: '1.0.0', sourceRevision: 'fixture-commit', actor: 'test', at: '2026-08-20T00:00:00.000Z' })
     expect(verifyReleaseManifest(release)).toBe(true)
     expect(release.artifacts.map(item => item.kind)).toEqual(['requirements', 'design', 'evaluation'])
-    expect(DELIVERY_ENVIRONMENTS.map(item => [item.environment, item.writes, item.externalNetwork])).toEqual([
-      ['dev', false, false],
-      ['eval', false, false],
-      ['shadow', false, false],
-      ['production', false, false],
+    expect(DELIVERY_ENVIRONMENTS.map(item => [item.environment, item.dataBoundary, item.productionData, item.writes, item.externalNetwork])).toEqual([
+      ['dev', 'synthetic-or-redacted', false, false, false],
+      ['eval', 'test-or-frozen-fixtures', false, false, false],
+      ['shadow', 'production-read-only', true, false, false],
+      ['production', 'production-read-only', true, false, false],
     ])
 
     let attempted = promoteReleaseManifest(release, 'eval', 'test', { auditValid: true })

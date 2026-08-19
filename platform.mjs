@@ -7984,7 +7984,7 @@ const DELIVERY_ENVIRONMENTS = [
 	},
 	{
 		environment: "eval",
-		dataBoundary: "frozen-fixtures",
+		dataBoundary: "test-or-frozen-fixtures",
 		productionData: false,
 		writes: false,
 		externalNetwork: false,
@@ -8530,6 +8530,7 @@ var AgentPlatformController = class AgentPlatformController {
 		const activeRelease = this.store.getActiveRelease(agent.id);
 		const structured = input.data === void 0 ? input.query === void 0 ? void 0 : parseTaskInput("log-query", input.query) : parseTaskInput(agent.taskKind, input.data);
 		if (input.query !== void 0 && agent.taskKind !== "log-query") throw new TypeError("query input is only supported by log-query Agents");
+		if (activeRelease !== void 0 && (activeRelease.environment === "dev" || activeRelease.environment === "eval") && structured?.environment === "production") throw new TypeError(`delivery environment ${activeRelease.environment} cannot submit production-data tasks`);
 		const prompt = structured === void 0 ? input.prompt : buildTaskPrompt(agent, structured);
 		if (typeof prompt !== "string" || prompt.trim().length === 0 || prompt.length > 2e4) throw new TypeError("prompt must contain 1 to 20000 characters");
 		if (source === "a2a" && structured === void 0) throw new TypeError("A2A tasks require structured data");

@@ -218,6 +218,9 @@ export class AgentPlatformController {
       ? input.query === undefined ? undefined : parseTaskInput('log-query', input.query)
       : parseTaskInput(agent.taskKind, input.data)
     if (input.query !== undefined && agent.taskKind !== 'log-query') throw new TypeError('query input is only supported by log-query Agents')
+    if (activeRelease !== undefined && (activeRelease.environment === 'dev' || activeRelease.environment === 'eval') && structured?.environment === 'production') {
+      throw new TypeError(`delivery environment ${activeRelease.environment} cannot submit production-data tasks`)
+    }
     const prompt = structured === undefined ? input.prompt : buildTaskPrompt(agent, structured)
     if (typeof prompt !== 'string' || prompt.trim().length === 0 || prompt.length > 20_000) throw new TypeError('prompt must contain 1 to 20000 characters')
     if (source === 'a2a' && structured === undefined) throw new TypeError('A2A tasks require structured data')

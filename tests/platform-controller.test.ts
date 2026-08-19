@@ -196,6 +196,10 @@ describe('agent platform controller', () => {
     await controller.recordReleaseVerification(release.id, { kind: 'build', status: 'passed', evidenceSha256: '2'.repeat(64), command: 'pnpm build' })
     const evaluated = await controller.promoteRelease(release.id, { environment: 'eval' })
     expect(evaluated).toMatchObject({ environment: 'eval', status: 'trial' })
+    await expect(controller.submit({
+      agentId: 'log-reader',
+      query: { environment: 'production', mode: 'latest', appId: '101', limit: 1 },
+    })).rejects.toThrow('delivery environment eval cannot submit production-data tasks')
 
     await controller.startAgent('log-reader')
     const benchmark = await controller.runBenchmark('log-reader')

@@ -22,7 +22,7 @@ At task submission, the Controller copies the active manifest identity into the 
 
 ## Permission boundary
 
-All four delivery environments hard-code writes=false and externalNetwork=false. Shadow is the first environment allowed to use production read-only evidence. Production adds human authority but does not add technical write authority.
+All four delivery environments hard-code writes=false and externalNetwork=false. The Controller rejects validated structured production-data tasks while the active release is in Dev or Eval. Shadow is the first environment allowed to use production read-only evidence. Production adds human authority but does not add technical write authority.
 
 Release APIs exist only below the authenticated console route. A2A remains a business-task transport and cannot alter delivery state.
 

@@ -18,7 +18,7 @@ export const DELIVERY_POLICY_VERSION = 'agent-delivery/v1' as const
 
 export const DELIVERY_ENVIRONMENTS: DeliveryEnvironmentPolicy[] = [
   { environment: 'dev', dataBoundary: 'synthetic-or-redacted', productionData: false, writes: false, externalNetwork: false, requiresHumanApproval: false },
-  { environment: 'eval', dataBoundary: 'frozen-fixtures', productionData: false, writes: false, externalNetwork: false, requiresHumanApproval: false },
+  { environment: 'eval', dataBoundary: 'test-or-frozen-fixtures', productionData: false, writes: false, externalNetwork: false, requiresHumanApproval: false },
   { environment: 'shadow', dataBoundary: 'production-read-only', productionData: true, writes: false, externalNetwork: false, requiresHumanApproval: false },
   { environment: 'production', dataBoundary: 'production-read-only', productionData: true, writes: false, externalNetwork: false, requiresHumanApproval: true },
 ]
