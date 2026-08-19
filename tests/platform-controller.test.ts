@@ -201,6 +201,8 @@ describe('agent platform controller', () => {
     const benchmark = await controller.runBenchmark('log-reader')
     await eventually(() => controller.snapshot(), value => value.benchmarkRuns[0]?.status === 'completed')
     await controller.reviewBenchmark(benchmark.id, 'accepted', 'fixture human acceptance')
+    const shadow = await controller.promoteRelease(release.id, { environment: 'shadow', benchmarkRunId: benchmark.id })
+    expect(shadow).toMatchObject({ environment: 'shadow', status: 'canary' })
     const probe = await controller.submit({
       agentId: 'log-reader',
       query: { environment: 'production', mode: 'latest', appId: '101', limit: 1 },
@@ -209,14 +211,12 @@ describe('agent platform controller', () => {
     const completedProbe = await eventually(() => controller.getTask(probe.id), value => value?.status === 'succeeded')
     expect(completedProbe).toMatchObject({
       releaseId: release.id,
-      deliveryEnvironment: 'eval',
-      evidence: { executionMode: 'deterministic', modelInvoked: false, releaseId: release.id },
+      deliveryEnvironment: 'shadow',
+      evidence: { executionMode: 'deterministic', modelInvoked: false, releaseId: release.id, deliveryEnvironment: 'shadow' },
     })
 
-    const shadow = await controller.promoteRelease(release.id, { environment: 'shadow', benchmarkRunId: benchmark.id, probeTaskId: probe.id })
-    expect(shadow).toMatchObject({ environment: 'shadow', status: 'canary' })
     await controller.recordReleaseVerification(release.id, { kind: 'shadow-scorecard', status: 'passed', evidenceSha256: '3'.repeat(64) })
-    const production = await controller.promoteRelease(release.id, { environment: 'production' })
+    const production = await controller.promoteRelease(release.id, { environment: 'production', probeTaskId: probe.id })
     expect(production).toMatchObject({ environment: 'production', status: 'production' })
 
     const frozen = await controller.freezeRelease(release.id, 'fixture production regression')

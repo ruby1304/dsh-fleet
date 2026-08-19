@@ -18,7 +18,7 @@ No second task store, deployment daemon, model judge, or production write path i
 
 Release creation reads every configured file and computes hashes on m3. It derives tool identity from the explicit allowlist and MCP enabled-tool names. It derives runner identity from the current Agent config.
 
-At task submission, the Controller copies the active manifest identity into the immutable queued task. Benchmark runs also copy the active release identity. Shadow gates reject Benchmark evidence from another release, config, model, provider, runner, or Harness.
+At task submission, the Controller copies the active manifest identity into the immutable queued task. Benchmark runs also copy the active release identity. Eval-to-Shadow gates reject Benchmark evidence from another release, config, model, provider, runner, or Harness. Production gates reject a production probe unless both its task and evidence were created for the same release in Shadow.
 
 ## Permission boundary
 

@@ -15,9 +15,9 @@ R2. Delivery environments are distinct from the Aibaji data environment and prom
 
 R3. Dev and Eval cannot use production data as release evidence. Shadow and Production remain read-only and cannot use external web tools.
 
-R4. Eval requires passing source tests and build evidence. Shadow requires a matching automatic Benchmark and a release-bound production read-only deterministic probe.
+R4. Eval requires passing source tests and build evidence. A matching automatic Benchmark is required before entering Shadow; a production-data probe may run only after the candidate is in Shadow.
 
-R5. Production requires accepted human review and an independent shadow scorecard. Automatic string assertions alone are insufficient.
+R5. Production requires a release-bound deterministic production probe created in Shadow, accepted human review, and an independent shadow scorecard. Automatic string assertions alone are insufficient.
 
 R6. Every queued task records the active release id, manifest hash, and delivery environment.
 
@@ -33,7 +33,8 @@ R10. The pilot never gains MIS or workflow write authority, arbitrary SQL, shell
 
 - Manifest tampering prevents platform startup.
 - Promotion with a missing gate is rejected and audited.
-- The exact release can reach Shadow only after tests, build, matching Benchmark, and deterministic production probe pass.
+- The exact release reaches Shadow only after tests, build, and a matching Benchmark pass; no production-data task is used before Shadow.
+- A deterministic production probe must be bound to that release and record deliveryEnvironment=shadow before Production can pass.
 - D0 log queries record modelInvoked=false, toolCallCount=1, and a bundle hash.
 - Production remains blocked while human review or shadow scorecard is absent.
 - Unit, integration, A2A, HTTP, typecheck, build, launchd health, local endpoint, Tailscale endpoint, and a real production read-only query pass.

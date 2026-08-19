@@ -11,7 +11,7 @@ Evaluation class: release-control and deterministic fact-path acceptance
 - Persisted manifest tampering fails controller startup.
 - Promotion cannot skip an environment or pass a missing gate.
 - Benchmark evidence must match release, config, runner, provider, model, and Harness.
-- Production probe must be bound to the release, query production, succeed deterministically, avoid model invocation, and contain a bundle hash.
+- Production probe must be bound to the release in Shadow, query production, succeed deterministically, avoid model invocation, and contain a bundle hash.
 - Freeze and rollback preserve history and keep reasons out of the audit payload.
 - Console release mutations require session, exact Origin, and CSRF.
 - A2A behavior remains unchanged.
@@ -20,16 +20,17 @@ Evaluation class: release-control and deterministic fact-path acceptance
 
 The exact built service must report a valid audit chain and all Agents ready. A new log-reader candidate is created after the final build. Test and build output hashes are recorded. A fresh Benchmark is run under that candidate.
 
-One structured production latest query for app 101 and limit 1 is then submitted. It must complete with:
+The candidate is promoted from Eval to Shadow using only the matching Benchmark. One structured production latest query for app 101 and limit 1 is then submitted in Shadow. It must complete with:
 
 - executionMode=deterministic;
 - modelInvoked=false;
 - toolCallCount=1;
 - bundleId and bundleSha256 present;
 - task release id equal to the candidate id;
+- deliveryEnvironment=shadow on the task and evidence;
 - no write or external-network capability.
 
-The candidate may be promoted to Shadow after those checks. It must not be promoted to Production in this acceptance unless independent human business review and a real shadow scorecard are separately present.
+The candidate must not be promoted to Production in this acceptance unless the Shadow probe, independent human business review, and a real shadow scorecard are separately present.
 
 ## Claims allowed
 

@@ -197,7 +197,7 @@ The isolated `dsh-vision-subagent` exercise validates Fleet transport, exact-ver
 
 ## Agent Delivery System V0
 
-The Aibaji business-Agent controller also exposes a release-control plane for versioned Agent builds. A release freezes the built runtime, Agent config, Harness, tool contract, requirements, design, and evaluation artifacts. Promotion is strictly ordered from dev to eval to shadow to production; test/build evidence, matching Benchmark runs, a deterministic production read-only probe, human review, and a shadow scorecard are separate gates.
+The Aibaji business-Agent controller also exposes a release-control plane for versioned Agent builds. A release freezes the built runtime, Agent config, Harness, tool contract, requirements, design, and evaluation artifacts. Promotion is strictly ordered from dev to eval to shadow to production. Eval-to-Shadow uses frozen test/build evidence and a matching Benchmark only; production data is first allowed for a deterministic read-only probe in Shadow, and that probe, human review, and a shadow scorecard are separate Production gates.
 
 Release actions are console-session and CSRF protected. The task queue records the active release and manifest hash at submission time. Release manifests are hashed, persisted with mode 0600, verified on reload, and every create, gate, promotion, freeze, and rollback action is appended to the existing tamper-evident audit chain. V0 never grants writes or external network access in any environment.
 

@@ -144,7 +144,7 @@ export function evaluateReleaseGates(release: AgentReleaseManifest, context: Gat
     benchmark.harnessSha256 === release.identity.harnessSha256
   const benchmarkPassed = benchmarkIdentity && benchmark?.status === 'completed' && benchmark.summary.total > 0 && benchmark.summary.passed === benchmark.summary.total && benchmark.summary.failed === 0 && benchmark.summary.errors === 0
   const probe = context.probe
-  const probePassed = probe !== undefined && probe.agentId === release.agentId && probe.releaseId === release.id && probe.status === 'succeeded' && probe.input?.environment === 'production' && probe.evidence?.executionMode === 'deterministic' && probe.evidence.modelInvoked === false && probe.evidence.bundleSha256 !== undefined
+  const probePassed = probe !== undefined && probe.agentId === release.agentId && probe.releaseId === release.id && probe.deliveryEnvironment === 'shadow' && probe.status === 'succeeded' && probe.input?.environment === 'production' && probe.evidence?.deliveryEnvironment === 'shadow' && probe.evidence.executionMode === 'deterministic' && probe.evidence.modelInvoked === false && probe.evidence.bundleSha256 !== undefined
   return [
     gate('artifacts.versioned', 'eval', release.artifacts.length === 3 && release.artifacts.every(item => item.version.length > 0 && /^[a-f0-9]{64}$/.test(item.sha256)), 'requirements, design, and evaluation artifacts are versioned and hashed'),
     gate('source.frozen', 'eval', release.sourceRevision.length > 0 && /^[a-f0-9]{64}$/.test(release.identity.sourceSha256), 'source revision and built runtime hash are frozen'),
@@ -154,7 +154,7 @@ export function evaluateReleaseGates(release: AgentReleaseManifest, context: Gat
     gate('verification.build', 'eval', build?.status === 'passed', build === undefined ? 'build evidence is missing' : `latest build evidence is ${build.status}`, build?.id),
     gate('audit.valid', 'eval', context.auditValid, 'tamper-evident audit chain is valid'),
     gate('benchmark.automatic', 'shadow', benchmark === undefined ? undefined : benchmarkPassed, benchmark === undefined ? 'benchmark evidence is missing' : benchmarkPassed ? 'benchmark identity matches and every automatic case passed' : 'benchmark is incomplete, failed, or does not match this manifest', benchmark?.id),
-    gate('probe.production-read-only', 'shadow', probe === undefined ? undefined : probePassed, probe === undefined ? 'production read-only probe is missing' : probePassed ? 'probe used deterministic execution with no model call' : 'probe is not a matching deterministic production read-only task', probe?.id),
+    gate('probe.production-read-only', 'production', probe === undefined ? undefined : probePassed, probe === undefined ? 'shadow production-read-only probe is missing' : probePassed ? 'probe ran in shadow with deterministic execution and no model call' : 'probe is not a matching deterministic production read-only task from shadow', probe?.id),
     gate('benchmark.human-review', 'production', benchmark === undefined ? undefined : benchmark.review.status === 'accepted', benchmark === undefined ? 'human review evidence is missing' : `benchmark human review is ${benchmark.review.status}`, benchmark?.id),
     gate('shadow.scorecard', 'production', scorecard?.status === 'passed', scorecard === undefined ? 'shadow scorecard is missing' : `latest shadow scorecard is ${scorecard.status}`, scorecard?.id),
   ]

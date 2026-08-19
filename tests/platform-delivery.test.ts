@@ -107,6 +107,10 @@ describe('agent delivery state machine', () => {
       summary: { total: 1, passed: 1, failed: 0, errors: 0 },
       review: { status: 'accepted', reviewedAt: '2026-08-20T00:00:03.000Z' },
     }
+
+    attempted = promoteReleaseManifest(release, 'shadow', 'test', { auditValid: true, benchmark })
+    expect(attempted.missing).toEqual([])
+    release = attempted.release
     const probe: PlatformTask = {
       id: 'probe-1',
       agentId: agent.id,
@@ -119,7 +123,7 @@ describe('agent delivery state machine', () => {
       updatedAt: '2026-08-20T00:00:02.000Z',
       releaseId: release.id,
       releaseManifestSha256: release.manifestSha256,
-      deliveryEnvironment: 'eval',
+      deliveryEnvironment: 'shadow',
       evidence: {
         sha256: 'b'.repeat(64),
         eventCount: 1,
@@ -130,14 +134,20 @@ describe('agent delivery state machine', () => {
         bundleId: 'bundle-1',
         bundleSha256: 'c'.repeat(64),
         releaseId: release.id,
+        deliveryEnvironment: 'shadow',
       },
     }
 
-    release = { ...release, benchmarkRunId: benchmark.id, probeTaskId: probe.id }
-    attempted = promoteReleaseManifest(release, 'shadow', 'test', { auditValid: true, benchmark, probe })
-    expect(attempted.missing).toEqual([])
-    release = attempted.release
     release = recordReleaseVerification(release, { kind: 'shadow-scorecard', status: 'passed', evidenceSha256: '3'.repeat(64), recordedBy: 'reviewer' })
+    const probeEvidence = probe.evidence
+    if (probeEvidence === undefined) throw new Error('fixture probe evidence is missing')
+    const evalProbe: PlatformTask = {
+      ...probe,
+      deliveryEnvironment: 'eval',
+      evidence: { ...probeEvidence, deliveryEnvironment: 'eval' },
+    }
+    attempted = promoteReleaseManifest(release, 'production', 'release-manager', { auditValid: true, benchmark, probe: evalProbe })
+    expect(attempted.missing.map(item => item.id)).toEqual(['probe.production-read-only'])
     attempted = promoteReleaseManifest(release, 'production', 'release-manager', { auditValid: true, benchmark, probe })
     expect(attempted.missing).toEqual([])
     release = attempted.release

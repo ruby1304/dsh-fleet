@@ -29,8 +29,8 @@ Tasks copy the active release id, manifest hash, and delivery environment when t
 | --- | --- | --- | --- | --- |
 | dev | synthetic or redacted | disabled | disabled | create candidate |
 | eval | frozen fixtures | disabled | disabled | automated evidence gates |
-| shadow | production read-only | disabled | disabled | matching Benchmark and deterministic probe |
-| production | production read-only | disabled | disabled | human review and shadow scorecard |
+| shadow | production read-only | disabled | disabled | matching Benchmark; production probes run here |
+| production | production read-only | disabled | disabled | Shadow probe, human review, and shadow scorecard |
 
 Delivery environment and Aibaji business-data environment are separate dimensions. V0 does not grant production writes in any delivery environment.
 
@@ -40,9 +40,11 @@ Promotion is sequential and fail-closed.
 
 Dev to Eval requires versioned artifacts, frozen source, read-only permission, external-network denial, a valid audit chain, passing tests, and a passing build.
 
-Eval to Shadow additionally requires a Benchmark run from the same release/config/model/Harness identity with every automatic case passing, plus a successful production read-only task bound to the release with deterministic execution, no model invocation, and a hashed Evidence Bundle.
+Eval to Shadow additionally requires a Benchmark run from the same release/config/model/Harness identity with every automatic case passing. Eval evidence remains synthetic, redacted, or frozen; it cannot query production data.
 
-Shadow to Production additionally requires accepted human Benchmark review and an independently recorded passing shadow scorecard.
+After entry to Shadow, a production read-only probe may run. The task and its evidence must both record deliveryEnvironment=shadow, remain bound to the release, execute deterministically with no model invocation, and contain a hashed Evidence Bundle.
+
+Shadow to Production additionally requires that matching Shadow probe, accepted human Benchmark review, and an independently recorded passing shadow scorecard.
 
 A rejected promotion is persisted and audited with only gate identifiers and hashes. Notes, prompts, task bodies, and freeze reasons are not copied into the audit log.
 
@@ -81,9 +83,9 @@ Release JSON is stored below the private platform state directory. Atomic rename
 3. Record hashes of complete test and build output.
 4. Promote to eval.
 5. Run the configured Benchmark after release creation.
-6. Submit one production read-only structured log query and verify deterministic execution, modelInvoked=false, a single allowed tool call, and an Evidence Bundle hash.
-7. Promote to shadow with the exact Benchmark and probe ids.
-8. Keep production promotion blocked until independent human review and the agreed shadow scorecard exist.
+6. Promote to shadow with the exact matching Benchmark id; do not use production data before this transition.
+7. In Shadow, submit one production read-only structured log query and verify deliveryEnvironment=shadow, deterministic execution, modelInvoked=false, a single allowed tool call, and an Evidence Bundle hash.
+8. Keep production promotion blocked until that Shadow probe, independent human review, and the agreed shadow scorecard exist.
 9. Freeze on any privacy, authority, fabricated-evidence, or identity mismatch.
 10. Roll back one environment while investigation proceeds.
 
