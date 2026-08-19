@@ -58,6 +58,14 @@ describe('deterministic execution adapters', () => {
     expect(result?.finalResponse).toContain('exec-123, exec-456')
   })
 
+  it('asks for bounded scope without a tool or model call when query data is missing', async () => {
+    const agent = await fixture('success')
+    const { query: _query, ...withoutQuery } = task({})
+    const result = await runDeterministicTask(agent, withoutQuery)
+    expect(result).toMatchObject({ executionMode: 'deterministic', modelInvoked: false, toolCallCount: 0, evidenceBundle: { source: { adapter: 'input-validation' }, coverage: { complete: false } } })
+    expect(result?.finalResponse).toMatch(/(app_id|WF|范围)/)
+  })
+
   it('fails closed on an MCP JSON-RPC error', async () => {
     const agent = await fixture('error')
     await expect(runDeterministicTask(agent, task({ environment: 'test', mode: 'coverage', appId: '101', limit: 1 }))).rejects.toThrow('MCP returned no text result')

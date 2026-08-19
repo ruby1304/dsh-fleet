@@ -87,7 +87,11 @@ function logFacts(output: string): Record<string, unknown> {
 
 async function deterministicLog(agent: BusinessAgentConfig, task: PlatformTask, signal?: AbortSignal): Promise<AgentRunResult> {
   const query = task.query
-  if (query === undefined) throw new TypeError('deterministic log execution requires structured query input')
+  if (query === undefined) {
+    const response = '查询范围不足：请提供 app_id（例如 WF101）或 execution_id，并明确 production/test 环境。未执行任何工具调用，也没有进行写入。'
+    const evidence = bundle(agent, {}, { adapter: 'input-validation', version: '1' }, { missing: ['environment', 'app_id_or_execution_id'] }, { requested: 0, returned: 0, complete: false, error: 'query scope missing' }, response)
+    return { finalResponse: response, eventCount: 0, notificationCount: 0, executionMode: 'deterministic', modelInvoked: false, toolCallCount: 0, evidenceBundle: evidence }
+  }
   const args: Record<string, unknown> = { subcommand: query.mode === 'execution' ? 'by-execution' : query.mode, layer: 'scc', mis_env: query.environment, size: query.limit }
   if (query.appId !== undefined) args.app_id = query.appId
   if (query.executionId !== undefined) args.execution_id = query.executionId
