@@ -8550,7 +8550,7 @@ var AgentPlatformController = class AgentPlatformController {
 			...structured === void 0 ? {} : { input: structured },
 			...input.contextId === void 0 ? {} : { a2aContextId: input.contextId },
 			...input.message === void 0 ? {} : { a2aMessage: input.message },
-			...input.query === void 0 ? {} : { query: parseLogQuery(input.query) },
+			...agent.taskKind === "log-query" && structured !== void 0 ? { query: parseLogQuery(structured) } : {},
 			prompt,
 			status: "queued",
 			statusHistory: [{

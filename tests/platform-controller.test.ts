@@ -144,6 +144,20 @@ describe('agent platform controller', () => {
     await controller.close()
   })
 
+  it('normalizes structured log data into the executable query field', async () => {
+    const { configPath } = await fixture()
+    const controller = await AgentPlatformController.create(configPath, new FakeRunner())
+    const queued = await controller.submit({
+      agentId: 'log-reader',
+      data: { environment: 'production', mode: 'latest', appId: '101', limit: 3 },
+    })
+    expect(queued).toMatchObject({
+      input: { environment: 'production', mode: 'latest', appId: '101', limit: 3 },
+      query: { environment: 'production', mode: 'latest', appId: '101', limit: 3 },
+    })
+    await controller.close()
+  })
+
   it('runs deterministic benchmark assertions and leaves human review pending', async () => {
     const { configPath } = await fixture()
     const controller = await AgentPlatformController.create(configPath, new FakeRunner())

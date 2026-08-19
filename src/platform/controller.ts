@@ -257,7 +257,9 @@ export class AgentPlatformController {
       ...(structured === undefined ? {} : { input: structured }),
       ...(input.contextId === undefined ? {} : { a2aContextId: input.contextId }),
       ...(input.message === undefined ? {} : { a2aMessage: input.message }),
-      ...(input.query === undefined ? {} : { query: parseLogQuery(input.query) }),
+      ...(agent.taskKind === 'log-query' && structured !== undefined
+        ? { query: parseLogQuery(structured) }
+        : {}),
       prompt,
       status: 'queued',
       statusHistory: [{ status: 'queued', at: createdAt }],
