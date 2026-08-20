@@ -15,6 +15,8 @@
 - 控制台已展示 Agent 执行模式、模型是否调用、工具调用数和 Evidence Bundle 标识；Playwright 桌面/`393x852` 手机回归无布局阻断。
 - 当前代码验证：`pnpm typecheck` 通过，Vitest `21` 个文件、`132` 个测试通过，六个构建目标通过；重启后 healthz 200、审计有效、四个 Agent ready，A2A registry 返回四个 Agent Card。
 
+工具契约另有版本边界：`dsh-aibaji-plugins` 的 `read_logs` 参数映射和模式化必填校验已在 `86df83b` 修正并通过 6 个测试，但该提交晚于当前 Shadow manifest。它必须进入下一份 release manifest，并重新跑 Eval/Shadow 证据，不能回写成当前 release 已验收。
+
 ## 尚未完成的部分
 
 1. 评测设计中的 B0/O1 完整对照尚未执行。还缺两个目标 Agent 各 6 个 case、两种路径、每 case 三次重复的 72 次结果，以及结构化 hard gate 和盲审记录。
