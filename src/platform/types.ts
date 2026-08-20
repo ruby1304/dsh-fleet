@@ -302,6 +302,7 @@ export interface AgentSummary {
   permissionMode: 'read-only'
   externalNetwork: false
   taskKind: BusinessTaskKind
+  executionMode: 'agent' | 'hybrid' | 'deterministic'
   skills: string[]
   inputModes: Array<'application/json' | 'text/plain'>
   outputModes: Array<'application/json' | 'text/plain'>

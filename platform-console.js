@@ -29608,6 +29608,11 @@ function statusLabel(status) {
 		error: "异常"
 	}[status] ?? status;
 }
+function executionModeLabel(mode) {
+	if (mode === "deterministic") return "确定性";
+	if (mode === "hybrid") return "混合";
+	return "Agent";
+}
 function Status({ value }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 		className: `status ${value}`,
@@ -30216,20 +30221,28 @@ function TaskResult({ task }) {
 						className: "evidence-item",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "evidence-label",
-							children: "事件"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "evidence-value num",
-							children: task.evidence.eventCount
+							children: "执行模式"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "evidence-value",
+							children: [
+								executionModeLabel(task.evidence.executionMode),
+								" · 模型",
+								task.evidence.modelInvoked === false ? "未调用" : task.evidence.modelInvoked === true ? "已调用" : "未知"
+							]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "evidence-item",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "evidence-label",
-							children: "通知"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							children: "工具 / 证据包"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "evidence-value num",
-							children: task.evidence.notificationCount
+							children: [
+								task.evidence.toolCallCount ?? "-",
+								" · ",
+								short(task.evidence.bundleId, 12)
+							]
 						})]
 					})
 				]
@@ -30429,19 +30442,25 @@ function TasksView({ tasks, selectedId, onSelect }) {
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "detail-label",
-							children: "证据摘要"
+							children: "执行与证据"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "detail-value mono",
-							children: selected.evidence.sha256
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "detail-value",
+							children: [
+								executionModeLabel(selected.evidence.executionMode),
+								" · 模型",
+								selected.evidence.modelInvoked === false ? "未调用" : selected.evidence.modelInvoked === true ? "已调用" : "未知"
+							]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "row-sub num",
 							children: [
-								selected.evidence.eventCount,
-								" events · ",
-								selected.evidence.notificationCount,
-								" notifications"
+								"工具 ",
+								selected.evidence.toolCallCount ?? "-",
+								" · bundle ",
+								selected.evidence.bundleId ?? "-",
+								" · hash ",
+								selected.evidence.bundleSha256 ?? selected.evidence.sha256
 							]
 						})
 					]
@@ -30981,6 +31000,8 @@ function ConsoleApp({ initialCsrf }) {
 							children: [
 								agent.permissionMode === "read-only" ? "只读权限" : agent.permissionMode,
 								" · ",
+								executionModeLabel(agent.executionMode),
+								"执行 · ",
 								agent.queuedTasks,
 								" 排队 · ",
 								agent.runningTasks,

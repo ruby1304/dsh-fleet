@@ -628,6 +628,7 @@ export class AgentPlatformController {
         permissionMode: agent.permissions.mode,
         externalNetwork: agent.permissions.externalNetwork,
         taskKind: agent.taskKind,
+        executionMode: agent.executionMode,
         skills: agent.skills,
         inputModes: agent.inputModes,
         outputModes: agent.outputModes,

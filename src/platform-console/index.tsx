@@ -179,6 +179,12 @@ function statusLabel(status: string): string {
   return labels[status] ?? status
 }
 
+function executionModeLabel(mode?: string): string {
+  if (mode === 'deterministic') return '确定性'
+  if (mode === 'hybrid') return '混合'
+  return 'Agent'
+}
+
 function Status({ value }: { value: string }): React.JSX.Element {
   return <span className={`status ${value}`}>{statusLabel(value)}</span>
 }
@@ -387,8 +393,8 @@ function TaskResult({ task }: { task: PlatformTask | undefined }): React.JSX.Ele
       task.finalResponse !== undefined ? <div className="result-content"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml components={{ a: ({ children }) => <span>{children}</span>, img: ({ alt }) => <span>{alt}</span> }}>{task.finalResponse}</ReactMarkdown></div> : <div className="result-empty"><div><div className="empty-icon">{task.status === 'running' ? <LoaderCircle size={20} /> : <Clock3 size={20} />}</div>{task.status === 'running' ? '正在读取业务日志' : '任务已进入队列'}</div></div>}
     {task.evidence !== undefined && <div className="evidence">
       <div className="evidence-item"><div className="evidence-label">结果 SHA-256</div><div className="evidence-value mono" title={task.evidence.sha256}>{task.evidence.sha256}</div></div>
-      <div className="evidence-item"><div className="evidence-label">事件</div><div className="evidence-value num">{task.evidence.eventCount}</div></div>
-      <div className="evidence-item"><div className="evidence-label">通知</div><div className="evidence-value num">{task.evidence.notificationCount}</div></div>
+      <div className="evidence-item"><div className="evidence-label">执行模式</div><div className="evidence-value">{executionModeLabel(task.evidence.executionMode)} · 模型{task.evidence.modelInvoked === false ? '未调用' : task.evidence.modelInvoked === true ? '已调用' : '未知'}</div></div>
+      <div className="evidence-item"><div className="evidence-label">工具 / 证据包</div><div className="evidence-value num">{task.evidence.toolCallCount ?? '-'} · {short(task.evidence.bundleId, 12)}</div></div>
     </div>}
   </div>
 }
@@ -418,7 +424,7 @@ function TasksView({ tasks, selectedId, onSelect }: { tasks: PlatformTask[]; sel
         <div className="detail-section"><div className="detail-label">创建 / 耗时</div><div className="detail-value num">{time(selected.createdAt)} · {duration(selected.durationMs)}</div></div>
         {(selected.input !== undefined || selected.query !== undefined) && <div className="detail-section"><div className="detail-label">结构化输入</div><pre className="detail-pre">{JSON.stringify(selected.input ?? selected.query, null, 2)}</pre></div>}
         {selected.finalResponse !== undefined && <div className="detail-section"><div className="detail-label">结果</div><pre className="detail-pre">{selected.finalResponse}</pre></div>}
-        {selected.evidence !== undefined && <div className="detail-section"><div className="detail-label">证据摘要</div><div className="detail-value mono">{selected.evidence.sha256}</div><div className="row-sub num">{selected.evidence.eventCount} events · {selected.evidence.notificationCount} notifications</div></div>}
+        {selected.evidence !== undefined && <div className="detail-section"><div className="detail-label">执行与证据</div><div className="detail-value">{executionModeLabel(selected.evidence.executionMode)} · 模型{selected.evidence.modelInvoked === false ? '未调用' : selected.evidence.modelInvoked === true ? '已调用' : '未知'}</div><div className="row-sub num">工具 {selected.evidence.toolCallCount ?? '-'} · bundle {selected.evidence.bundleId ?? '-'} · hash {selected.evidence.bundleSha256 ?? selected.evidence.sha256}</div></div>}
         {selected.error !== undefined && <div className="detail-section"><div className="detail-label">错误</div><div className="detail-value" style={{ color: TOKENS.accent }}>{selected.error}</div></div>}
       </>}</div>
     </div>
@@ -546,7 +552,7 @@ function ConsoleApp({ initialCsrf }: { initialCsrf: string }): React.JSX.Element
       {error !== undefined && <div className="error-banner"><CircleAlert size={17} /><span>{error}</span><button onClick={() => setError(undefined)}>关闭</button></div>}
       {snapshot?.configError !== undefined && <div className="error-banner"><CircleAlert size={17} /><span>{snapshot.configError}</span></div>}
       {agent !== undefined && <div className="panel" style={{ marginBottom: 14 }}><div className="panel-head">
-        <div><div className="panel-title"><LockKeyhole size={16} />{agent.name}</div><div className="panel-note" style={{ marginTop: 5 }}>{agent.permissionMode === 'read-only' ? '只读权限' : agent.permissionMode} · {agent.queuedTasks} 排队 · {agent.runningTasks} 执行中</div></div>
+        <div><div className="panel-title"><LockKeyhole size={16} />{agent.name}</div><div className="panel-note" style={{ marginTop: 5 }}>{agent.permissionMode === 'read-only' ? '只读权限' : agent.permissionMode} · {executionModeLabel(agent.executionMode)}执行 · {agent.queuedTasks} 排队 · {agent.runningTasks} 执行中</div></div>
         <div className="actions" style={{ marginTop: 0 }}><select className="input" aria-label="选择 Agent" value={agent.id} onChange={event => setSelectedAgentId(event.target.value)}>{snapshot?.agents.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select><Status value={agent.runtime} />{agent.runtime === 'stopped' || agent.runtime === 'failed' ? <button className="button primary" disabled={mutating} onClick={() => void mutateAgent('start')}><Play size={15} />启动</button> : <button className="button" disabled={mutating || agent.runtime === 'busy'} onClick={() => void mutateAgent('stop')}><Square size={14} />停止</button>}</div>
       </div>{agent.lastError !== undefined && <div className="error-banner" style={{ margin: 14 }}><CircleAlert size={16} /><span>{agent.lastError}</span></div>}</div>}
       {snapshot === undefined ? <div className="panel"><div className="result-empty"><div><div className="empty-icon"><LoaderCircle size={20} /></div>正在载入控制台</div></div></div> : <>
