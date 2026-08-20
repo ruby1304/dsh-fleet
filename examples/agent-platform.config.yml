@@ -44,9 +44,12 @@ agents:
     executionMode: deterministic
     delivery:
       sourcePath: /Users/you/dev/dsh-fleet/platform.mjs
-      requirements: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/REQUIREMENTS.md }
-      design: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/DESIGN.md }
-      evaluation: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/EVALUATION.md }
+      toolImplementations:
+        - name: aibaji-ops-mcp
+          path: /Users/you/dev/dsh-aibaji-plugins/bundles/dsh-aibaji-ops/mcp/aibaji_ops_server.py
+      requirements: { version: 1.1.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/REQUIREMENTS.md }
+      design: { version: 1.1.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/DESIGN.md }
+      evaluation: { version: 1.1.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-log-reader/EVALUATION.md }
 
   - id: aibaji-incident-triage
     name: Aibaji 事故归因

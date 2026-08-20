@@ -1,12 +1,13 @@
 # Aibaji Log Reader Delivery Evaluation
 
-Artifact version: 1.0.0
+Artifact version: 1.1.0
 Evaluation class: release-control and deterministic fact-path acceptance
 
 ## Automatic checks
 
 - Config parsing resolves delivery artifact paths and rejects unknown fields.
-- Release identity contains 64-character hashes for source, config, Harness, tools, and all artifacts.
+- Release identity contains 64-character hashes for source, config, Harness, the aggregate tool contract, each declared tool implementation, and all artifacts.
+- Mutating a declared tool implementation changes both its implementation SHA-256 and the aggregate tool contract SHA-256.
 - Manifest self-hash changes when any protected field changes.
 - Persisted manifest tampering fails controller startup.
 - Structured production-data tasks are rejected while the active release is in Dev or Eval.

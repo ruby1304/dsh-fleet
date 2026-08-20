@@ -53,6 +53,7 @@ export interface DeliveryArtifactConfig {
 
 export interface AgentDeliveryConfig {
   sourcePath: string
+  toolImplementations: Array<{ name: string; path: string }>
   requirements: DeliveryArtifactConfig
   design: DeliveryArtifactConfig
   evaluation: DeliveryArtifactConfig
@@ -265,6 +266,7 @@ export interface AgentReleaseManifest {
     configSha256: string
     harnessSha256: string
     toolContractSha256: string
+    toolImplementations?: Array<{ name: string; path: string; sha256: string }>
     runnerKind: AgentRunnerConfig['kind']
     provider: string
     model: string

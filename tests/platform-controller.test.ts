@@ -95,6 +95,8 @@ agents:
     benchmarkPath: ${join(dir, 'benchmark.yml')}
     delivery:
       sourcePath: ${join(dir, 'runtime.mjs')}
+      toolImplementations:
+        - { name: fixture-runtime, path: ${join(dir, 'cordis.yml')} }
       requirements: { version: 1.0.0, path: ${join(dir, 'requirements.md')} }
       design: { version: 1.0.0, path: ${join(dir, 'design.md')} }
       evaluation: { version: 1.0.0, path: ${join(dir, 'evaluation.md')} }

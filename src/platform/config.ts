@@ -163,7 +163,7 @@ function parseAgent(value: unknown, index: number, baseDir: string): BusinessAge
   if (outputModes.some(mode => mode !== 'application/json' && mode !== 'text/plain')) throw new TypeError(field + '.outputModes is unsupported')
   const delivery = raw.delivery === undefined ? undefined : (() => {
     const deliveryRaw = record(raw.delivery, field + '.delivery')
-    closed(deliveryRaw, ['sourcePath', 'requirements', 'design', 'evaluation'], field + '.delivery')
+    closed(deliveryRaw, ['sourcePath', 'toolImplementations', 'requirements', 'design', 'evaluation'], field + '.delivery')
     const parseArtifact = (value: unknown, name: string): AgentDeliveryConfig['requirements'] => {
       const artifactRaw = record(value, `${field}.delivery.${name}`)
       closed(artifactRaw, ['version', 'path'], `${field}.delivery.${name}`)
@@ -172,8 +172,23 @@ function parseAgent(value: unknown, index: number, baseDir: string): BusinessAge
         path: absolute(artifactRaw.path, `${field}.delivery.${name}.path`, baseDir),
       }
     }
+    if (!Array.isArray(deliveryRaw.toolImplementations) || deliveryRaw.toolImplementations.length === 0) {
+      throw new TypeError(field + '.delivery.toolImplementations must be a non-empty array')
+    }
+    const toolImplementations = deliveryRaw.toolImplementations.map((value, index) => {
+      const implementationRaw = record(value, `${field}.delivery.toolImplementations[${index}]`)
+      closed(implementationRaw, ['name', 'path'], `${field}.delivery.toolImplementations[${index}]`)
+      return {
+        name: text(implementationRaw.name, `${field}.delivery.toolImplementations[${index}].name`),
+        path: absolute(implementationRaw.path, `${field}.delivery.toolImplementations[${index}].path`, baseDir),
+      }
+    })
+    if (new Set(toolImplementations.map(item => item.name)).size !== toolImplementations.length) {
+      throw new TypeError(field + '.delivery.toolImplementations names must be unique')
+    }
     return {
       sourcePath: absolute(deliveryRaw.sourcePath, field + '.delivery.sourcePath', baseDir),
+      toolImplementations,
       requirements: parseArtifact(deliveryRaw.requirements, 'requirements'),
       design: parseArtifact(deliveryRaw.design, 'design'),
       evaluation: parseArtifact(deliveryRaw.evaluation, 'evaluation'),

@@ -26,6 +26,7 @@ function serviceFixture(): { service: PlatformService; submitted: PlatformTask[]
       configSha256: '2'.repeat(64),
       harnessSha256: '3'.repeat(64),
       toolContractSha256: '4'.repeat(64),
+      toolImplementations: [{ name: 'fixture-tool', path: '/fixture/tool.py', sha256: '6'.repeat(64) }],
       runnerKind: 'kimi-code',
       provider: 'managed:kimi-code',
       model: 'kimi-code/k3',

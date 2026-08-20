@@ -26,6 +26,8 @@ agents:
     executionMode: deterministic
     delivery:
       sourcePath: ./platform.mjs
+      toolImplementations:
+        - { name: fixture-runtime, path: ./tool-runtime.py }
       requirements: { version: 1.0.0, path: ./requirements.md }
       design: { version: 1.0.0, path: ./design.md }
       evaluation: { version: 1.0.0, path: ./evaluation.md }
@@ -70,6 +72,7 @@ describe('agent platform config', () => {
     expect(config.agents[0]?.executionMode).toBe('deterministic')
     expect(config.agents[0]?.delivery).toEqual({
       sourcePath: '/srv/platform/platform.mjs',
+      toolImplementations: [{ name: 'fixture-runtime', path: '/srv/platform/tool-runtime.py' }],
       requirements: { version: '1.0.0', path: '/srv/platform/requirements.md' },
       design: { version: '1.0.0', path: '/srv/platform/design.md' },
       evaluation: { version: '1.0.0', path: '/srv/platform/evaluation.md' },
@@ -83,6 +86,8 @@ describe('agent platform config', () => {
       .toThrow('unsupported fields: apiKey')
     expect(() => parseAgentPlatformConfig(valid.replace('mode: read-only', 'mode: write')))
       .toThrow('must equal read-only')
+    expect(() => parseAgentPlatformConfig(valid.replace(/\n      toolImplementations:\n        - \{ name: fixture-runtime, path: \.\/tool-runtime\.py \}/, '')))
+      .toThrow('toolImplementations must be a non-empty array')
   })
 
   it('accepts a managed Kimi runner and rejects model or web-route overrides', () => {

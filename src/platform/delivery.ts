@@ -58,14 +58,15 @@ function provider(agent: BusinessAgentConfig): string {
   return agent.runner.kind === 'kimi-code' ? 'managed:kimi-code' : agent.runner.provider
 }
 
-function toolContract(agent: BusinessAgentConfig): unknown {
+function toolContract(agent: BusinessAgentConfig, implementations: Array<{ name: string; path: string; sha256: string }>): unknown {
   if (agent.runner.kind === 'kimi-code') {
     return {
       allowedTools: [...agent.runner.allowedTools].sort(),
-      mcpServers: agent.runner.mcpServers.map(server => ({ name: server.name, enabledTools: [...server.enabledTools].sort() })).sort((left, right) => left.name.localeCompare(right.name)),
+      mcpServers: agent.runner.mcpServers.map(server => ({ name: server.name, command: server.command, args: server.args, enabledTools: [...server.enabledTools].sort() })).sort((left, right) => left.name.localeCompare(right.name)),
+      implementations,
     }
   }
-  return { cordisPath: agent.runner.cordisPath, mode: agent.permissions.mode, externalNetwork: agent.permissions.externalNetwork }
+  return { cordisPath: agent.runner.cordisPath, mode: agent.permissions.mode, externalNetwork: agent.permissions.externalNetwork, implementations }
 }
 
 export interface CreateReleaseInput {
@@ -81,6 +82,7 @@ export async function createReleaseManifest(agent: BusinessAgentConfig, input: C
   if (!/^[A-Za-z0-9][A-Za-z0-9._+/-]{0,127}$/.test(input.sourceRevision)) throw new TypeError('sourceRevision is invalid')
   const at = input.at ?? new Date().toISOString()
   const harnessPath = agent.runner.kind === 'kimi-code' ? agent.runner.agentFile : agent.runner.cordisPath
+  const toolImplementations = await Promise.all(agent.delivery.toolImplementations.map(async item => ({ ...item, sha256: await fileSha256(item.path) })))
   const release = {
     schemaVersion: 1 as const,
     id: randomUUID(),
@@ -97,7 +99,8 @@ export async function createReleaseManifest(agent: BusinessAgentConfig, input: C
       sourceSha256: await fileSha256(agent.delivery.sourcePath),
       configSha256: agentConfigHash(agent),
       harnessSha256: await fileSha256(harnessPath),
-      toolContractSha256: canonicalSha256(toolContract(agent)),
+      toolContractSha256: canonicalSha256(toolContract(agent, toolImplementations)),
+      toolImplementations,
       runnerKind: agent.runner.kind,
       provider: provider(agent),
       model: agent.runner.model,
@@ -148,6 +151,7 @@ export function evaluateReleaseGates(release: AgentReleaseManifest, context: Gat
   return [
     gate('artifacts.versioned', 'eval', release.artifacts.length === 3 && release.artifacts.every(item => item.version.length > 0 && /^[a-f0-9]{64}$/.test(item.sha256)), 'requirements, design, and evaluation artifacts are versioned and hashed'),
     gate('source.frozen', 'eval', release.sourceRevision.length > 0 && /^[a-f0-9]{64}$/.test(release.identity.sourceSha256), 'source revision and built runtime hash are frozen'),
+    gate('tools.implementation-frozen', 'eval', release.identity.toolImplementations !== undefined && release.identity.toolImplementations.length > 0 && release.identity.toolImplementations.every(item => item.name.length > 0 && item.path.length > 0 && /^[a-f0-9]{64}$/.test(item.sha256)), 'tool implementation files are explicitly named and content-addressed'),
     gate('permissions.read-only', 'eval', release.identity.permissionMode === 'read-only', 'release has no write authority'),
     gate('network.external-disabled', 'eval', release.identity.externalNetwork === false, 'external network tools are disabled'),
     gate('verification.tests', 'eval', tests?.status === 'passed', tests === undefined ? 'test evidence is missing' : `latest test evidence is ${tests.status}`, tests?.id),

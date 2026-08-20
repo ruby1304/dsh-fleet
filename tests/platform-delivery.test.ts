@@ -21,6 +21,7 @@ async function fixture(): Promise<BusinessAgentConfig> {
     requirements: join(root, 'requirements.md'),
     design: join(root, 'design.md'),
     evaluation: join(root, 'evaluation.md'),
+    tool: join(root, 'tool-runtime.py'),
   }
   await Promise.all([
     writeFile(paths.source, 'export const release = 1\n'),
@@ -28,6 +29,7 @@ async function fixture(): Promise<BusinessAgentConfig> {
     writeFile(paths.requirements, '# Requirements 1.0.0\n'),
     writeFile(paths.design, '# Design 1.0.0\n'),
     writeFile(paths.evaluation, '# Evaluation 1.0.0\n'),
+    writeFile(paths.tool, 'def read_logs(): pass\n'),
   ])
   return {
     id: 'log-reader',
@@ -56,6 +58,7 @@ async function fixture(): Promise<BusinessAgentConfig> {
     executionMode: 'agent',
     delivery: {
       sourcePath: paths.source,
+      toolImplementations: [{ name: 'fixture-tool', path: paths.tool }],
       requirements: { version: '1.0.0', path: paths.requirements },
       design: { version: '1.0.0', path: paths.design },
       evaluation: { version: '1.0.0', path: paths.evaluation },
@@ -69,6 +72,8 @@ describe('agent delivery state machine', () => {
     let release = await createReleaseManifest(agent, { version: '1.0.0', sourceRevision: 'fixture-commit', actor: 'test', at: '2026-08-20T00:00:00.000Z' })
     expect(verifyReleaseManifest(release)).toBe(true)
     expect(release.artifacts.map(item => item.kind)).toEqual(['requirements', 'design', 'evaluation'])
+    expect(release.identity.toolImplementations).toEqual([{ name: 'fixture-tool', path: agent.delivery?.toolImplementations[0]?.path, sha256: expect.stringMatching(/^[a-f0-9]{64}$/) }])
+    expect(release.gates).toEqual([])
     expect(DELIVERY_ENVIRONMENTS.map(item => [item.environment, item.dataBoundary, item.productionData, item.writes, item.externalNetwork])).toEqual([
       ['dev', 'synthetic-or-redacted', false, false, false],
       ['eval', 'test-or-frozen-fixtures', false, false, false],
@@ -160,5 +165,16 @@ describe('agent delivery state machine', () => {
     expect(verifyReleaseManifest(release)).toBe(true)
 
     expect(verifyReleaseManifest({ ...release, version: '9.9.9' })).toBe(false)
+  })
+
+  it('changes release tool identity when the implementation content changes', async () => {
+    const agent = await fixture()
+    const first = await createReleaseManifest(agent, { version: '1.0.0', sourceRevision: 'fixture-commit', actor: 'test' })
+    const toolPath = agent.delivery?.toolImplementations[0]?.path
+    if (toolPath === undefined) throw new Error('fixture tool path is missing')
+    await writeFile(toolPath, 'def read_logs(): return "changed"\n')
+    const second = await createReleaseManifest(agent, { version: '1.0.1', sourceRevision: 'fixture-commit', actor: 'test' })
+    expect(second.identity.toolImplementations?.[0]?.sha256).not.toBe(first.identity.toolImplementations?.[0]?.sha256)
+    expect(second.identity.toolContractSha256).not.toBe(first.identity.toolContractSha256)
   })
 })

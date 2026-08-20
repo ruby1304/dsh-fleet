@@ -6852,6 +6852,7 @@ function parseAgent(value, index, baseDir) {
 		const deliveryRaw = record$5(raw.delivery, field + ".delivery");
 		closed$4(deliveryRaw, [
 			"sourcePath",
+			"toolImplementations",
 			"requirements",
 			"design",
 			"evaluation"
@@ -6864,8 +6865,19 @@ function parseAgent(value, index, baseDir) {
 				path: absolute(artifactRaw.path, `${field}.delivery.${name}.path`, baseDir)
 			};
 		};
+		if (!Array.isArray(deliveryRaw.toolImplementations) || deliveryRaw.toolImplementations.length === 0) throw new TypeError(field + ".delivery.toolImplementations must be a non-empty array");
+		const toolImplementations = deliveryRaw.toolImplementations.map((value, index) => {
+			const implementationRaw = record$5(value, `${field}.delivery.toolImplementations[${index}]`);
+			closed$4(implementationRaw, ["name", "path"], `${field}.delivery.toolImplementations[${index}]`);
+			return {
+				name: text$2(implementationRaw.name, `${field}.delivery.toolImplementations[${index}].name`),
+				path: absolute(implementationRaw.path, `${field}.delivery.toolImplementations[${index}].path`, baseDir)
+			};
+		});
+		if (new Set(toolImplementations.map((item) => item.name)).size !== toolImplementations.length) throw new TypeError(field + ".delivery.toolImplementations names must be unique");
 		return {
 			sourcePath: absolute(deliveryRaw.sourcePath, field + ".delivery.sourcePath", baseDir),
+			toolImplementations,
 			requirements: parseArtifact(deliveryRaw.requirements, "requirements"),
 			design: parseArtifact(deliveryRaw.design, "design"),
 			evaluation: parseArtifact(deliveryRaw.evaluation, "evaluation")
@@ -8047,18 +8059,22 @@ async function artifact$1(kind, config) {
 function provider(agent) {
 	return agent.runner.kind === "kimi-code" ? "managed:kimi-code" : agent.runner.provider;
 }
-function toolContract(agent) {
+function toolContract(agent, implementations) {
 	if (agent.runner.kind === "kimi-code") return {
 		allowedTools: [...agent.runner.allowedTools].sort(),
 		mcpServers: agent.runner.mcpServers.map((server) => ({
 			name: server.name,
+			command: server.command,
+			args: server.args,
 			enabledTools: [...server.enabledTools].sort()
-		})).sort((left, right) => left.name.localeCompare(right.name))
+		})).sort((left, right) => left.name.localeCompare(right.name)),
+		implementations
 	};
 	return {
 		cordisPath: agent.runner.cordisPath,
 		mode: agent.permissions.mode,
-		externalNetwork: agent.permissions.externalNetwork
+		externalNetwork: agent.permissions.externalNetwork,
+		implementations
 	};
 }
 async function createReleaseManifest(agent, input) {
@@ -8067,6 +8083,10 @@ async function createReleaseManifest(agent, input) {
 	if (!/^[A-Za-z0-9][A-Za-z0-9._+/-]{0,127}$/.test(input.sourceRevision)) throw new TypeError("sourceRevision is invalid");
 	const at = input.at ?? (/* @__PURE__ */ new Date()).toISOString();
 	const harnessPath = agent.runner.kind === "kimi-code" ? agent.runner.agentFile : agent.runner.cordisPath;
+	const toolImplementations = await Promise.all(agent.delivery.toolImplementations.map(async (item) => ({
+		...item,
+		sha256: await fileSha256$1(item.path)
+	})));
 	return sealReleaseManifest({
 		schemaVersion: 1,
 		id: randomUUID(),
@@ -8083,7 +8103,8 @@ async function createReleaseManifest(agent, input) {
 			sourceSha256: await fileSha256$1(agent.delivery.sourcePath),
 			configSha256: agentConfigHash(agent),
 			harnessSha256: await fileSha256$1(harnessPath),
-			toolContractSha256: canonicalSha256(toolContract(agent)),
+			toolContractSha256: canonicalSha256(toolContract(agent, toolImplementations)),
+			toolImplementations,
 			runnerKind: agent.runner.kind,
 			provider: provider(agent),
 			model: agent.runner.model,
@@ -8126,6 +8147,7 @@ function evaluateReleaseGates(release, context) {
 	return [
 		gate("artifacts.versioned", "eval", release.artifacts.length === 3 && release.artifacts.every((item) => item.version.length > 0 && /^[a-f0-9]{64}$/.test(item.sha256)), "requirements, design, and evaluation artifacts are versioned and hashed"),
 		gate("source.frozen", "eval", release.sourceRevision.length > 0 && /^[a-f0-9]{64}$/.test(release.identity.sourceSha256), "source revision and built runtime hash are frozen"),
+		gate("tools.implementation-frozen", "eval", release.identity.toolImplementations !== void 0 && release.identity.toolImplementations.length > 0 && release.identity.toolImplementations.every((item) => item.name.length > 0 && item.path.length > 0 && /^[a-f0-9]{64}$/.test(item.sha256)), "tool implementation files are explicitly named and content-addressed"),
 		gate("permissions.read-only", "eval", release.identity.permissionMode === "read-only", "release has no write authority"),
 		gate("network.external-disabled", "eval", release.identity.externalNetwork === false, "external network tools are disabled"),
 		gate("verification.tests", "eval", tests?.status === "passed", tests === void 0 ? "test evidence is missing" : `latest test evidence is ${tests.status}`, tests?.id),

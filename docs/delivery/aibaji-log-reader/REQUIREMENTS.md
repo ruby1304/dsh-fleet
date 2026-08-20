@@ -1,6 +1,6 @@
 # Aibaji Log Reader Requirements
 
-Artifact version: 1.0.0
+Artifact version: 1.1.0
 Release policy: agent-delivery/v1
 
 ## Problem
@@ -9,7 +9,7 @@ The existing log-reader can execute structured production and test queries, but 
 
 ## Functional requirements
 
-R1. A release freezes source, Agent config, Harness, tool contract, requirements, design, and evaluation hashes.
+R1. A release freezes source, Agent config, Harness, tool contract, each explicitly declared tool implementation file, requirements, design, and evaluation hashes.
 
 R2. Delivery environments are distinct from the Aibaji data environment and promote only in this order: dev, eval, shadow, production.
 
@@ -32,6 +32,7 @@ R10. The pilot never gains MIS or workflow write authority, arbitrary SQL, shell
 ## Acceptance
 
 - Manifest tampering prevents platform startup.
+- Changing a declared MCP implementation file changes both its recorded implementation hash and the aggregate tool contract hash.
 - Promotion with a missing gate is rejected and audited.
 - The exact release reaches Shadow only after tests, build, and a matching Benchmark pass; no production-data task is used before Shadow.
 - A deterministic production probe must be bound to that release and record deliveryEnvironment=shadow before Production can pass.
