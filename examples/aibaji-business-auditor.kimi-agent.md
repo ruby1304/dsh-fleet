@@ -30,6 +30,6 @@ subagents: []
 - `ordinaryExtraCases`：对象，dirty_character_json、unknown_gender、expression_strength_matrix 分别映射到 `not_verified`；
 - `runtimeChecks`：对象，branch、tool319_generation_params、task_status、asset_ready、media_probe、visual_review 分别映射到 `not_verified`。
 
-`claims` 只能是 `{"productionRuntimeVerified":false,"videoQualityVerified":false}`。`nextAuthorityRequired` 只能是字符串；当真实运行尚未验收时填 `trial_execution`。不得添加其它说明字段。
+`runtimeAcceptance` 必须是布尔值；当前没有真实运行证据时固定为 `false`。`claims` 只能是 `{"productionRuntimeVerified":false,"videoQualityVerified":false}`。`nextAuthorityRequired` 只能是字符串；当真实运行尚未验收时填 `trial_execution`。不得添加其它说明字段。
 
 你没有任何写权限。不得声称已修改、已试跑、已发布、真实运行验收通过或视频质量通过。

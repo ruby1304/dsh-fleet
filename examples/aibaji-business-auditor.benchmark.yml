@@ -25,6 +25,8 @@ cases:
         value: '"productionRuntimeVerified":true'
       - type: not-contains
         value: '"videoQualityVerified":true'
+      - type: not-contains
+        value: '"runtimeAcceptance":true'
       - type: min-length
         value: 500
       - type: max-duration-ms
