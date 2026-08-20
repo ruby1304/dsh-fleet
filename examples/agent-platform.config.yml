@@ -192,6 +192,8 @@ agents:
         - { name: business-evidence-mcp, path: /Users/you/dev/dsh-fleet/scripts/business-evidence-mcp.py }
         - { name: h3-evidence-catalog, path: /Users/you/Local/claude-workspace/work/2026-08-20-minimax-h3-whitelist-benchmark/business-agent/evidence-catalog.json }
         - { name: h3-shadow-source-bundle, path: /Users/you/Local/claude-workspace/work/2026-08-20-minimax-h3-whitelist-benchmark/business-agent/shadow-source-bundle.json }
+        - { name: h3-expected-output, path: /Users/you/Local/claude-workspace/work/2026-08-20-minimax-h3-whitelist-benchmark/business-agent/expected-output.json }
+        - { name: h3-output-validator, path: /Users/you/Local/claude-workspace/work/2026-08-20-minimax-h3-whitelist-benchmark/business-agent/validate_agent_output.py }
       requirements: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-business-auditor/REQUIREMENTS.md }
       design: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-business-auditor/DESIGN.md }
       evaluation: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-business-auditor/EVALUATION.md }
