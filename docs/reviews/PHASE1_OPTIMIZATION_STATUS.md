@@ -13,9 +13,9 @@
 - 确定性路径和 Agent 路径共用同一 Controller、任务存储、状态历史、取消、幂等、A2A 和 hash 链审计，没有旁路执行。
 - 发布系统已实现 Dev -> Eval -> Shadow 的顺序闸、版本化 manifest、Benchmark 身份绑定、生产只读探针、冻结和逐级回滚；生产 promotion 仍被 human review 与 shadow scorecard gate 阻断。
 - 控制台已展示 Agent 执行模式、模型是否调用、工具调用数和 Evidence Bundle 标识；Playwright 桌面/`393x852` 手机回归无布局阻断。
-- 当前代码验证：`pnpm typecheck` 通过，Vitest `21` 个文件、`132` 个测试通过，六个构建目标通过；重启后 healthz 200、审计有效、四个 Agent ready，A2A registry 返回四个 Agent Card。
+- 当前代码验证：`pnpm check` 通过，Vitest `21` 个文件、`133` 个测试通过，六个构建目标通过；重启后 healthz 200、审计有效、四个 Agent ready，A2A registry 返回四个 Agent Card，官方 A2A v1.0 SDK live smoke 与幂等重放通过。
 
-工具契约另有版本边界：`dsh-aibaji-plugins` 的 `read_logs` 参数映射和模式化必填校验已在 `86df83b` 修正并通过 6 个测试，但该提交晚于当前 Shadow manifest。它必须进入下一份 release manifest，并重新跑 Eval/Shadow 证据，不能回写成当前 release 已验收。
+`aibaji-log-reader` 当前 active Release 是 `0.1.5`（`3f5ec7c5-209f-4321-b60f-b8cfe1fee0a9`）。它已把 `dsh-aibaji-plugins` 的 `read_logs` 实现文件作为显式工具实现绑定到 manifest：插件提交 `86df83b6153a835ae88ef992ff2780edaf21f299`，实现文件 SHA-256 `6fb2132cfcb639f0fb6797f5eecf71692328059dc2704913a52577b71ebc5bf0`。该候选已重新完成 Dev -> Eval -> Shadow，fresh Benchmark `2/2` 通过，Shadow production 只读探针通过；Production 仍被真实人工 review 和长期 scorecard 两个 gate 阻断。
 
 ## 尚未完成的部分
 

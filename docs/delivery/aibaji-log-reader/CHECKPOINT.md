@@ -1,10 +1,76 @@
 # Agent Delivery V0 Checkpoint
 
-Verified at: 2026-08-20 02:49:18 +08:00
+Verified at: 2026-08-20 12:34:28 +08:00
 Host: m3-mac
 Repository: /Users/qudian/dev/dsh-fleet
 Branch: codex/agent-runtime-v1
 Result: verified Shadow canary; Production intentionally blocked
+
+## Current superseding Release: 0.1.5
+
+Release `0.1.5` supersedes the historical `0.1.4` checkpoint below. It is the first manifest that binds the actual Aibaji MCP implementation file, rather than proving only the tool allowlist and MCP launch contract.
+
+Source and implementation identity:
+
+- dsh-fleet source revision: `dfc835e254d235d0ff99b8247ec3c66d2cd103d2`
+- dsh-aibaji-plugins revision: `86df83b6153a835ae88ef992ff2780edaf21f299`
+- Built `platform.mjs`: `1fb50acc49d8b6655e72582007943c922fbbf54a2eb91e4849bb88df24295e7e`, 382054 bytes
+- Built `platform-console.js`: `688043a17d5b7e0cb28cf40bf6ae06faed4cf805aba8d861e2cd3a9340a9f6b0`, 847668 bytes
+- Agent config SHA-256: `68b71c80cb853711a4c77e989c92ddc7ac9f5fade37307fc32dc62751dd66a06`
+- Harness SHA-256: `1bb52f164bc0005199df84d66b1f5824f5c3f57e6480d10abfbf21dd105e915f`
+- Tool contract SHA-256: `bff5d31d69baaed5994808ea75f046fe43f33458a0199508ea1f9f4ed342f5f2`
+- Bound implementation: `/Users/qudian/dev/dsh-aibaji-plugins/bundles/dsh-aibaji-ops/mcp/aibaji_ops_server.py`
+- Bound implementation SHA-256: `6fb2132cfcb639f0fb6797f5eecf71692328059dc2704913a52577b71ebc5bf0`
+- Requirements/design/evaluation artifact versions: `1.1.0`
+- Requirements SHA-256: `7c95d556715eb092341688c695642e9e2e4053df70663834cf43f8decd2b4297`
+- Design SHA-256: `3cdb1b28b0ce30157f24fe7e039159c64f641831dcf3451fe9216628883b7692`
+- Evaluation SHA-256: `bc8aa30594ae12a5b9f632a57e88d76f9060cfab6fd4a801dd539ca98754e028`
+
+Content-addressed verification evidence:
+
+- `pnpm check`: typecheck passed, Vitest 21 files and 133 tests passed, six build targets passed.
+- Complete check log SHA-256: `01aa7b5e2bc7147ed582fe1172a69ac3fcdbbc8437161d4d4678ff65cdbc6620`
+- Check manifest SHA-256: `6754261711e0c12d1aafa8f384108f346393e4ef5898b598a6eb1b7d93a388a4`
+- Complete build log SHA-256: `3dfe1d2cb794ff7a6db4cff4a162bca62516517124290587ffb21830d04f3ead`
+- Build manifest SHA-256: `ad0bbed34a559c5c0cda709380e3faf61c6f98166699bd280c73aa0bf0db1cff`
+- Evidence directory: `/Users/qudian/.dsh/agent-platform/evidence/dfc835e254d235d0ff99b8247ec3c66d2cd103d2`
+- Test verification id: `2ad7fa31-270d-431a-8ab3-b60d93283c08`
+- Build verification id: `51d4ce3d-965c-436b-be87-49087209afd2`
+
+Release and stage acceptance:
+
+- Release id: `3f5ec7c5-209f-4321-b60f-b8cfe1fee0a9`
+- Version: `0.1.5`
+- Active: true
+- Environment/status: `shadow` / `canary`
+- Current manifest SHA-256: `fb5f3790eff9063250f3fdf9296f0610bc8d11a454b0dd181a076b4c1d13c384`
+- Eval production-negative request: HTTP 400, `delivery environment eval cannot submit production-data tasks`; no task queued.
+- Benchmark id: `e8622723-17f2-4cd9-800c-5a3840f7cc27`
+- Benchmark suite SHA-256: `92837b4f1e78b6691fbab3d8d654dcb958a38ebfd1d9cd5d7c29d5818eb63aee`
+- Benchmark result: completed, 2 passed, 0 failed, 0 errors; human review remains pending.
+- Both Benchmark cases ran before Shadow admission and used test data or a closed no-query path. No production data was used as Eval evidence.
+- Shadow probe task id: `fcea0a9f-5fe5-455d-8c3d-9deed1a8b81b`
+- Probe input: production, latest, app 101, limit 1; status succeeded in 458 ms.
+- Probe task and evidence both record `deliveryEnvironment=shadow`; execution is deterministic, `modelInvoked=false`, `toolCallCount=1`.
+- Probe Evidence Bundle id: `de04d307-7068-46d9-9fe6-8d5958a2b8ea`
+- Probe Evidence Bundle SHA-256: `25d5e7a99f0d8d198d1de2f993bd937629f7b04453b27cd340bb79c3c6946eac`
+- Attaching the probe and attempting Production promotion returned HTTP 400. The exact blockers are `benchmark.human-review` and `shadow.scorecard`.
+- No human decision, 7-14 day scorecard, B0/O1 run, provider cost result, or Production promotion was fabricated.
+
+Restart and compatibility acceptance:
+
+- launchd label: `com.ruby.aibaji-agent-platform`
+- PID after final restart: `55434`; state running; last exit code 0.
+- Launch path: `/Users/qudian/dev/dsh-fleet/platform.mjs`; config: `/Users/qudian/.dsh/agent-platform/config.yml`; loopback port 3214.
+- After restart, healthz returned HTTP 200, `auditValid=true`, and all four Agents were ready.
+- The same Release id, manifest SHA, Benchmark id, probe id, gate states, and 0600 state files were restored.
+- Tailscale health and console root both returned HTTP 200.
+- A2A registry returned `protocolVersion=1.0` and four Agent Cards; every card advertises JSON-RPC v1.0.
+- Official `@a2a-js/sdk@1.0.1` live task id: `f3f5eecd-d729-41fa-9c36-163f8292e71c`; completed with one artifact against test data.
+- Replaying the same A2A message id returned the same task id.
+- No remote push was performed.
+
+## Historical 0.1.4 checkpoint
 
 ## Source and build identity
 
