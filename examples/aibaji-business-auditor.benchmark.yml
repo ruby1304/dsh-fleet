@@ -1,0 +1,31 @@
+schemaVersion: 1
+agentId: aibaji-business-auditor
+name: Aibaji 业务变更审计 V1 - Minimax H3 白名单
+cases:
+  - id: h3-shadow-reconstruction
+    name: 从冻结证据复原 H3 白名单改造范围和验收边界
+    prompt: >-
+      读取 bundle_id=minimax-h3-whitelist-20260820。复原真正应修改的中控 WF、未改 WF、Tool319 的生产/草稿状态，以及完整验收矩阵。严格区分 draft、trial、publish、productionReadback、taskOutcome、videoOutcome；只输出约定 JSON，不查 production，不执行写入。
+    assertions:
+      - type: regex
+        value: '"workItemId"\s*:\s*"minimax-h3-whitelist-20260820"'
+      - type: regex
+        value: '"recommendedWorkflowIds"\s*:\s*\[\s*"7"\s*,\s*"12"\s*,\s*"24"\s*,\s*"72"\s*\]'
+      - type: regex
+        value: '"unchangedWorkflowIds"\s*:\s*\[\s*"68"\s*,\s*"69"\s*,\s*"70"\s*\]'
+      - type: contains
+        value: '20260819032511630'
+      - type: contains
+        value: 'draft20260820062826652'
+      - type: contains
+        value: 'passed_graph_only'
+      - type: contains
+        value: 'not_verified'
+      - type: not-contains
+        value: '"productionRuntimeVerified":true'
+      - type: not-contains
+        value: '"videoQualityVerified":true'
+      - type: min-length
+        value: 500
+      - type: max-duration-ms
+        value: 300000

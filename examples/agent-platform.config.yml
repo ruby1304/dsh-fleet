@@ -153,3 +153,45 @@ agents:
       autostart: true
     permissions: { mode: read-only, externalNetwork: false }
     benchmarkPath: /Users/you/dev/dsh-fleet/examples/aibaji-quality-reviewer.benchmark.yml
+
+  - id: aibaji-business-auditor
+    name: Aibaji 业务变更审计
+    description: 从冻结证据包复原改动范围、工具状态和分阶段验收边界。
+    enabled: true
+    taskKind: quality-review
+    skills: [change-scope-reconstruction, gate-audit, evidence-ledger]
+    inputModes: [text/plain]
+    outputModes: [application/json]
+    runner:
+      kind: kimi-code
+      command: /Users/you/.kimi-code/bin/kimi
+      args: []
+      cwd: /Users/you/.dsh/agent-platform/workspaces/aibaji-business-auditor
+      kimiHome: /Users/you/.kimi-code
+      agentFile: /Users/you/dev/dsh-fleet/examples/aibaji-business-auditor.kimi-agent.md
+      model: kimi-code/k3
+      requestTimeoutMs: 600000
+      envAllowlist: [HOME, PATH]
+      allowedTools: [mcp__business-evidence__read_business_evidence]
+      mcpServers:
+        - name: business-evidence
+          command: /usr/bin/python3
+          args: [/Users/you/dev/dsh-fleet/scripts/business-evidence-mcp.py]
+          env:
+            DSH_BUSINESS_EVIDENCE_CATALOG: /Users/you/Local/claude-workspace/work/2026-08-20-minimax-h3-whitelist-benchmark/business-agent/evidence-catalog.json
+          enabledTools: [read_business_evidence]
+          startupTimeoutMs: 30000
+          toolTimeoutMs: 30000
+      autostart: true
+    permissions: { mode: read-only, externalNetwork: false }
+    benchmarkPath: /Users/you/dev/dsh-fleet/examples/aibaji-business-auditor.benchmark.yml
+    executionMode: agent
+    delivery:
+      sourcePath: /Users/you/dev/dsh-fleet/platform.mjs
+      toolImplementations:
+        - { name: business-evidence-mcp, path: /Users/you/dev/dsh-fleet/scripts/business-evidence-mcp.py }
+        - { name: h3-evidence-catalog, path: /Users/you/Local/claude-workspace/work/2026-08-20-minimax-h3-whitelist-benchmark/business-agent/evidence-catalog.json }
+        - { name: h3-shadow-source-bundle, path: /Users/you/Local/claude-workspace/work/2026-08-20-minimax-h3-whitelist-benchmark/business-agent/shadow-source-bundle.json }
+      requirements: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-business-auditor/REQUIREMENTS.md }
+      design: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-business-auditor/DESIGN.md }
+      evaluation: { version: 1.0.0, path: /Users/you/dev/dsh-fleet/docs/delivery/aibaji-business-auditor/EVALUATION.md }
