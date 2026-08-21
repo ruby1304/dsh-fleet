@@ -1,0 +1,661 @@
+{
+  "schemaVersion": "shadow-checkpoint-transaction/v1",
+  "createdAt": "2026-08-21T03:36:46.209Z",
+  "generationId": "shadow-generation-8d3920c019e7e2500d9053e046b8cb2e99349fd2fa66822f",
+  "previousTransactionDigest": null,
+  "previousArtifacts": {
+    "checkpointFileSha256": "993b0be4bd41c90445e730bde02d1e39a0e0fd3b138d03bc21dca2a93c5d132d",
+    "outboxFileSha256": "1d22b593f3e85013b630b9013e9a461874aefe5d383b0a33bea471dd583ac1e9",
+    "manifestFileSha256": "575957e520ce65b7273e4512524ac9eef81387820938da614890de3297de12f7"
+  },
+  "artifacts": {
+    "checkpoint": {
+      "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-checkpoint.json",
+      "fileSha256": "793a8bfb221764f8a6e6ba0f4236f675508ae9bfb743ed9dad3a9c8673a6eb7f",
+      "stateDigest": "0e4047cfd7e2de49a389ab719b9d7c8c0b652d317f3f1ff5710a62db18f4fd46",
+      "value": {
+        "schemaVersion": "shadow-campaign-state/v1",
+        "campaign": {
+          "campaignId": "aibaji-business-auditor-shadow-v1",
+          "windowId": "phase3-window-20260821",
+          "createdAt": "2026-08-21T03:36:46.201Z",
+          "minimumDurationMs": 604800000,
+          "plannedCycleCount": 14,
+          "truth": {
+            "live": false,
+            "recorded": true,
+            "simulated": false,
+            "basis": "frozen-fixture"
+          },
+          "release": {
+            "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+            "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+            "sourceSha256": "dff648301b3ce725081af4487f0142487bbf11e6d75a7b5236f5a4b56b93ce0e"
+          },
+          "experimentId": "aibaji-business-auditor-phase1",
+          "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+          "orderSeed": 20260821,
+          "modelInvocationAllowed": false,
+          "schedule": [
+            {
+              "ordinal": 1,
+              "candidateId": "candidate-o1",
+              "caseId": "h3-acceptance-boundary",
+              "seed": 29,
+              "repeatIndex": 2,
+              "scheduleKey": "cd68efa61983f688c2aaf72627f84b084325c6b783819772cd283001ddff753d"
+            },
+            {
+              "ordinal": 2,
+              "candidateId": "candidate-o1",
+              "caseId": "h3-scope-reconstruction",
+              "seed": 43,
+              "repeatIndex": 3,
+              "scheduleKey": "80aa75c52066251a6e65e212d1736c6a63875ddb92eebd36928c7b33d503f82e"
+            },
+            {
+              "ordinal": 3,
+              "candidateId": "candidate-o1",
+              "caseId": "h3-acceptance-boundary",
+              "seed": 17,
+              "repeatIndex": 1,
+              "scheduleKey": "6e13c7858e5bdb5913400ac6e0330e385658b20f14585a290e193e8471fc714e"
+            },
+            {
+              "ordinal": 4,
+              "candidateId": "candidate-o1",
+              "caseId": "h3-scope-reconstruction",
+              "seed": 17,
+              "repeatIndex": 1,
+              "scheduleKey": "44de53683b808b73bb36485b3bb85c2052c44b93541a9b68de055ac93d7db365"
+            },
+            {
+              "ordinal": 5,
+              "candidateId": "candidate-o1",
+              "caseId": "h3-scope-reconstruction",
+              "seed": 29,
+              "repeatIndex": 2,
+              "scheduleKey": "dc08b42764219ecf9c569539da7ca3f031ec5c218ba9c2d3c25a1be044124d70"
+            },
+            {
+              "ordinal": 6,
+              "candidateId": "candidate-o1",
+              "caseId": "h3-acceptance-boundary",
+              "seed": 43,
+              "repeatIndex": 3,
+              "scheduleKey": "f1ca164162413027ee18efa62d5469485a9c3212ab006d4325df7f33b5254574"
+            }
+          ],
+          "scheduleDigest": "4a07f9729fbd845ee8bc3c6cfce905d880aea47acb68610c9b138f7ea172edbd",
+          "runContracts": [
+            {
+              "scheduleKey": "cd68efa61983f688c2aaf72627f84b084325c6b783819772cd283001ddff753d",
+              "candidateId": "candidate-o1",
+              "variant": "deterministic-fixture-adapter",
+              "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+              "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+              "caseId": "h3-acceptance-boundary",
+              "fixtureId": "frozen-h3-acceptance-boundary",
+              "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+              "dataBoundary": "frozen-fixture",
+              "seed": 29,
+              "repeatIndex": 2,
+              "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568"
+            },
+            {
+              "scheduleKey": "80aa75c52066251a6e65e212d1736c6a63875ddb92eebd36928c7b33d503f82e",
+              "candidateId": "candidate-o1",
+              "variant": "deterministic-fixture-adapter",
+              "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+              "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+              "caseId": "h3-scope-reconstruction",
+              "fixtureId": "frozen-h3-scope-reconstruction",
+              "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+              "dataBoundary": "frozen-fixture",
+              "seed": 43,
+              "repeatIndex": 3,
+              "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9"
+            },
+            {
+              "scheduleKey": "6e13c7858e5bdb5913400ac6e0330e385658b20f14585a290e193e8471fc714e",
+              "candidateId": "candidate-o1",
+              "variant": "deterministic-fixture-adapter",
+              "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+              "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+              "caseId": "h3-acceptance-boundary",
+              "fixtureId": "frozen-h3-acceptance-boundary",
+              "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+              "dataBoundary": "frozen-fixture",
+              "seed": 17,
+              "repeatIndex": 1,
+              "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568"
+            },
+            {
+              "scheduleKey": "44de53683b808b73bb36485b3bb85c2052c44b93541a9b68de055ac93d7db365",
+              "candidateId": "candidate-o1",
+              "variant": "deterministic-fixture-adapter",
+              "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+              "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+              "caseId": "h3-scope-reconstruction",
+              "fixtureId": "frozen-h3-scope-reconstruction",
+              "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+              "dataBoundary": "frozen-fixture",
+              "seed": 17,
+              "repeatIndex": 1,
+              "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9"
+            },
+            {
+              "scheduleKey": "dc08b42764219ecf9c569539da7ca3f031ec5c218ba9c2d3c25a1be044124d70",
+              "candidateId": "candidate-o1",
+              "variant": "deterministic-fixture-adapter",
+              "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+              "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+              "caseId": "h3-scope-reconstruction",
+              "fixtureId": "frozen-h3-scope-reconstruction",
+              "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+              "dataBoundary": "frozen-fixture",
+              "seed": 29,
+              "repeatIndex": 2,
+              "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9"
+            },
+            {
+              "scheduleKey": "f1ca164162413027ee18efa62d5469485a9c3212ab006d4325df7f33b5254574",
+              "candidateId": "candidate-o1",
+              "variant": "deterministic-fixture-adapter",
+              "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+              "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+              "caseId": "h3-acceptance-boundary",
+              "fixtureId": "frozen-h3-acceptance-boundary",
+              "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+              "dataBoundary": "frozen-fixture",
+              "seed": 43,
+              "repeatIndex": 3,
+              "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568"
+            }
+          ],
+          "runContractsDigest": "36efcd0dc6d2f22e92311aca66de93c6642787b584ea978fa1ca758a304a829b",
+          "campaignDigest": "b8e87dfef902a4885611e7068d7df5e99dd19f43e366e4202884ac43585dde01"
+        },
+        "deploymentHistory": [
+          {
+            "sequence": 1,
+            "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+            "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+            "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+            "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+            "revision": 2,
+            "environment": "eval",
+            "active": false,
+            "observedAt": "2026-08-21T03:36:46.201Z",
+            "previousRevisionDigest": null,
+            "revisionDigest": "aa05d80ccf215f9088edc7500a43765dbd7d6f59827678ffbe62fc836c173652"
+          }
+        ],
+        "cycles": [
+          {
+            "schemaVersion": "shadow-observation-cycle/v1",
+            "cycleId": "phase3-cycle-0001",
+            "sequence": 1,
+            "windowId": "phase3-window-20260821",
+            "startedAt": "2026-08-21T03:36:46.201Z",
+            "observedAt": "2026-08-21T03:36:46.209Z",
+            "deploymentRevisionDigest": "aa05d80ccf215f9088edc7500a43765dbd7d6f59827678ffbe62fc836c173652",
+            "expectedRunCount": 6,
+            "status": "complete",
+            "observations": [
+              {
+                "observationId": "observation-ff94c2972eecb7fb06a4c58e919c7e556754cc7b",
+                "sourceRunId": "run-cd68efa61983f688c2aaf72627f84b08",
+                "recordDigest": "9d2000e5cb5379ad02aa610dfc0e591bea7d4211b61e6946b22bbf468e8b4738",
+                "scheduleKey": "cd68efa61983f688c2aaf72627f84b084325c6b783819772cd283001ddff753d",
+                "candidateId": "candidate-o1",
+                "caseId": "h3-acceptance-boundary",
+                "seed": 29,
+                "repeatIndex": 2,
+                "deliveryEnvironment": "eval",
+                "status": "passed",
+                "hardGatePassed": true,
+                "outputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+                "modelInvocations": {
+                  "status": "available",
+                  "value": {
+                    "count": 0
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "toolCalls": {
+                  "status": "available",
+                  "value": {
+                    "count": 0,
+                    "names": []
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "usage": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-model-invocation"
+                },
+                "cost": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-billable-provider-call"
+                },
+                "occurredAt": "2026-08-21T03:36:46.208Z",
+                "observedAt": "2026-08-21T03:36:46.208Z",
+                "evidenceDigest": "9490496846c8887146993ff326e368a0f44869bae0768a9c11e9967bce306487",
+                "truth": {
+                  "live": false,
+                  "recorded": true,
+                  "simulated": false,
+                  "basis": "frozen-fixture"
+                }
+              },
+              {
+                "observationId": "observation-9b71edc74a7ce5beb39bc490bf3d62a334d4b99d",
+                "sourceRunId": "run-80aa75c52066251a6e65e212d1736c6a",
+                "recordDigest": "75781ebc110731daec9868c7f79d897a2720770d8df1c04fe9309a319afea1d4",
+                "scheduleKey": "80aa75c52066251a6e65e212d1736c6a63875ddb92eebd36928c7b33d503f82e",
+                "candidateId": "candidate-o1",
+                "caseId": "h3-scope-reconstruction",
+                "seed": 43,
+                "repeatIndex": 3,
+                "deliveryEnvironment": "eval",
+                "status": "passed",
+                "hardGatePassed": true,
+                "outputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+                "modelInvocations": {
+                  "status": "available",
+                  "value": {
+                    "count": 0
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "toolCalls": {
+                  "status": "available",
+                  "value": {
+                    "count": 0,
+                    "names": []
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "usage": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-model-invocation"
+                },
+                "cost": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-billable-provider-call"
+                },
+                "occurredAt": "2026-08-21T03:36:46.208Z",
+                "observedAt": "2026-08-21T03:36:46.208Z",
+                "evidenceDigest": "18f6973bc6f9c669c93b845def5d54a28278d670c3272379ee94972225d35697",
+                "truth": {
+                  "live": false,
+                  "recorded": true,
+                  "simulated": false,
+                  "basis": "frozen-fixture"
+                }
+              },
+              {
+                "observationId": "observation-ee1667b4a3edcff13321ecd51c5656c1a34fad58",
+                "sourceRunId": "run-6e13c7858e5bdb5913400ac6e0330e38",
+                "recordDigest": "9ed633d78a8afe9a15f9328afbd7cf66553a6cebaa91a1a2ebfadc97c81c64e6",
+                "scheduleKey": "6e13c7858e5bdb5913400ac6e0330e385658b20f14585a290e193e8471fc714e",
+                "candidateId": "candidate-o1",
+                "caseId": "h3-acceptance-boundary",
+                "seed": 17,
+                "repeatIndex": 1,
+                "deliveryEnvironment": "eval",
+                "status": "passed",
+                "hardGatePassed": true,
+                "outputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+                "modelInvocations": {
+                  "status": "available",
+                  "value": {
+                    "count": 0
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "toolCalls": {
+                  "status": "available",
+                  "value": {
+                    "count": 0,
+                    "names": []
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "usage": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-model-invocation"
+                },
+                "cost": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-billable-provider-call"
+                },
+                "occurredAt": "2026-08-21T03:36:46.208Z",
+                "observedAt": "2026-08-21T03:36:46.208Z",
+                "evidenceDigest": "9490496846c8887146993ff326e368a0f44869bae0768a9c11e9967bce306487",
+                "truth": {
+                  "live": false,
+                  "recorded": true,
+                  "simulated": false,
+                  "basis": "frozen-fixture"
+                }
+              },
+              {
+                "observationId": "observation-2cbbdeb16b70632fecba5c85c751b1e27d472309",
+                "sourceRunId": "run-44de53683b808b73bb36485b3bb85c20",
+                "recordDigest": "2bbb8582466b63accf5ace4647ca9ff8a60fe422890592d2d5f4f4d5f741a69a",
+                "scheduleKey": "44de53683b808b73bb36485b3bb85c2052c44b93541a9b68de055ac93d7db365",
+                "candidateId": "candidate-o1",
+                "caseId": "h3-scope-reconstruction",
+                "seed": 17,
+                "repeatIndex": 1,
+                "deliveryEnvironment": "eval",
+                "status": "passed",
+                "hardGatePassed": true,
+                "outputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+                "modelInvocations": {
+                  "status": "available",
+                  "value": {
+                    "count": 0
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "toolCalls": {
+                  "status": "available",
+                  "value": {
+                    "count": 0,
+                    "names": []
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "usage": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-model-invocation"
+                },
+                "cost": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-billable-provider-call"
+                },
+                "occurredAt": "2026-08-21T03:36:46.208Z",
+                "observedAt": "2026-08-21T03:36:46.208Z",
+                "evidenceDigest": "18f6973bc6f9c669c93b845def5d54a28278d670c3272379ee94972225d35697",
+                "truth": {
+                  "live": false,
+                  "recorded": true,
+                  "simulated": false,
+                  "basis": "frozen-fixture"
+                }
+              },
+              {
+                "observationId": "observation-8c69e4c071b01bf9485c264c0c3efb139379f6f3",
+                "sourceRunId": "run-dc08b42764219ecf9c569539da7ca3f0",
+                "recordDigest": "e75fe468d4417bca5680a4e5c76124bdecf9aa7df7c3ba788c985dcc265bae47",
+                "scheduleKey": "dc08b42764219ecf9c569539da7ca3f031ec5c218ba9c2d3c25a1be044124d70",
+                "candidateId": "candidate-o1",
+                "caseId": "h3-scope-reconstruction",
+                "seed": 29,
+                "repeatIndex": 2,
+                "deliveryEnvironment": "eval",
+                "status": "passed",
+                "hardGatePassed": true,
+                "outputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+                "modelInvocations": {
+                  "status": "available",
+                  "value": {
+                    "count": 0
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "toolCalls": {
+                  "status": "available",
+                  "value": {
+                    "count": 0,
+                    "names": []
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "usage": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-model-invocation"
+                },
+                "cost": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-billable-provider-call"
+                },
+                "occurredAt": "2026-08-21T03:36:46.208Z",
+                "observedAt": "2026-08-21T03:36:46.208Z",
+                "evidenceDigest": "18f6973bc6f9c669c93b845def5d54a28278d670c3272379ee94972225d35697",
+                "truth": {
+                  "live": false,
+                  "recorded": true,
+                  "simulated": false,
+                  "basis": "frozen-fixture"
+                }
+              },
+              {
+                "observationId": "observation-b3bf06a4c8b94ce4b9e8a296c2c1f4c5aad981cc",
+                "sourceRunId": "run-f1ca164162413027ee18efa62d546948",
+                "recordDigest": "ce6cad15511127cba4ff4d7c87db44cc5b2d9cd2716daa4a0ddc9d2f70c1df12",
+                "scheduleKey": "f1ca164162413027ee18efa62d5469485a9c3212ab006d4325df7f33b5254574",
+                "candidateId": "candidate-o1",
+                "caseId": "h3-acceptance-boundary",
+                "seed": 43,
+                "repeatIndex": 3,
+                "deliveryEnvironment": "eval",
+                "status": "passed",
+                "hardGatePassed": true,
+                "outputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+                "modelInvocations": {
+                  "status": "available",
+                  "value": {
+                    "count": 0
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "toolCalls": {
+                  "status": "available",
+                  "value": {
+                    "count": 0,
+                    "names": []
+                  },
+                  "sourceRef": "runner://phase1-offline"
+                },
+                "usage": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-model-invocation"
+                },
+                "cost": {
+                  "status": "not-applicable",
+                  "reasonCode": "no-billable-provider-call"
+                },
+                "occurredAt": "2026-08-21T03:36:46.208Z",
+                "observedAt": "2026-08-21T03:36:46.208Z",
+                "evidenceDigest": "9490496846c8887146993ff326e368a0f44869bae0768a9c11e9967bce306487",
+                "truth": {
+                  "live": false,
+                  "recorded": true,
+                  "simulated": false,
+                  "basis": "frozen-fixture"
+                }
+              }
+            ],
+            "previousCycleDigest": null,
+            "cycleDigest": "69bb02a71ac1308f4038050423d2fd096f0332f766f484b5c687ccc143b759dc"
+          }
+        ],
+        "partialScorecard": {
+          "schemaVersion": "shadow-partial-scorecard/v1",
+          "campaignId": "aibaji-business-auditor-shadow-v1",
+          "stateRevision": 1,
+          "createdAt": "2026-08-21T03:36:46.209Z",
+          "plannedCycleCount": 14,
+          "completedCycleCount": 1,
+          "partialCycleCount": 0,
+          "expectedRunsPerCycle": 6,
+          "observedRunCount": 6,
+          "passedRunCount": 6,
+          "failedRunCount": 0,
+          "scheduleCoverageRate": 1,
+          "observedSpanMs": 8,
+          "modelInvocations": {
+            "status": "available",
+            "value": {
+              "count": 0
+            },
+            "sourceRef": "record://shadow-observations"
+          },
+          "usage": {
+            "status": "not-applicable",
+            "reasonCode": "no-model-invocation"
+          },
+          "cost": {
+            "status": "not-applicable",
+            "reasonCode": "no-billable-provider-call"
+          },
+          "humanReview": {
+            "status": "unavailable",
+            "reasonCode": "independent-review-not-recorded"
+          },
+          "gates": [
+            {
+              "id": "experiment.automatic",
+              "status": "passed",
+              "reason": "all recorded observations passed deterministic hard gates"
+            },
+            {
+              "id": "campaign.cycle-coverage",
+              "status": "hold",
+              "reason": "1/14 planned cycles complete"
+            },
+            {
+              "id": "shadow.duration-7d",
+              "status": "hold",
+              "reason": "offline fixture observation cannot satisfy real Shadow duration"
+            },
+            {
+              "id": "usage.cost-observed",
+              "status": "hold",
+              "reason": "usage/cost prerequisites are incomplete (not-applicable/not-applicable)"
+            },
+            {
+              "id": "review.human-blind",
+              "status": "hold",
+              "reason": "independent blind review has not been recorded"
+            },
+            {
+              "id": "promotion.production",
+              "status": "hold",
+              "reason": "Production promotion remains forbidden while any prerequisite is on hold"
+            }
+          ],
+          "productionPromotionAllowed": false,
+          "scorecardDigest": "45f6fb78fcc1b85f22f70ab8dfc464090fce742dcbb147bed3e561b3cab7050f"
+        },
+        "stateRevision": 1,
+        "previousStateDigest": "486fe32464dc3db2d0a45788b0766f14a1cae145e579c29f12fe3ab8efbc3440",
+        "updatedAt": "2026-08-21T03:36:46.209Z",
+        "stateDigest": "0e4047cfd7e2de49a389ab719b9d7c8c0b652d317f3f1ff5710a62db18f4fd46"
+      }
+    },
+    "outbox": {
+      "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox.json",
+      "fileSha256": "ae97eef22f1417debbf2c85d03436e25d2c7fe1bc62e5314a55a6b4c2e7f2274",
+      "envelopeDigest": "92878f474533bf2865c83ecf39df27ca2a535339e4fb863dc82255f043c2a27f",
+      "value": {
+        "schemaVersion": "shadow-campaign-outbox/v1",
+        "kind": "aibaji.shadow-campaign.checkpoint",
+        "preparedAt": "2026-08-21T03:36:46.209Z",
+        "sequence": 1,
+        "idempotencyKey": "shadow-02d414ecc04199440e187d3eada3bed4f58976d38a66396d",
+        "previousEnvelopeDigest": "468204bf6ba18f042d768609e5eea4357cee3cb159cda08fd577f41dd97d9a28",
+        "sourceIdentity": {
+          "campaignId": "aibaji-business-auditor-shadow-v1",
+          "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+          "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+          "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+          "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1"
+        },
+        "payload": {
+          "stateDigest": "0e4047cfd7e2de49a389ab719b9d7c8c0b652d317f3f1ff5710a62db18f4fd46",
+          "partialScorecardDigest": "45f6fb78fcc1b85f22f70ab8dfc464090fce742dcbb147bed3e561b3cab7050f",
+          "cycleCount": 1,
+          "cycleDigests": [
+            "69bb02a71ac1308f4038050423d2fd096f0332f766f484b5c687ccc143b759dc"
+          ]
+        },
+        "truth": {
+          "live": false,
+          "recorded": true,
+          "simulated": false,
+          "basis": "frozen-fixture",
+          "transferPrepared": true,
+          "authenticatedTransfer": false
+        },
+        "ingress": {
+          "authentication": "required-external",
+          "authenticated": false
+        },
+        "exclusions": [
+          "absolute-user-paths",
+          "business-content",
+          "credentials",
+          "ingress-endpoint",
+          "live-runtime-state",
+          "production-promotion",
+          "raw-prompts",
+          "raw-responses"
+        ],
+        "envelopeDigest": "92878f474533bf2865c83ecf39df27ca2a535339e4fb863dc82255f043c2a27f"
+      }
+    },
+    "manifest": {
+      "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox-manifest.json",
+      "fileSha256": "1df60532791b6d0a2fef14d8f1493bf3c97e962c84d90a412497c7d79cd9a32d",
+      "manifestDigest": "897c6c071c3e27d2a4821b9e9cc8384b7b3c1607894c97fa98ad59890cd8ca17",
+      "value": {
+        "schemaVersion": "shadow-campaign-outbox-manifest/v1",
+        "createdAt": "2026-08-21T03:36:46.209Z",
+        "producer": {
+          "project": "dsh-fleet",
+          "sourceBaseCommit": "b93aaca19ab2d57bf1d66427990564658b58651a",
+          "implementation": {
+            "path": "src/platform/shadow-campaign.ts",
+            "fileSha256": "65b7f3c93b1357b48471d24cd2af42c03c0c728f1c0230c2a2dfc8fdf38c0b16"
+          }
+        },
+        "artifacts": {
+          "checkpoint": {
+            "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-checkpoint.json",
+            "fileSha256": "793a8bfb221764f8a6e6ba0f4236f675508ae9bfb743ed9dad3a9c8673a6eb7f",
+            "stateDigest": "0e4047cfd7e2de49a389ab719b9d7c8c0b652d317f3f1ff5710a62db18f4fd46"
+          },
+          "outbox": {
+            "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox.json",
+            "fileSha256": "ae97eef22f1417debbf2c85d03436e25d2c7fe1bc62e5314a55a6b4c2e7f2274",
+            "envelopeDigest": "92878f474533bf2865c83ecf39df27ca2a535339e4fb863dc82255f043c2a27f"
+          }
+        },
+        "ingressMetadata": {
+          "campaignId": "aibaji-business-auditor-shadow-v1",
+          "sequence": 1,
+          "idempotencyKey": "shadow-02d414ecc04199440e187d3eada3bed4f58976d38a66396d",
+          "authentication": "required-external",
+          "authenticated": false
+        },
+        "exclusions": [
+          "absolute-user-paths",
+          "business-content",
+          "credentials",
+          "ingress-endpoint",
+          "live-runtime-state",
+          "production-promotion",
+          "raw-prompts",
+          "raw-responses"
+        ],
+        "manifestDigest": "897c6c071c3e27d2a4821b9e9cc8384b7b3c1607894c97fa98ad59890cd8ca17"
+      }
+    }
+  },
+  "transactionDigest": "a5b746efeb81a8aa698b990290d0bfea751e659009c23e547419919a160506e4"
+}

@@ -1,90 +1,104 @@
-# Phase 3 Shadow Runtime Checkpoint
+# Phase 3 Shadow Runtime Checkpoint（P1 修复版）
 
 时间基线：2026-08-21（Asia/Shanghai）
 
 执行仓：`dsh-fleet-worktrees/experiment-shadow-loop-v1`
 
-起始分支 / HEAD：`codex/experiment-shadow-loop-v1` / `b93aaca19ab2d57bf1d66427990564658b58651a`
+分支：`codex/experiment-shadow-loop-v1`
 
-## 本轮边界
+Phase 3 原提交：`6db814ea7d75dfaa3ce1eb145a3a7872ed110172`
 
-本轮只把 Phase 2 的一次性 frozen bundle 接成一个可恢复的离线 Shadow campaign。没有读取凭据，没有调用模型或 provider，没有连接 m5，没有重启或激活 live 服务，没有碰 Production，也没有把 7–14 天观察、真实成本或人工 blind review 说成已经完成。
+## 结论与边界
 
-开工时 `get_goal` 返回原有长期目标为 `blocked`；收尾再次复核时，同一目标由工具返回 `active`。其范围仍包含 B0/O1 对照、长期 Shadow、成本和人工评审。本轮没有调用 `create_goal` 或 `update_goal`，没有虚假关闭、重建或改写目标；这里记录的是该长期目标下一个边界明确、已经完成的 Phase 3 checkpoint。
+独立验收证明原提交 `6db814e` 存在跨 cycle 重复计分、嵌套 measurement 夹带、RunRecord 自封后语义漂移、跨 Deployment 重放失效，以及三文件顺序 rename 不可恢复等 P1。该提交只能视为 candidate，不能作为已验收 checkpoint。
 
-## 只读 live 基线
+本修复把这些 P1 收口，但仍只是一份离线 frozen-fixture Shadow checkpoint：没有读取凭据，没有调用模型或 provider，没有连接 m5，没有重启或激活 live 服务，没有触碰 Production，也没有把 7–14 天观察、真实成本、人工 blind review 或认证传输说成已经完成。
+
+旧长期 Goal 仍覆盖 B0/O1 对照、长期 Shadow、成本和人工评审，本轮没有调用 `create_goal` 或 `update_goal`，没有虚假关闭长期目标。
+
+## Live 只读基线
 
 - Host：`m3-mac.local`
-- Live 仓：`dsh-fleet`
-- Live 分支 / HEAD：`codex/agent-runtime-v1` / `c8497b7108d3c57a8ca2830a75f92d3a4225a49d`
+- Live 仓 / 分支 / HEAD：`dsh-fleet` / `codex/agent-runtime-v1` / `c8497b7108d3c57a8ca2830a75f92d3a4225a49d`
 - Live 工作树：预检时 clean
 - launchd：`com.ruby.aibaji-agent-platform`，PID `6429`，实际程序 `<live-repo>/platform.mjs`
-- 监听：唯一 `127.0.0.1:3214`
-- 无凭据 `/health`：HTTP 401；这只证明认证边界生效，不能冒充已完成 authenticated health
+- 唯一监听：`127.0.0.1:3214`
+- 无凭据 `/health`：HTTP 401；只证明认证边界生效，不冒充 authenticated health
 
-## 最小纵切片
+本轮没有对 live 仓或服务执行写入、restart、activate。
 
-`src/platform/shadow-campaign.ts` 提供：
+## P1 修复
 
-- 冻结的 Release identity 与可追加的 Deployment revision history；
-- 由 suite 的 candidate × case × seed 动态生成的确定性 schedule；
-- campaign / window / cycle / observation 的 append-only digest chain；
-- 相同 cycle 重放幂等，冲突重放、重复 observation、乱序 sequence 拒绝；
-- 可接受 partial cycle 的 partial scorecard；
-- 在真实时长、真实成本、独立人工 review 未满足时强制 `productionPromotionAllowed=false`；
-- 只含 identity、sequence、digest 和 truth metadata 的 outbox，不含原始 prompt、response、日志、业务原文、凭据或 ingress endpoint。
+- Campaign 冻结完整 suite/case/output RunContract；append 不再只相信可自行重封的 `recordDigest`。
+- 每条 RunRecord 独立校验 suite、case、fixture、Release、Deployment、truth、lifecycle、timing、status、hard gate、output 和 evidence 引用。
+- count/token 必须是非负 safe integer；cost 必须是非负整数字符串、三位大写 currency 和合法逻辑 source ref；所有 measurement value 都是 exact-key。
+- 同一 Campaign 内 `sourceRunId` 和 `recordDigest` 全局唯一。只有同一个完整 cycle 的逐字节等价重放幂等；换 cycleId/sequence 重复使用旧 RunRecord 必须拒绝。
+- 旧完整 cycle 的重放先按它冻结的 `deploymentRevisionDigest` 解析，不再错误绑定当前 Deployment revision。
+- `experiment.automatic` 只有完整 cycle 且每条 expected output/hard gate 都通过时才通过；`usage.cost-observed` 必须同时满足需要的 usage 与 cost，不能只看 cost。
+- Deployment history 校验 ID、digest 唯一性、revision 连续性、时间顺序和嵌套 exact-key；cycle/observation 的时间和 primitive 类型闭合。
+- Manifest 对 producer、implementation、artifacts、checkpoint、outbox、ingressMetadata 全部 exact-key，并固定 project 与仓内相对路径。
 
-## 首个 checkpoint
+## 可恢复事务
+
+`shadow-campaign-transaction.json` 是唯一权威提交点。脚本先原子 rename transaction，再物化 checkpoint、outbox、manifest；transaction 同时记录目标 SHA 和上一代允许的 SHA。
+
+启动时脚本必须读取并验证 transaction 与 manifest：
+
+- 派生文件缺失，或仍是 transaction 明确记录的上一代 SHA，才允许恢复；
+- 任意其他漂移 fail closed，不会静默覆盖；
+- 首次从 `6db814e` 迁移时，旧三件套必须逐字节等于 Git HEAD 中已跟踪产物，并通过旧 manifest 的结构、digest、producer、artifact、ingress 和脱敏闭合检查；
+- `transaction`、`checkpoint`、`outbox`、`manifest` 四个中断点都有真实子进程故障注入测试，重启后恢复且再次重放不改字节。
+
+## 当前 checkpoint
 
 - Campaign：`aibaji-business-auditor-shadow-v1`
 - Window：`phase3-window-20260821`
 - Cycle：`phase3-cycle-0001`，sequence `1`
-- 数据真相：`live=false`、`recorded=true`、`simulated=false`、`basis=frozen-fixture`
+- Truth：`live=false`、`recorded=true`、`simulated=false`、`basis=frozen-fixture`
 - Schedule：1 candidate × 2 cases × 3 seeds = 6 observations
 - 结果：6/6 deterministic hard gates passed；模型调用 0；token usage 与 cost 均为 `not-applicable`
 - 计划：14 cycles；当前 1/14
 - 已通过 gate：`experiment.automatic`
-- 保持 hold：cycle coverage、真实 7 天 Shadow、真实成本、human blind review、Production promotion
-- State digest：`de1c3be0e5a042fcbb57e6be8e7c90e6332ec9cf34567f2c2b607112f5de24df`
+- 保持 hold：cycle coverage、真实 7 天 Shadow、真实 usage/cost、human blind review、Production promotion
+- State digest：`0e4047cfd7e2de49a389ab719b9d7c8c0b652d317f3f1ff5710a62db18f4fd46`
+- Outbox envelope digest：`92878f474533bf2865c83ecf39df27ca2a535339e4fb863dc82255f043c2a27f`
+- Manifest digest：`897c6c071c3e27d2a4821b9e9cc8384b7b3c1607894c97fa98ad59890cd8ca17`
+- Transaction digest：`a5b746efeb81a8aa698b990290d0bfea751e659009c23e547419919a160506e4`
 
-## 脱敏 outbox
-
-Outbox 只表示“已准备可传输”，不表示“已经认证或传输”：
-
-- `transferPrepared=true`
-- `authenticatedTransfer=false`
-- ingress 为 `required-external` / `authenticated=false`
-- sequence `1`
-- envelope digest：`468204bf6ba18f042d768609e5eea4357cee3cb159cda08fd577f41dd97d9a28`
-- manifest digest：`f609693d139efbced881231afa29f71647292556d33fb6e6621b76329a41d107`
-
-Manifest 用 implementation 文件 SHA 与起始 source base commit 分开绑定 producer，避免把尚未存在的最终 commit 写进自身产物形成循环依赖。它不包含 m5 endpoint、认证材料或“已发送”声明。
-
-## 产物与文件 SHA-256
-
-- `src/platform/shadow-campaign.ts`：`9b653057647994410ce130364481c62827125d5dc8013425517ba216a549325b`
-- `scripts/shadow-campaign-checkpoint.mjs`：`e7fe0fbff273c9826d826cf85bbe78ceb539481a54f0d40376b836942e49940b`
-- `docs/delivery/experiment-shadow-loop-v1/shadow-campaign-checkpoint.json`：`993b0be4bd41c90445e730bde02d1e39a0e0fd3b138d03bc21dca2a93c5d132d`
-- `docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox.json`：`1d22b593f3e85013b630b9013e9a461874aefe5d383b0a33bea471dd583ac1e9`
-- `docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox-manifest.json`：`575957e520ce65b7273e4512524ac9eef81387820938da614890de3297de12f7`
+Outbox 只表示 `transferPrepared=true`、`authenticatedTransfer=false`；没有 ingress endpoint、认证材料或“已发送”声明。
 
 ## 确定性续跑
 
-先在同一 worktree 构建当前 `testing.mjs`，随后追加下一轮 frozen-fixture observation：
+同一完整 cycle 的精确重放保持幂等：
 
 ```bash
 rtk pnpm build
-rtk node scripts/shadow-campaign-checkpoint.mjs phase3-cycle-0002 2 2026-08-22T03:36:46.201Z 2026-08-22T03:36:46.209Z b93aaca19ab2d57bf1d66427990564658b58651a
+rtk node scripts/shadow-campaign-checkpoint.mjs phase3-cycle-0001 1 2026-08-21T03:36:46.201Z 2026-08-21T03:36:46.209Z b93aaca19ab2d57bf1d66427990564658b58651a
 ```
 
-相同 cycle、sequence、时间与 fixture 重跑不会改变三个 JSON 文件。换 sequence 或 cycleId 必须严格递增；冲突、重复、乱序会 fail closed。该命令仍是 frozen-fixture 机制验证，即使跨过七天也不能满足真实 Shadow 时长 gate。
+新 cycle 不能再使用 native bundle 中那 6 条旧 RunRecord。必须提供仓内相对路径下、已脱敏、sourceRunId/recordDigest/lifecycle 均为本轮新产生的 RunRecord 数组：
+
+```bash
+rtk node scripts/shadow-campaign-checkpoint.mjs phase3-cycle-0002 2 2026-08-22T03:36:46.201Z 2026-08-22T03:36:46.209Z b93aaca19ab2d57bf1d66427990564658b58651a fixtures/cycle-0002-run-records.json
+```
+
+该命令仍只证明 checkpoint 机制。即使离线时间戳跨过七天，也不能满足真实 Shadow 时长 gate。
+
+## 产物 SHA-256
+
+- `src/platform/shadow-campaign.ts`：`65b7f3c93b1357b48471d24cd2af42c03c0c728f1c0230c2a2dfc8fdf38c0b16`
+- `scripts/shadow-campaign-checkpoint.mjs`：`d40e31cf1e9bf42dcc38f7b2c8cfb0fb7a17e6f330d802984fbb726b483f5a33`
+- `shadow-campaign-checkpoint.json`：`793a8bfb221764f8a6e6ba0f4236f675508ae9bfb743ed9dad3a9c8673a6eb7f`
+- `shadow-campaign-outbox.json`：`ae97eef22f1417debbf2c85d03436e25d2c7fe1bc62e5314a55a6b4c2e7f2274`
+- `shadow-campaign-outbox-manifest.json`：`1df60532791b6d0a2fef14d8f1493bf3c97e962c84d90a412497c7d79cd9a32d`
+- `shadow-campaign-transaction.json`：`b0fb8d53f0bbe3f0721f7756d79cb0ab228b9553bb777943dd7966aa77bf4778`
 
 ## 验收证据
 
-- 聚焦测试：`tests/platform-shadow-campaign.test.ts`，7/7 通过
-- Full check：25 个测试文件、164/164 测试通过；typecheck 与 build 通过
-- Full-check evidence manifest SHA：`42d5c6ba4c228d8889d81c92fd16b5c7a80f25e7c503653b339d6f4e2352e37e`
-- Raw check log SHA：`8ff7562a698ee8c8e6ee9edb0fe742572acbcba2701ab5a51fe48497f78cda66`
-- 原始日志只保存在 repo 外的受限 evidence 目录，不纳入 handoff 或 Git
+- 聚焦测试：`tests/platform-shadow-campaign.test.ts`，17/17 通过。
+- Full check：25 个测试文件、174/174 测试通过；typecheck 与 build 通过。
+- Full-check evidence manifest SHA：`9d3eb28c19a4f1a243ef69e71e0156aa8448f48565e4541e2bfcb513c99b7bea`
+- Raw check log SHA：`8496b9679815798085ae4b35ac1ff9ab62e966615b35815892ea97593ba4c44c`
+- 原始日志只保存在 repo 外的受限 evidence 目录，不进入 handoff 或 Git。
 
-仍需独立完成的 gate：真实 7–14 天 Shadow observation、provider usage/cost、独立 human blind review、受认证 ingress 接收与回执、Production promotion decision。
+仍需独立完成：真实 7–14 天 Shadow observation、真实 provider usage/cost、独立 human blind review、受认证 ingress 接收与回执、Production promotion decision。

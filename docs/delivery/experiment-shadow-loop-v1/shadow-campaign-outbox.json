@@ -3,8 +3,8 @@
   "kind": "aibaji.shadow-campaign.checkpoint",
   "preparedAt": "2026-08-21T03:36:46.209Z",
   "sequence": 1,
-  "idempotencyKey": "shadow-7a9e78d77facac6ba9a2585d8ffd37c8ad018a793a925ad9",
-  "previousEnvelopeDigest": null,
+  "idempotencyKey": "shadow-02d414ecc04199440e187d3eada3bed4f58976d38a66396d",
+  "previousEnvelopeDigest": "468204bf6ba18f042d768609e5eea4357cee3cb159cda08fd577f41dd97d9a28",
   "sourceIdentity": {
     "campaignId": "aibaji-business-auditor-shadow-v1",
     "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
@@ -13,8 +13,8 @@
     "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1"
   },
   "payload": {
-    "stateDigest": "de1c3be0e5a042fcbb57e6be8e7c90e6332ec9cf34567f2c2b607112f5de24df",
-    "partialScorecardDigest": "557dbf57818f19f5cae6d74d1222ac55c8b5236f766a50702a73650f52b7c971",
+    "stateDigest": "0e4047cfd7e2de49a389ab719b9d7c8c0b652d317f3f1ff5710a62db18f4fd46",
+    "partialScorecardDigest": "45f6fb78fcc1b85f22f70ab8dfc464090fce742dcbb147bed3e561b3cab7050f",
     "cycleCount": 1,
     "cycleDigests": [
       "69bb02a71ac1308f4038050423d2fd096f0332f766f484b5c687ccc143b759dc"
@@ -42,5 +42,5 @@
     "raw-prompts",
     "raw-responses"
   ],
-  "envelopeDigest": "468204bf6ba18f042d768609e5eea4357cee3cb159cda08fd577f41dd97d9a28"
+  "envelopeDigest": "92878f474533bf2865c83ecf39df27ca2a535339e4fb863dc82255f043c2a27f"
 }

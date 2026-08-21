@@ -2055,7 +2055,7 @@ function assertEvidence$1(ref) {
 	if (!/^\d{4}-\d{2}-\d{2}T/.test(ref.occurredAt)) throw new TypeError("evidence.occurredAt must be ISO text");
 	if (!/^(?:fixture|state|repo|api|record):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(ref.sourceRef) || ref.sourceRef.includes("..")) throw new TypeError("evidence.sourceRef must be a bounded logical reference");
 }
-function assertMeasurement$2(measurement, field) {
+function assertMeasurement$1(measurement, field) {
 	if (measurement.status === "available") {
 		if (!/^(?:provider|runner|fixture|record):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(measurement.sourceRef)) throw new TypeError(`${field}.sourceRef is invalid`);
 	} else if (!/^[a-z][a-z0-9-]{2,127}$/.test(measurement.reasonCode)) throw new TypeError(`${field}.reasonCode is invalid`);
@@ -2168,10 +2168,10 @@ async function runExperiment(suite, executor, clock = defaultClock) {
 		let failure;
 		try {
 			execution = await executor(item);
-			assertMeasurement$2(execution.modelInvocations, "modelInvocations");
-			assertMeasurement$2(execution.toolCalls, "toolCalls");
-			assertMeasurement$2(execution.usage, "usage");
-			assertMeasurement$2(execution.cost, "cost");
+			assertMeasurement$1(execution.modelInvocations, "modelInvocations");
+			assertMeasurement$1(execution.toolCalls, "toolCalls");
+			assertMeasurement$1(execution.usage, "usage");
+			assertMeasurement$1(execution.cost, "cost");
 			for (const ref of execution.evidence) assertEvidence$1(ref);
 		} catch (error) {
 			failure = {
@@ -2501,7 +2501,7 @@ var NativeContractError = class extends TypeError {
 };
 const DIGEST$1 = /^[a-f0-9]{64}$/;
 const ID$1 = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
-const LOGICAL_REF = /^(?:fixture|state|repo|api|record|runner):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/;
+const LOGICAL_REF$1 = /^(?:fixture|state|repo|api|record|runner):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/;
 const RELATIVE_PATH$1 = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[a-zA-Z0-9._/-]+$/;
 function fail$1(path, reason) {
 	throw new NativeContractError(path, reason);
@@ -2575,7 +2575,7 @@ function assertEvidence(value, path) {
 	digestAt(item.digest, `${path}.digest`);
 	isoAt(item.occurredAt, `${path}.occurredAt`);
 	const sourceRef = stringAt(item.sourceRef, `${path}.sourceRef`);
-	if (!LOGICAL_REF.test(sourceRef) || sourceRef.includes("..")) fail$1(`${path}.sourceRef`, "must be a bounded logical reference");
+	if (!LOGICAL_REF$1.test(sourceRef) || sourceRef.includes("..")) fail$1(`${path}.sourceRef`, "must be a bounded logical reference");
 }
 function assertTruth$1(value, path) {
 	const truth = objectAt(value, path, [
@@ -2592,7 +2592,7 @@ function assertTruth$1(value, path) {
 		"read-only-fixture"
 	]) === "synthetic")) fail$1(path, "simulated must agree with basis");
 }
-function assertMeasurement$1(value, path, shape) {
+function assertMeasurement(value, path, shape) {
 	const base = objectAt(value, path, ["status"], [
 		"value",
 		"sourceRef",
@@ -2985,10 +2985,10 @@ function assertRunRecord(value, path) {
 	booleanAt(record.hardGatePassed, `${path}.hardGatePassed`);
 	if (record.outputDigest !== void 0) digestAt(record.outputDigest, `${path}.outputDigest`);
 	digestAt(record.expectedOutputDigest, `${path}.expectedOutputDigest`);
-	assertMeasurement$1(record.modelInvocations, `${path}.modelInvocations`, "count");
-	assertMeasurement$1(record.toolCalls, `${path}.toolCalls`, "tool-run");
-	assertMeasurement$1(record.usage, `${path}.usage`, "usage");
-	assertMeasurement$1(record.cost, `${path}.cost`, "cost");
+	assertMeasurement(record.modelInvocations, `${path}.modelInvocations`, "count");
+	assertMeasurement(record.toolCalls, `${path}.toolCalls`, "tool-run");
+	assertMeasurement(record.usage, `${path}.usage`, "usage");
+	assertMeasurement(record.cost, `${path}.cost`, "cost");
 	arrayAt(record.evidence, `${path}.evidence`).forEach((item, index) => assertEvidence(item, `${path}.evidence[${index}]`));
 	if (record.failure !== void 0) {
 		const failure = objectAt(record.failure, `${path}.failure`, ["code", "messageDigest"]);
@@ -3041,10 +3041,10 @@ function assertScorecard(value, path) {
 		booleanAt(item.deterministicHashStable, `${path}.candidates[${index}].deterministicHashStable`);
 		numberAt(item.p50ExecutionMs, `${path}.candidates[${index}].p50ExecutionMs`);
 		numberAt(item.p95ExecutionMs, `${path}.candidates[${index}].p95ExecutionMs`);
-		assertMeasurement$1(item.modelInvocations, `${path}.candidates[${index}].modelInvocations`, "count");
-		assertMeasurement$1(item.toolCalls, `${path}.candidates[${index}].toolCalls`, "count");
-		assertMeasurement$1(item.usage, `${path}.candidates[${index}].usage`, "usage");
-		assertMeasurement$1(item.cost, `${path}.candidates[${index}].cost`, "cost");
+		assertMeasurement(item.modelInvocations, `${path}.candidates[${index}].modelInvocations`, "count");
+		assertMeasurement(item.toolCalls, `${path}.candidates[${index}].toolCalls`, "count");
+		assertMeasurement(item.usage, `${path}.candidates[${index}].usage`, "usage");
+		assertMeasurement(item.cost, `${path}.candidates[${index}].cost`, "cost");
 	});
 	arrayAt(scorecard.gates, `${path}.gates`, 1).forEach((entry, index) => {
 		const item = objectAt(entry, `${path}.gates[${index}]`, [
@@ -3133,9 +3133,9 @@ function assertEnvelopeShape(value) {
 		"usage",
 		"cost"
 	]);
-	assertMeasurement$1(usageCost.modelInvocations, "$.payload.usageCost.modelInvocations", "count");
-	assertMeasurement$1(usageCost.usage, "$.payload.usageCost.usage", "usage");
-	assertMeasurement$1(usageCost.cost, "$.payload.usageCost.cost", "cost");
+	assertMeasurement(usageCost.modelInvocations, "$.payload.usageCost.modelInvocations", "count");
+	assertMeasurement(usageCost.usage, "$.payload.usageCost.usage", "usage");
+	assertMeasurement(usageCost.cost, "$.payload.usageCost.cost", "cost");
 	arrayAt(payload.blockers, "$.payload.blockers", 1).forEach((entry, index) => {
 		const item = objectAt(entry, `$.payload.blockers[${index}]`, [
 			"id",
@@ -3469,7 +3469,14 @@ const SHADOW_CYCLE_SCHEMA_VERSION = "shadow-observation-cycle/v1";
 const SHADOW_SCORECARD_SCHEMA_VERSION = "shadow-partial-scorecard/v1";
 const SHADOW_OUTBOX_SCHEMA_VERSION = "shadow-campaign-outbox/v1";
 const SHADOW_OUTBOX_MANIFEST_SCHEMA_VERSION = "shadow-campaign-outbox-manifest/v1";
+const SHADOW_CHECKPOINT_TRANSACTION_SCHEMA_VERSION = "shadow-checkpoint-transaction/v1";
 const MINIMUM_SHADOW_DURATION_MS = 6048e5;
+const SHADOW_CAMPAIGN_PROJECT = "dsh-fleet";
+const SHADOW_CAMPAIGN_IMPLEMENTATION_PATH = "src/platform/shadow-campaign.ts";
+const SHADOW_CAMPAIGN_CHECKPOINT_PATH = "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-checkpoint.json";
+const SHADOW_CAMPAIGN_OUTBOX_PATH = "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox.json";
+const SHADOW_CAMPAIGN_MANIFEST_PATH = "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox-manifest.json";
+const SHADOW_CAMPAIGN_TRANSACTION_PATH = "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-transaction.json";
 const SHADOW_OUTBOX_EXCLUSIONS = [
 	"absolute-user-paths",
 	"business-content",
@@ -3482,6 +3489,7 @@ const SHADOW_OUTBOX_EXCLUSIONS = [
 ];
 const DIGEST = /^[a-f0-9]{64}$/;
 const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
+const LOGICAL_REF = /^(?:fixture|state|repo|api|record|runner):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/;
 const RELATIVE_PATH = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[a-zA-Z0-9._/-]+$/;
 function clone(value) {
 	return JSON.parse(JSON.stringify(value));
@@ -3492,6 +3500,12 @@ function fail(message) {
 function assertId(value, field) {
 	if (typeof value !== "string" || !ID.test(value)) fail(`${field} is invalid`);
 }
+function assertString(value, field) {
+	if (typeof value !== "string" || value.length === 0 || value.length > 256) fail(`${field} must be a bounded non-empty string`);
+}
+function assertBoolean(value, field) {
+	if (typeof value !== "boolean") fail(`${field} must be a boolean`);
+}
 function assertDigest(value, field) {
 	if (typeof value !== "string" || !DIGEST.test(value)) fail(`${field} must be a SHA-256 digest`);
 }
@@ -3500,6 +3514,18 @@ function assertTime(value, field) {
 }
 function assertNonNegativeInteger(value, field) {
 	if (!Number.isSafeInteger(value) || value < 0) fail(`${field} must be a non-negative safe integer`);
+}
+function assertPositiveInteger(value, field) {
+	if (!Number.isSafeInteger(value) || value < 1) fail(`${field} must be a positive safe integer`);
+}
+function assertNonNegativeNumber(value, field) {
+	if (typeof value !== "number" || !Number.isFinite(value) || value < 0) fail(`${field} must be a finite non-negative number`);
+}
+function assertLogicalRef(value, field) {
+	if (typeof value !== "string" || !LOGICAL_REF.test(value)) fail(`${field} must be a logical source reference`);
+}
+function assertDataBoundary(value, field) {
+	if (value !== "synthetic" && value !== "frozen-fixture" && value !== "read-only-fixture") fail(`${field} is invalid`);
 }
 function assertExactKeys(value, field, required, optional = []) {
 	if (typeof value !== "object" || value === null || Array.isArray(value)) fail(`${field} must be an object`);
@@ -3532,6 +3558,9 @@ function bodyDigest(value, digestKey) {
 function hashBytes(value) {
 	return createHash("sha256").update(value).digest("hex");
 }
+function jsonText(value) {
+	return `${JSON.stringify(value, null, 2)}\n`;
+}
 function scheduleFor(suite) {
 	return suite.candidates.flatMap((candidate) => suite.cases.flatMap((item) => suite.seeds.map((seed, index) => ({
 		candidateId: candidate.candidateId,
@@ -3559,6 +3588,30 @@ function scheduleFor(suite) {
 		scheduleKey: item.scheduleKey
 	}));
 }
+function runContractsFor(suite, schedule) {
+	const candidates = new Map(suite.candidates.map((candidate) => [candidate.candidateId, candidate]));
+	const cases = new Map(suite.cases.map((item) => [item.caseId, item]));
+	return schedule.map((item) => {
+		const candidate = candidates.get(item.candidateId);
+		const fixture = cases.get(item.caseId);
+		const expectedOutputDigest = fixture?.expectedOutputDigests[item.candidateId];
+		if (candidate === void 0 || fixture === void 0 || expectedOutputDigest === void 0) fail("suite schedule does not close its run contract");
+		return {
+			scheduleKey: item.scheduleKey,
+			candidateId: candidate.candidateId,
+			variant: candidate.variant,
+			releaseId: candidate.releaseId,
+			releaseDigest: candidate.releaseDigest,
+			caseId: fixture.caseId,
+			fixtureId: fixture.fixtureId,
+			fixtureDigest: fixture.fixtureDigest,
+			dataBoundary: fixture.dataBoundary,
+			seed: item.seed,
+			repeatIndex: item.repeatIndex,
+			expectedOutputDigest
+		};
+	});
+}
 function sealCampaign(input) {
 	const body = clone(input);
 	return {
@@ -3581,11 +3634,18 @@ function sealCycle(input) {
 	};
 }
 function aggregateCount(values) {
-	if (values.length > 0 && values.every((item) => item.status === "available")) return {
-		status: "available",
-		value: { count: values.reduce((sum, item) => sum + (item.status === "available" ? item.value.count : 0), 0) },
-		sourceRef: "record://shadow-observations"
-	};
+	if (values.length > 0 && values.every((item) => item.status === "available")) {
+		const count = values.reduce((sum, item) => sum + (item.status === "available" ? item.value.count : 0), 0);
+		if (!Number.isSafeInteger(count)) return {
+			status: "unavailable",
+			reasonCode: "aggregate-overflow"
+		};
+		return {
+			status: "available",
+			value: { count },
+			sourceRef: "record://shadow-observations"
+		};
+	}
 	if (values.length > 0 && values.every((item) => item.status === "not-applicable")) return {
 		status: "not-applicable",
 		reasonCode: "all-observations-not-applicable"
@@ -3604,17 +3664,26 @@ function aggregateUsage(values) {
 		status: "unavailable",
 		reasonCode: values.length === 0 ? "no-observations" : "one-or-more-observations-unavailable"
 	};
+	const value = values.reduce((sum, item) => item.status === "available" ? {
+		inputTokens: sum.inputTokens + item.value.inputTokens,
+		cachedInputTokens: sum.cachedInputTokens + item.value.cachedInputTokens,
+		outputTokens: sum.outputTokens + item.value.outputTokens
+	} : sum, {
+		inputTokens: 0,
+		cachedInputTokens: 0,
+		outputTokens: 0
+	});
+	if (![
+		value.inputTokens,
+		value.cachedInputTokens,
+		value.outputTokens
+	].every(Number.isSafeInteger)) return {
+		status: "unavailable",
+		reasonCode: "aggregate-overflow"
+	};
 	return {
 		status: "available",
-		value: values.reduce((sum, item) => item.status === "available" ? {
-			inputTokens: sum.inputTokens + item.value.inputTokens,
-			cachedInputTokens: sum.cachedInputTokens + item.value.cachedInputTokens,
-			outputTokens: sum.outputTokens + item.value.outputTokens
-		} : sum, {
-			inputTokens: 0,
-			cachedInputTokens: 0,
-			outputTokens: 0
-		}),
+		value,
 		sourceRef: "record://shadow-observations"
 	};
 }
@@ -3628,7 +3697,7 @@ function aggregateCost(values) {
 		reasonCode: values.length === 0 ? "no-observations" : "one-or-more-observations-unavailable"
 	};
 	const available = values.flatMap((item) => item.status === "available" ? [item.value] : []);
-	if (new Set(available.map((item) => item.currency)).size !== 1 || available.some((item) => !/^-?[0-9]+$/.test(item.amountMinor))) return {
+	if (new Set(available.map((item) => item.currency)).size !== 1 || available.some((item) => !/^(?:0|[1-9][0-9]*)$/.test(item.amountMinor))) return {
 		status: "unavailable",
 		reasonCode: "cost-units-not-aggregatable"
 	};
@@ -3650,7 +3719,17 @@ function createPartialScorecard(campaign, cycles, stateRevision, createdAt) {
 	const modelInvocations = aggregateCount(observations.map((item) => item.modelInvocations));
 	const usage = aggregateUsage(observations.map((item) => item.usage));
 	const cost = aggregateCost(observations.map((item) => item.cost));
-	const automaticPassed = observations.length > 0 && observations.every((item) => item.status === "passed" && item.hardGatePassed);
+	const contracts = new Map(campaign.runContracts.map((contract) => [contract.scheduleKey, contract]));
+	const automaticPassed = cycles.length > 0 && cycles.every((cycle) => cycle.status === "complete") && observations.every((item) => {
+		const contract = contracts.get(item.scheduleKey);
+		return contract !== void 0 && item.status === "passed" && item.hardGatePassed && item.outputDigest === contract.expectedOutputDigest;
+	});
+	const modelMeasured = observations.length > 0 && observations.every((item) => item.modelInvocations.status === "available");
+	const hasModelInvocation = observations.some((item) => item.modelInvocations.status === "available" && item.modelInvocations.value.count > 0);
+	const usageCostPassed = modelMeasured && hasModelInvocation && observations.every((item) => {
+		if (item.modelInvocations.status !== "available") return false;
+		return item.modelInvocations.value.count === 0 ? item.usage.status === "not-applicable" && item.cost.status === "not-applicable" : item.usage.status === "available" && item.cost.status === "available";
+	});
 	const cycleCoveragePassed = completedCycleCount >= campaign.plannedCycleCount;
 	const durationReason = campaign.truth.live ? observedSpanMs >= campaign.minimumDurationMs ? "minimum real Shadow duration observed" : "minimum real Shadow duration not reached" : "offline fixture observation cannot satisfy real Shadow duration";
 	const body = {
@@ -3692,8 +3771,8 @@ function createPartialScorecard(campaign, cycles, stateRevision, createdAt) {
 			},
 			{
 				id: "usage.cost-observed",
-				status: cost.status === "available" ? "passed" : "hold",
-				reason: cost.status === "available" ? "cost measurements are available and aggregatable" : `cost status is ${cost.status}`
+				status: usageCostPassed ? "passed" : "hold",
+				reason: usageCostPassed ? "required usage and cost measurements are both available" : `usage/cost prerequisites are incomplete (${usage.status}/${cost.status})`
 			},
 			{
 				id: "review.human-blind",
@@ -3745,6 +3824,7 @@ function createShadowCampaign(bundle, input) {
 	const minimumDurationMs = input.minimumDurationMs ?? 6048e5;
 	if (!Number.isSafeInteger(minimumDurationMs) || minimumDurationMs < 6048e5) fail("minimumDurationMs must be at least seven days");
 	const schedule = scheduleFor(bundle.payload.experiment.suite);
+	const runContracts = runContractsFor(bundle.payload.experiment.suite, schedule);
 	const campaign = sealCampaign({
 		campaignId: input.campaignId,
 		windowId: input.windowId,
@@ -3760,8 +3840,11 @@ function createShadowCampaign(bundle, input) {
 		experimentId: bundle.payload.experiment.suite.experimentId,
 		suiteDigest: bundle.payload.experiment.suite.suiteDigest,
 		orderSeed: bundle.payload.experiment.suite.orderSeed,
+		modelInvocationAllowed: bundle.payload.executor.capabilities.modelInvocation,
 		schedule,
-		scheduleDigest: canonicalSha256(schedule)
+		scheduleDigest: canonicalSha256(schedule),
+		runContracts,
+		runContractsDigest: canonicalSha256(runContracts)
 	});
 	const deploymentHistory = [initialDeployment(bundle, input.createdAt)];
 	const partialScorecard = createPartialScorecard(campaign, [], 0, input.createdAt);
@@ -3776,15 +3859,198 @@ function createShadowCampaign(bundle, input) {
 		updatedAt: input.createdAt
 	});
 }
-function observationFor(state, cycleId, record) {
-	if (!verifyExperimentRunRecord(record)) fail(`RunRecord ${record.runId} digest verification failed`);
+function assertMeasurementEnvelope(value, field) {
+	assertExactKeys(value, field, ["status"], [
+		"value",
+		"sourceRef",
+		"reasonCode"
+	]);
+	if (value.status === "available") {
+		assertExactKeys(value, field, [
+			"status",
+			"value",
+			"sourceRef"
+		]);
+		assertLogicalRef(value.sourceRef, `${field}.sourceRef`);
+		return "available";
+	}
+	if (value.status === "unavailable" || value.status === "not-applicable") {
+		assertExactKeys(value, field, ["status", "reasonCode"]);
+		assertId(value.reasonCode, `${field}.reasonCode`);
+		return value.status;
+	}
+	fail(`${field}.status is invalid`);
+}
+function assertCountMeasurement(value, field) {
+	if (assertMeasurementEnvelope(value, field) !== "available") return;
+	const measurement = value;
+	assertExactKeys(measurement.value, `${field}.value`, ["count"]);
+	assertNonNegativeInteger(measurement.value.count, `${field}.value.count`);
+}
+function assertToolMeasurement(value, field) {
+	if (assertMeasurementEnvelope(value, field) !== "available") return;
+	const measurement = value;
+	assertExactKeys(measurement.value, `${field}.value`, ["count", "names"]);
+	assertNonNegativeInteger(measurement.value.count, `${field}.value.count`);
+	if (!Array.isArray(measurement.value.names)) fail(`${field}.value.names must be an array`);
+	measurement.value.names.forEach((name, index) => assertId(name, `${field}.value.names[${index}]`));
+	if (new Set(measurement.value.names).size !== measurement.value.names.length) fail(`${field}.value.names must be unique`);
+	if (measurement.value.names.length > measurement.value.count) fail(`${field}.value.names cannot exceed call count`);
+}
+function assertUsageMeasurement(value, field) {
+	if (assertMeasurementEnvelope(value, field) !== "available") return;
+	const measurement = value;
+	assertExactKeys(measurement.value, `${field}.value`, [
+		"inputTokens",
+		"cachedInputTokens",
+		"outputTokens"
+	]);
+	assertNonNegativeInteger(measurement.value.inputTokens, `${field}.value.inputTokens`);
+	assertNonNegativeInteger(measurement.value.cachedInputTokens, `${field}.value.cachedInputTokens`);
+	assertNonNegativeInteger(measurement.value.outputTokens, `${field}.value.outputTokens`);
+	if (measurement.value.cachedInputTokens > measurement.value.inputTokens) fail(`${field}.value.cachedInputTokens cannot exceed inputTokens`);
+}
+function assertCostMeasurement(value, field) {
+	if (assertMeasurementEnvelope(value, field) !== "available") return;
+	const measurement = value;
+	assertExactKeys(measurement.value, `${field}.value`, ["amountMinor", "currency"]);
+	if (typeof measurement.value.amountMinor !== "string" || !/^(?:0|[1-9][0-9]*)$/.test(measurement.value.amountMinor)) fail(`${field}.value.amountMinor must be a non-negative integer string`);
+	if (typeof measurement.value.currency !== "string" || !/^[A-Z]{3}$/.test(measurement.value.currency)) fail(`${field}.value.currency must be an ISO-style uppercase currency`);
+}
+function assertMeasurementCoherence(input, modelInvocationAllowed, field) {
+	const { modelInvocations, usage, cost } = input;
+	if (!modelInvocationAllowed && (modelInvocations.status !== "available" || modelInvocations.value.count !== 0)) fail(`${field} must prove zero model invocations for this campaign`);
+	if (modelInvocations.status === "available") {
+		if (modelInvocations.value.count === 0) {
+			if (usage.status !== "not-applicable" || cost.status !== "not-applicable") fail(`${field} zero model calls require not-applicable usage and cost`);
+		} else {
+			if (usage.status === "not-applicable" || cost.status === "not-applicable") fail(`${field} model calls cannot have not-applicable usage or cost`);
+			if (cost.status === "available" && usage.status !== "available") fail(`${field} available cost requires available usage`);
+		}
+	} else if (usage.status === "available" || cost.status === "available") fail(`${field} available usage or cost requires an available model invocation count`);
+}
+function assertRunRecordForCampaign(state, record, deployment, cycleStartedAt, cycleObservedAt) {
+	const field = `RunRecord ${String(record.runId ?? "<unknown>")}`;
+	assertExactKeys(record, field, [
+		"schemaVersion",
+		"runId",
+		"experimentId",
+		"suiteDigest",
+		"candidateId",
+		"variant",
+		"releaseId",
+		"releaseDigest",
+		"deploymentId",
+		"deploymentDigest",
+		"deliveryEnvironment",
+		"caseId",
+		"fixtureId",
+		"fixtureDigest",
+		"dataBoundary",
+		"seed",
+		"repeatIndex",
+		"truth",
+		"lifecycle",
+		"timing",
+		"status",
+		"hardGatePassed",
+		"expectedOutputDigest",
+		"modelInvocations",
+		"toolCalls",
+		"usage",
+		"cost",
+		"evidence",
+		"recordDigest"
+	], ["outputDigest", "failure"]);
+	if (record.schemaVersion !== "experiment-run-record/v1") fail(`${field}.schemaVersion is unsupported`);
+	assertId(record.runId, `${field}.runId`);
+	assertId(record.experimentId, `${field}.experimentId`);
+	assertDigest(record.suiteDigest, `${field}.suiteDigest`);
+	assertId(record.candidateId, `${field}.candidateId`);
+	assertString(record.variant, `${field}.variant`);
+	assertId(record.releaseId, `${field}.releaseId`);
+	assertDigest(record.releaseDigest, `${field}.releaseDigest`);
+	assertId(record.deploymentId, `${field}.deploymentId`);
+	assertDigest(record.deploymentDigest, `${field}.deploymentDigest`);
+	assertNonProductionEnvironment(record.deliveryEnvironment, `${field}.deliveryEnvironment`);
+	assertId(record.caseId, `${field}.caseId`);
+	assertId(record.fixtureId, `${field}.fixtureId`);
+	assertDigest(record.fixtureDigest, `${field}.fixtureDigest`);
+	assertDataBoundary(record.dataBoundary, `${field}.dataBoundary`);
+	assertNonNegativeInteger(record.seed, `${field}.seed`);
+	assertPositiveInteger(record.repeatIndex, `${field}.repeatIndex`);
+	assertTruth(record.truth, `${field}.truth`);
+	assertExactKeys(record.lifecycle, `${field}.lifecycle`, [
+		"state",
+		"queuedAt",
+		"startedAt",
+		"finishedAt",
+		"occurredAt",
+		"observedAt"
+	]);
+	if (record.lifecycle.state !== "completed" && record.lifecycle.state !== "failed") fail(`${field}.lifecycle.state is invalid`);
+	for (const key of [
+		"queuedAt",
+		"startedAt",
+		"finishedAt",
+		"occurredAt",
+		"observedAt"
+	]) assertTime(record.lifecycle[key], `${field}.lifecycle.${key}`);
+	if (Date.parse(record.lifecycle.startedAt) < Date.parse(record.lifecycle.queuedAt) || Date.parse(record.lifecycle.finishedAt) < Date.parse(record.lifecycle.startedAt) || record.lifecycle.occurredAt !== record.lifecycle.finishedAt || Date.parse(record.lifecycle.observedAt) < Date.parse(record.lifecycle.occurredAt)) fail(`${field}.lifecycle timestamps are inconsistent`);
+	if (Date.parse(record.lifecycle.occurredAt) < Date.parse(cycleStartedAt) || Date.parse(record.lifecycle.observedAt) > Date.parse(cycleObservedAt)) fail(`${field}.lifecycle falls outside the cycle window`);
+	assertExactKeys(record.timing, `${field}.timing`, [
+		"queueWaitMs",
+		"executionMs",
+		"endToEndMs"
+	]);
+	assertNonNegativeNumber(record.timing.queueWaitMs, `${field}.timing.queueWaitMs`);
+	assertNonNegativeNumber(record.timing.executionMs, `${field}.timing.executionMs`);
+	assertNonNegativeNumber(record.timing.endToEndMs, `${field}.timing.endToEndMs`);
+	if (record.timing.endToEndMs + .002 < record.timing.queueWaitMs + record.timing.executionMs) fail(`${field}.timing.endToEndMs is shorter than its components`);
+	if (record.status !== "passed" && record.status !== "failed") fail(`${field}.status is invalid`);
+	assertBoolean(record.hardGatePassed, `${field}.hardGatePassed`);
+	assertDigest(record.expectedOutputDigest, `${field}.expectedOutputDigest`);
+	if (record.outputDigest !== void 0) assertDigest(record.outputDigest, `${field}.outputDigest`);
+	assertCountMeasurement(record.modelInvocations, `${field}.modelInvocations`);
+	assertToolMeasurement(record.toolCalls, `${field}.toolCalls`);
+	assertUsageMeasurement(record.usage, `${field}.usage`);
+	assertCostMeasurement(record.cost, `${field}.cost`);
+	assertMeasurementCoherence(record, state.campaign.modelInvocationAllowed, `${field}.measurements`);
+	if (!Array.isArray(record.evidence)) fail(`${field}.evidence must be an array`);
+	record.evidence.forEach((evidence, index) => {
+		const evidenceField = `${field}.evidence[${index}]`;
+		assertExactKeys(evidence, evidenceField, [
+			"type",
+			"digest",
+			"occurredAt",
+			"sourceRef"
+		]);
+		assertId(evidence.type, `${evidenceField}.type`);
+		assertDigest(evidence.digest, `${evidenceField}.digest`);
+		assertTime(evidence.occurredAt, `${evidenceField}.occurredAt`);
+		assertLogicalRef(evidence.sourceRef, `${evidenceField}.sourceRef`);
+	});
+	if (record.failure !== void 0) {
+		assertExactKeys(record.failure, `${field}.failure`, ["code", "messageDigest"]);
+		assertId(record.failure.code, `${field}.failure.code`);
+		assertDigest(record.failure.messageDigest, `${field}.failure.messageDigest`);
+	}
+	if (!verifyExperimentRunRecord(record)) fail(`${field} digest verification failed`);
 	const item = state.campaign.schedule.find((entry) => entry.candidateId === record.candidateId && entry.caseId === record.caseId && entry.seed === record.seed);
-	if (item === void 0 || item.repeatIndex !== record.repeatIndex) fail(`RunRecord ${record.runId} is outside the deterministic schedule`);
-	if (record.experimentId !== state.campaign.experimentId || record.suiteDigest !== state.campaign.suiteDigest) fail(`RunRecord ${record.runId} does not reference the campaign suite`);
-	if (record.releaseId !== state.campaign.release.releaseId || record.releaseDigest !== state.campaign.release.releaseDigest) fail(`RunRecord ${record.runId} does not reference the frozen Release`);
-	const deployment = state.deploymentHistory.at(-1);
-	if (deployment === void 0 || record.deploymentId !== deployment.deploymentId || record.deploymentDigest !== deployment.deploymentDigest || record.deliveryEnvironment !== deployment.environment) fail(`RunRecord ${record.runId} does not reference the current Deployment revision`);
-	assertTruth(record.truth, `RunRecord ${record.runId}.truth`);
+	const contract = item === void 0 ? void 0 : state.campaign.runContracts.find((entry) => entry.scheduleKey === item.scheduleKey);
+	if (item === void 0 || contract === void 0 || item.repeatIndex !== record.repeatIndex) fail(`${field} is outside the deterministic schedule`);
+	if (record.experimentId !== state.campaign.experimentId || record.suiteDigest !== state.campaign.suiteDigest) fail(`${field} does not reference the campaign suite`);
+	if (record.releaseId !== state.campaign.release.releaseId || record.releaseDigest !== state.campaign.release.releaseDigest) fail(`${field} does not reference the frozen Release`);
+	if (record.deploymentId !== deployment.deploymentId || record.deploymentDigest !== deployment.deploymentDigest || record.deliveryEnvironment !== deployment.environment) fail(`${field} does not reference the cycle Deployment revision`);
+	if (record.candidateId !== contract.candidateId || record.variant !== contract.variant || record.releaseId !== contract.releaseId || record.releaseDigest !== contract.releaseDigest || record.caseId !== contract.caseId || record.fixtureId !== contract.fixtureId || record.fixtureDigest !== contract.fixtureDigest || record.dataBoundary !== contract.dataBoundary || record.seed !== contract.seed || record.repeatIndex !== contract.repeatIndex || record.expectedOutputDigest !== contract.expectedOutputDigest) fail(`${field} does not match the frozen suite/case contract`);
+	if (record.truth.basis !== contract.dataBoundary || record.truth.simulated !== (contract.dataBoundary === "synthetic") || canonicalSha256(record.truth) !== canonicalSha256(state.campaign.truth)) fail(`${field}.truth does not match the frozen campaign`);
+	if (record.status === "passed" && (!record.hardGatePassed || record.outputDigest !== contract.expectedOutputDigest || record.lifecycle.state !== "completed" || record.failure !== void 0)) fail(`${field} passed status is not proven by the hard gate`);
+	if (record.status === "failed" && record.hardGatePassed) fail(`${field} failed status cannot pass the hard gate`);
+	if (record.lifecycle.state === "failed" && (record.status !== "failed" || record.failure === void 0)) fail(`${field} failed lifecycle requires a failure record`);
+	return item;
+}
+function observationFor(state, cycleId, record, deployment, cycleStartedAt, cycleObservedAt) {
+	const item = assertRunRecordForCampaign(state, record, deployment, cycleStartedAt, cycleObservedAt);
 	return {
 		observationId: `observation-${canonicalSha256([
 			state.campaign.campaignId,
@@ -3821,14 +4087,21 @@ function appendShadowCycle(state, input) {
 	assertTime(input.startedAt, "startedAt");
 	assertTime(input.observedAt, "observedAt");
 	if (Date.parse(input.startedAt) > Date.parse(input.observedAt)) fail("cycle observedAt precedes startedAt");
-	const observations = input.runRecords.map((record) => observationFor(state, input.cycleId, record)).sort((left, right) => {
+	if (!Array.isArray(input.runRecords) || input.runRecords.length === 0 || input.runRecords.length > state.campaign.schedule.length) fail("cycle runRecords cardinality is invalid");
+	const existing = state.cycles.find((cycle) => cycle.cycleId === input.cycleId || cycle.sequence === input.sequence);
+	if (existing === void 0) {
+		const previousSourceRunIds = new Set(state.cycles.flatMap((cycle) => cycle.observations.map((observation) => observation.sourceRunId)));
+		const previousRecordDigests = new Set(state.cycles.flatMap((cycle) => cycle.observations.map((observation) => observation.recordDigest)));
+		if (input.runRecords.some((record) => typeof record?.runId === "string" && previousSourceRunIds.has(record.runId))) fail("cycle contains a duplicate source RunRecord from an earlier cycle");
+		if (input.runRecords.some((record) => typeof record?.recordDigest === "string" && previousRecordDigests.has(record.recordDigest))) fail("cycle contains a duplicate record digest from an earlier cycle");
+	}
+	const deployment = existing === void 0 ? state.deploymentHistory.at(-1) : state.deploymentHistory.find((revision) => revision.revisionDigest === existing.deploymentRevisionDigest);
+	if (deployment === void 0) fail("campaign has no Deployment revision for the cycle");
+	const observations = input.runRecords.map((record) => observationFor(state, input.cycleId, record, deployment, input.startedAt, input.observedAt)).sort((left, right) => {
 		return (state.campaign.schedule.find((item) => item.scheduleKey === left.scheduleKey)?.ordinal ?? 0) - (state.campaign.schedule.find((item) => item.scheduleKey === right.scheduleKey)?.ordinal ?? 0);
 	});
 	const combinationKeys = observations.map((item) => item.scheduleKey);
 	if (new Set(combinationKeys).size !== combinationKeys.length) fail("cycle contains duplicate candidate/case/seed observations");
-	const deployment = state.deploymentHistory.at(-1);
-	if (deployment === void 0) fail("campaign has no Deployment revision");
-	const existing = state.cycles.find((cycle) => cycle.cycleId === input.cycleId || cycle.sequence === input.sequence);
 	const proposed = sealCycle({
 		schemaVersion: SHADOW_CYCLE_SCHEMA_VERSION,
 		cycleId: input.cycleId,
@@ -3843,10 +4116,12 @@ function appendShadowCycle(state, input) {
 		previousCycleDigest: existing === void 0 ? state.cycles.at(-1)?.cycleDigest ?? null : existing.previousCycleDigest
 	});
 	if (existing !== void 0) {
-		if (existing.cycleDigest === proposed.cycleDigest) return state;
+		if (existing.status === "complete" && existing.cycleDigest === proposed.cycleDigest) return state;
 		fail("cycle replay conflicts with an append-only cycle");
 	}
 	if (input.sequence !== state.cycles.length + 1) fail("cycle sequence is out of order");
+	const previousCycle = state.cycles.at(-1);
+	if (previousCycle !== void 0 && Date.parse(input.startedAt) < Date.parse(previousCycle.observedAt)) fail("cycle startedAt overlaps an earlier cycle");
 	if (Date.parse(input.observedAt) < Date.parse(state.updatedAt)) fail("cycle observedAt is older than the campaign checkpoint");
 	const cycles = [...clone(state.cycles), proposed];
 	const stateRevision = state.stateRevision + 1;
@@ -3868,10 +4143,14 @@ function appendShadowDeploymentRevision(state, deployment, observedAt) {
 	if (deployment.environment === "production" || deployment.active) fail("Shadow campaign rejects active or Production Deployment revisions");
 	const previous = state.deploymentHistory.at(-1);
 	if (previous === void 0) fail("campaign has no Deployment revision");
-	if (deployment.deploymentDigest === previous.deploymentDigest) return state;
+	if (deployment.deploymentDigest === previous.deploymentDigest) {
+		if (deployment.deploymentId === previous.deploymentId && deployment.releaseId === previous.releaseId && deployment.releaseDigest === previous.releaseDigest && deployment.revision === previous.revision && deployment.environment === previous.environment && observedAt === previous.observedAt) return state;
+		fail("Deployment replay conflicts with the recorded revision");
+	}
 	if (deployment.deploymentId !== previous.deploymentId || deployment.releaseId !== state.campaign.release.releaseId || deployment.releaseDigest !== state.campaign.release.releaseDigest) fail("Deployment revision does not preserve frozen Release identity");
 	if (deployment.revision !== previous.revision + 1) fail("Deployment revision is out of order");
 	if (Date.parse(observedAt) < Date.parse(state.updatedAt)) fail("Deployment revision observedAt is older than the checkpoint");
+	if (Date.parse(observedAt) < Date.parse(deployment.updatedAt)) fail("Deployment revision observedAt predates its source update");
 	const next = sealDeploymentRevision({
 		sequence: previous.sequence + 1,
 		deploymentId: deployment.deploymentId,
@@ -3895,17 +4174,6 @@ function appendShadowDeploymentRevision(state, deployment, observedAt) {
 		previousStateDigest: state.stateDigest,
 		updatedAt: observedAt
 	});
-}
-function assertMeasurement(value, field) {
-	assertExactKeys(value, field, ["status"], [
-		"value",
-		"sourceRef",
-		"reasonCode"
-	]);
-	if (value.status === "available") {
-		if (!Object.hasOwn(value, "value") || typeof value.sourceRef !== "string") fail(`${field} available measurement is incomplete`);
-	} else if ((value.status === "unavailable" || value.status === "not-applicable") && typeof value.reasonCode === "string") return;
-	else fail(`${field} status is invalid`);
 }
 function assertSchedule(schedule, campaign) {
 	if (!Array.isArray(schedule) || schedule.length === 0) fail("campaign schedule must be non-empty");
@@ -3933,6 +4201,102 @@ function assertSchedule(schedule, campaign) {
 		if (item.scheduleKey !== expected) fail("scheduleKey is not deterministic");
 	});
 	if (new Set(schedule.map((item) => item.scheduleKey)).size !== schedule.length) fail("campaign schedule contains duplicates");
+}
+function assertRunContracts(contracts, campaign) {
+	if (!Array.isArray(contracts) || contracts.length !== campaign.schedule.length) fail("campaign runContracts must close the schedule");
+	contracts.forEach((contract, index) => {
+		const field = `runContracts[${index}]`;
+		assertExactKeys(contract, field, [
+			"scheduleKey",
+			"candidateId",
+			"variant",
+			"releaseId",
+			"releaseDigest",
+			"caseId",
+			"fixtureId",
+			"fixtureDigest",
+			"dataBoundary",
+			"seed",
+			"repeatIndex",
+			"expectedOutputDigest"
+		]);
+		assertDigest(contract.scheduleKey, `${field}.scheduleKey`);
+		assertId(contract.candidateId, `${field}.candidateId`);
+		assertString(contract.variant, `${field}.variant`);
+		assertId(contract.releaseId, `${field}.releaseId`);
+		assertDigest(contract.releaseDigest, `${field}.releaseDigest`);
+		assertId(contract.caseId, `${field}.caseId`);
+		assertId(contract.fixtureId, `${field}.fixtureId`);
+		assertDigest(contract.fixtureDigest, `${field}.fixtureDigest`);
+		assertDataBoundary(contract.dataBoundary, `${field}.dataBoundary`);
+		assertNonNegativeInteger(contract.seed, `${field}.seed`);
+		assertPositiveInteger(contract.repeatIndex, `${field}.repeatIndex`);
+		assertDigest(contract.expectedOutputDigest, `${field}.expectedOutputDigest`);
+		const schedule = campaign.schedule[index];
+		if (schedule === void 0 || contract.scheduleKey !== schedule.scheduleKey || contract.candidateId !== schedule.candidateId || contract.caseId !== schedule.caseId || contract.seed !== schedule.seed || contract.repeatIndex !== schedule.repeatIndex) fail(`${field} does not bind its schedule item`);
+		if (contract.releaseId !== campaign.release.releaseId || contract.releaseDigest !== campaign.release.releaseDigest) fail(`${field} does not bind the frozen Release`);
+	});
+	if (new Set(contracts.map((contract) => contract.scheduleKey)).size !== contracts.length) fail("campaign runContracts contain duplicates");
+}
+function assertPartialScorecardShape(value) {
+	const field = "partialScorecard";
+	assertExactKeys(value, field, [
+		"schemaVersion",
+		"campaignId",
+		"stateRevision",
+		"createdAt",
+		"plannedCycleCount",
+		"completedCycleCount",
+		"partialCycleCount",
+		"expectedRunsPerCycle",
+		"observedRunCount",
+		"passedRunCount",
+		"failedRunCount",
+		"scheduleCoverageRate",
+		"observedSpanMs",
+		"modelInvocations",
+		"usage",
+		"cost",
+		"humanReview",
+		"gates",
+		"productionPromotionAllowed",
+		"scorecardDigest"
+	]);
+	if (value.schemaVersion !== "shadow-partial-scorecard/v1") fail(`${field}.schemaVersion is invalid`);
+	assertId(value.campaignId, `${field}.campaignId`);
+	for (const key of [
+		"stateRevision",
+		"plannedCycleCount",
+		"completedCycleCount",
+		"partialCycleCount",
+		"expectedRunsPerCycle",
+		"observedRunCount",
+		"passedRunCount",
+		"failedRunCount",
+		"observedSpanMs"
+	]) assertNonNegativeInteger(value[key], `${field}.${key}`);
+	assertTime(value.createdAt, `${field}.createdAt`);
+	if (typeof value.scheduleCoverageRate !== "number" || !Number.isFinite(value.scheduleCoverageRate) || value.scheduleCoverageRate < 0 || value.scheduleCoverageRate > 1) fail(`${field}.scheduleCoverageRate is invalid`);
+	assertCountMeasurement(value.modelInvocations, `${field}.modelInvocations`);
+	assertUsageMeasurement(value.usage, `${field}.usage`);
+	assertCostMeasurement(value.cost, `${field}.cost`);
+	assertExactKeys(value.humanReview, `${field}.humanReview`, ["status", "reasonCode"]);
+	if (value.humanReview.status !== "unavailable" || value.humanReview.reasonCode !== "independent-review-not-recorded") fail(`${field}.humanReview is invalid`);
+	if (!Array.isArray(value.gates) || value.gates.length === 0) fail(`${field}.gates must be non-empty`);
+	value.gates.forEach((gate, index) => {
+		assertExactKeys(gate, `${field}.gates[${index}]`, [
+			"id",
+			"status",
+			"reason"
+		]);
+		assertId(gate.id, `${field}.gates[${index}].id`);
+		if (gate.status !== "passed" && gate.status !== "hold") fail(`${field}.gates[${index}].status is invalid`);
+		assertString(gate.reason, `${field}.gates[${index}].reason`);
+	});
+	if (new Set(value.gates.map((gate) => gate.id)).size !== value.gates.length) fail(`${field}.gates contain duplicate ids`);
+	if (value.productionPromotionAllowed !== false) fail(`${field} cannot allow Production promotion`);
+	assertDigest(value.scorecardDigest, `${field}.scorecardDigest`);
+	if (bodyDigest(value, "scorecardDigest") !== value.scorecardDigest) fail(`${field}.scorecardDigest verification failed`);
 }
 function assertShadowCampaignState(value) {
 	assertExactKeys(value, "state", [
@@ -3963,8 +4327,11 @@ function assertShadowCampaignState(value) {
 		"experimentId",
 		"suiteDigest",
 		"orderSeed",
+		"modelInvocationAllowed",
 		"schedule",
 		"scheduleDigest",
+		"runContracts",
+		"runContractsDigest",
 		"campaignDigest"
 	]);
 	assertId(state.campaign.campaignId, "campaign.campaignId");
@@ -3985,12 +4352,20 @@ function assertShadowCampaignState(value) {
 	assertId(state.campaign.experimentId, "campaign.experimentId");
 	assertDigest(state.campaign.suiteDigest, "campaign.suiteDigest");
 	assertNonNegativeInteger(state.campaign.orderSeed, "campaign.orderSeed");
+	assertBoolean(state.campaign.modelInvocationAllowed, "campaign.modelInvocationAllowed");
 	assertSchedule(state.campaign.schedule, state.campaign);
+	assertDigest(state.campaign.scheduleDigest, "campaign.scheduleDigest");
 	if (canonicalSha256(state.campaign.schedule) !== state.campaign.scheduleDigest) fail("campaign schedule digest verification failed");
+	assertRunContracts(state.campaign.runContracts, state.campaign);
+	assertDigest(state.campaign.runContractsDigest, "campaign.runContractsDigest");
+	if (canonicalSha256(state.campaign.runContracts) !== state.campaign.runContractsDigest) fail("campaign runContracts digest verification failed");
+	assertDigest(state.campaign.campaignDigest, "campaign.campaignDigest");
 	if (bodyDigest(state.campaign, "campaignDigest") !== state.campaign.campaignDigest) fail("campaign digest verification failed");
 	if (!Array.isArray(state.deploymentHistory) || state.deploymentHistory.length === 0) fail("deploymentHistory must be non-empty");
+	const deploymentDigests = /* @__PURE__ */ new Set();
 	state.deploymentHistory.forEach((revision, index) => {
-		assertExactKeys(revision, `deploymentHistory[${index}]`, [
+		const field = `deploymentHistory[${index}]`;
+		assertExactKeys(revision, field, [
 			"sequence",
 			"deploymentId",
 			"releaseId",
@@ -4004,15 +4379,32 @@ function assertShadowCampaignState(value) {
 			"revisionDigest"
 		]);
 		if (revision.sequence !== index + 1) fail("Deployment history sequence is not contiguous");
-		assertNonProductionEnvironment(revision.environment, "Deployment environment");
+		assertId(revision.deploymentId, `${field}.deploymentId`);
+		assertId(revision.releaseId, `${field}.releaseId`);
+		assertDigest(revision.releaseDigest, `${field}.releaseDigest`);
+		assertDigest(revision.deploymentDigest, `${field}.deploymentDigest`);
+		assertNonNegativeInteger(revision.revision, `${field}.revision`);
+		assertNonProductionEnvironment(revision.environment, `${field}.environment`);
 		if (revision.active !== false) fail("Shadow campaign cannot contain an active Deployment");
+		assertTime(revision.observedAt, `${field}.observedAt`);
+		assertDigest(revision.revisionDigest, `${field}.revisionDigest`);
 		if (revision.releaseId !== state.campaign.release.releaseId || revision.releaseDigest !== state.campaign.release.releaseDigest) fail("Deployment history does not bind the frozen Release");
 		if (revision.previousRevisionDigest !== (index === 0 ? null : state.deploymentHistory[index - 1]?.revisionDigest)) fail("Deployment history digest chain is broken");
+		if (revision.previousRevisionDigest !== null) assertDigest(revision.previousRevisionDigest, `${field}.previousRevisionDigest`);
+		const previous = state.deploymentHistory[index - 1];
+		if (previous !== void 0 && (revision.deploymentId !== previous.deploymentId || revision.revision !== previous.revision + 1 || Date.parse(revision.observedAt) < Date.parse(previous.observedAt))) fail("Deployment history ID, revision, or time continuity is broken");
+		if (Date.parse(revision.observedAt) < Date.parse(state.campaign.createdAt)) fail("Deployment revision predates the campaign");
+		if (deploymentDigests.has(revision.deploymentDigest)) fail("Deployment history reuses a deployment digest");
+		deploymentDigests.add(revision.deploymentDigest);
 		if (bodyDigest(revision, "revisionDigest") !== revision.revisionDigest) fail("Deployment revision digest verification failed");
 	});
 	if (!Array.isArray(state.cycles)) fail("cycles must be an array");
+	const sourceRunIds = /* @__PURE__ */ new Set();
+	const recordDigests = /* @__PURE__ */ new Set();
+	const cycleIds = /* @__PURE__ */ new Set();
 	state.cycles.forEach((cycle, index) => {
-		assertExactKeys(cycle, `cycles[${index}]`, [
+		const cycleField = `cycles[${index}]`;
+		assertExactKeys(cycle, cycleField, [
 			"schemaVersion",
 			"cycleId",
 			"sequence",
@@ -4027,13 +4419,29 @@ function assertShadowCampaignState(value) {
 			"cycleDigest"
 		]);
 		if (cycle.schemaVersion !== "shadow-observation-cycle/v1" || cycle.sequence !== index + 1 || cycle.windowId !== state.campaign.windowId) fail("cycle identity is invalid");
+		assertId(cycle.cycleId, `${cycleField}.cycleId`);
+		if (cycleIds.has(cycle.cycleId)) fail("cycleId is duplicated");
+		cycleIds.add(cycle.cycleId);
+		assertTime(cycle.startedAt, `${cycleField}.startedAt`);
+		assertTime(cycle.observedAt, `${cycleField}.observedAt`);
+		if (Date.parse(cycle.startedAt) > Date.parse(cycle.observedAt)) fail("cycle observedAt precedes startedAt");
+		const previousCycle = state.cycles[index - 1];
+		if (previousCycle !== void 0 && Date.parse(cycle.startedAt) < Date.parse(previousCycle.observedAt)) fail("cycle time sequence overlaps");
 		if (cycle.previousCycleDigest !== (index === 0 ? null : state.cycles[index - 1]?.cycleDigest)) fail("cycle digest chain is broken");
-		if (!state.deploymentHistory.some((revision) => revision.revisionDigest === cycle.deploymentRevisionDigest)) fail("cycle Deployment reference is not closed");
+		if (cycle.previousCycleDigest !== null) assertDigest(cycle.previousCycleDigest, `${cycleField}.previousCycleDigest`);
+		assertDigest(cycle.deploymentRevisionDigest, `${cycleField}.deploymentRevisionDigest`);
+		const deployment = state.deploymentHistory.find((revision) => revision.revisionDigest === cycle.deploymentRevisionDigest);
+		if (deployment === void 0) fail("cycle Deployment reference is not closed");
+		if (Date.parse(deployment.observedAt) > Date.parse(cycle.startedAt)) fail("cycle predates its Deployment revision");
 		if (cycle.expectedRunCount !== state.campaign.schedule.length) fail("cycle expectedRunCount drifted");
-		if (!Array.isArray(cycle.observations)) fail("cycle observations must be an array");
+		assertPositiveInteger(cycle.expectedRunCount, `${cycleField}.expectedRunCount`);
+		if (cycle.status !== "partial" && cycle.status !== "complete") fail(`${cycleField}.status is invalid`);
+		if (!Array.isArray(cycle.observations) || cycle.observations.length === 0 || cycle.observations.length > cycle.expectedRunCount) fail("cycle observations cardinality is invalid");
 		const keys = /* @__PURE__ */ new Set();
+		let previousOrdinal = 0;
 		cycle.observations.forEach((observation, observationIndex) => {
-			assertExactKeys(observation, `cycles[${index}].observations[${observationIndex}]`, [
+			const field = `${cycleField}.observations[${observationIndex}]`;
+			assertExactKeys(observation, field, [
 				"observationId",
 				"sourceRunId",
 				"recordDigest",
@@ -4054,10 +4462,22 @@ function assertShadowCampaignState(value) {
 				"evidenceDigest",
 				"truth"
 			], ["outputDigest"]);
+			assertId(observation.observationId, `${field}.observationId`);
+			assertId(observation.sourceRunId, `${field}.sourceRunId`);
+			assertDigest(observation.recordDigest, `${field}.recordDigest`);
+			assertDigest(observation.scheduleKey, `${field}.scheduleKey`);
+			assertId(observation.candidateId, `${field}.candidateId`);
+			assertId(observation.caseId, `${field}.caseId`);
+			assertNonNegativeInteger(observation.seed, `${field}.seed`);
+			assertPositiveInteger(observation.repeatIndex, `${field}.repeatIndex`);
 			if (keys.has(observation.scheduleKey)) fail("cycle contains duplicate schedule observations");
 			keys.add(observation.scheduleKey);
 			const item = state.campaign.schedule.find((entry) => entry.scheduleKey === observation.scheduleKey);
 			if (item === void 0 || item.candidateId !== observation.candidateId || item.caseId !== observation.caseId || item.seed !== observation.seed || item.repeatIndex !== observation.repeatIndex) fail("observation schedule reference is invalid");
+			if (item.ordinal <= previousOrdinal) fail("cycle observations are not in deterministic schedule order");
+			previousOrdinal = item.ordinal;
+			const contract = state.campaign.runContracts.find((entry) => entry.scheduleKey === item.scheduleKey);
+			if (contract === void 0) fail("observation run contract is not closed");
 			const expectedId = `observation-${canonicalSha256([
 				state.campaign.campaignId,
 				cycle.cycleId,
@@ -4065,22 +4485,45 @@ function assertShadowCampaignState(value) {
 				observation.recordDigest
 			]).slice(0, 40)}`;
 			if (observation.observationId !== expectedId) fail("observation id is not deterministic");
-			assertNonProductionEnvironment(observation.deliveryEnvironment, "observation.deliveryEnvironment");
-			assertTruth(observation.truth, "observation.truth");
-			assertMeasurement(observation.modelInvocations, "observation.modelInvocations");
-			assertMeasurement(observation.toolCalls, "observation.toolCalls");
-			assertMeasurement(observation.usage, "observation.usage");
-			assertMeasurement(observation.cost, "observation.cost");
-			assertDigest(observation.recordDigest, "observation.recordDigest");
-			assertDigest(observation.evidenceDigest, "observation.evidenceDigest");
+			assertNonProductionEnvironment(observation.deliveryEnvironment, `${field}.deliveryEnvironment`);
+			if (observation.deliveryEnvironment !== deployment.environment) fail("observation environment does not match its Deployment revision");
+			if (observation.status !== "passed" && observation.status !== "failed") fail(`${field}.status is invalid`);
+			assertBoolean(observation.hardGatePassed, `${field}.hardGatePassed`);
+			if (observation.outputDigest !== void 0) assertDigest(observation.outputDigest, `${field}.outputDigest`);
+			if (observation.status === "passed" && (!observation.hardGatePassed || observation.outputDigest !== contract.expectedOutputDigest)) fail("passed observation does not prove its hard gate");
+			if (observation.status === "failed" && observation.hardGatePassed) fail("failed observation cannot pass its hard gate");
+			assertTruth(observation.truth, `${field}.truth`);
+			if (canonicalSha256(observation.truth) !== canonicalSha256(state.campaign.truth)) fail("observation truth does not match the campaign");
+			assertCountMeasurement(observation.modelInvocations, `${field}.modelInvocations`);
+			assertToolMeasurement(observation.toolCalls, `${field}.toolCalls`);
+			assertUsageMeasurement(observation.usage, `${field}.usage`);
+			assertCostMeasurement(observation.cost, `${field}.cost`);
+			assertMeasurementCoherence(observation, state.campaign.modelInvocationAllowed, `${field}.measurements`);
+			assertTime(observation.occurredAt, `${field}.occurredAt`);
+			assertTime(observation.observedAt, `${field}.observedAt`);
+			if (Date.parse(observation.occurredAt) < Date.parse(cycle.startedAt) || Date.parse(observation.observedAt) < Date.parse(observation.occurredAt) || Date.parse(observation.observedAt) > Date.parse(cycle.observedAt)) fail("observation timestamps are outside the cycle");
+			assertDigest(observation.evidenceDigest, `${field}.evidenceDigest`);
+			if (sourceRunIds.has(observation.sourceRunId)) fail("campaign reuses a source RunRecord across cycles");
+			if (recordDigests.has(observation.recordDigest)) fail("campaign reuses a record digest across cycles");
+			sourceRunIds.add(observation.sourceRunId);
+			recordDigests.add(observation.recordDigest);
 		});
 		if (cycle.status !== (cycle.observations.length === cycle.expectedRunCount ? "complete" : "partial")) fail("cycle status does not match observation cardinality");
+		assertDigest(cycle.cycleDigest, `${cycleField}.cycleDigest`);
 		if (bodyDigest(cycle, "cycleDigest") !== cycle.cycleDigest) fail("cycle digest verification failed");
 	});
 	assertNonNegativeInteger(state.stateRevision, "state.stateRevision");
 	if (state.stateRevision !== state.cycles.length + state.deploymentHistory.length - 1) fail("stateRevision does not match append-only history");
+	if (state.stateRevision === 0 && state.previousStateDigest !== null) fail("initial state cannot have previousStateDigest");
+	if (state.stateRevision > 0 && state.previousStateDigest === null) fail("revised state must have previousStateDigest");
 	if (state.previousStateDigest !== null) assertDigest(state.previousStateDigest, "state.previousStateDigest");
 	assertTime(state.updatedAt, "state.updatedAt");
+	if ([
+		state.campaign.createdAt,
+		...state.deploymentHistory.map((item) => item.observedAt),
+		...state.cycles.map((item) => item.observedAt)
+	].sort((left, right) => Date.parse(left) - Date.parse(right)).at(-1) !== state.updatedAt) fail("state.updatedAt does not equal the latest append-only event");
+	assertPartialScorecardShape(state.partialScorecard);
 	if (canonicalSha256(createPartialScorecard(state.campaign, state.cycles, state.stateRevision, state.updatedAt)) !== canonicalSha256(state.partialScorecard)) fail("partial scorecard verification failed");
 }
 function verifyShadowCampaignState(value) {
@@ -4155,6 +4598,52 @@ function assertShadowCampaignOutbox(value, state) {
 	]);
 	const outbox = value;
 	if (outbox.schemaVersion !== "shadow-campaign-outbox/v1" || outbox.kind !== "aibaji.shadow-campaign.checkpoint") fail("outbox schema or kind is invalid");
+	assertTime(outbox.preparedAt, "outbox.preparedAt");
+	assertNonNegativeInteger(outbox.sequence, "outbox.sequence");
+	assertId(outbox.idempotencyKey, "outbox.idempotencyKey");
+	if (outbox.previousEnvelopeDigest !== null) assertDigest(outbox.previousEnvelopeDigest, "outbox.previousEnvelopeDigest");
+	assertExactKeys(outbox.sourceIdentity, "outbox.sourceIdentity", [
+		"campaignId",
+		"releaseId",
+		"releaseDigest",
+		"deploymentId",
+		"deploymentDigest"
+	]);
+	assertId(outbox.sourceIdentity.campaignId, "outbox.sourceIdentity.campaignId");
+	assertId(outbox.sourceIdentity.releaseId, "outbox.sourceIdentity.releaseId");
+	assertDigest(outbox.sourceIdentity.releaseDigest, "outbox.sourceIdentity.releaseDigest");
+	assertId(outbox.sourceIdentity.deploymentId, "outbox.sourceIdentity.deploymentId");
+	assertDigest(outbox.sourceIdentity.deploymentDigest, "outbox.sourceIdentity.deploymentDigest");
+	assertExactKeys(outbox.payload, "outbox.payload", [
+		"stateDigest",
+		"partialScorecardDigest",
+		"cycleCount",
+		"cycleDigests"
+	]);
+	assertDigest(outbox.payload.stateDigest, "outbox.payload.stateDigest");
+	assertDigest(outbox.payload.partialScorecardDigest, "outbox.payload.partialScorecardDigest");
+	assertNonNegativeInteger(outbox.payload.cycleCount, "outbox.payload.cycleCount");
+	if (!Array.isArray(outbox.payload.cycleDigests)) fail("outbox.payload.cycleDigests must be an array");
+	outbox.payload.cycleDigests.forEach((digest, index) => assertDigest(digest, `outbox.payload.cycleDigests[${index}]`));
+	assertExactKeys(outbox.truth, "outbox.truth", [
+		"live",
+		"recorded",
+		"simulated",
+		"basis",
+		"transferPrepared",
+		"authenticatedTransfer"
+	]);
+	assertTruth({
+		live: outbox.truth.live,
+		recorded: outbox.truth.recorded,
+		simulated: outbox.truth.simulated,
+		basis: outbox.truth.basis
+	}, "outbox.truth");
+	if (outbox.truth.transferPrepared !== true || outbox.truth.authenticatedTransfer !== false) fail("outbox truth cannot claim authenticated transfer");
+	assertExactKeys(outbox.ingress, "outbox.ingress", ["authentication", "authenticated"]);
+	if (outbox.ingress.authentication !== "required-external" || outbox.ingress.authenticated !== false) fail("outbox ingress is invalid");
+	if (!Array.isArray(outbox.exclusions) || !outbox.exclusions.every((item) => typeof item === "string")) fail("outbox exclusions must be strings");
+	assertDigest(outbox.envelopeDigest, "outbox.envelopeDigest");
 	if (bodyDigest(outbox, "envelopeDigest") !== outbox.envelopeDigest) fail("outbox envelope digest verification failed");
 	if (scanSanitizedPayload(outbox).length > 0) fail("outbox redaction scan failed");
 	if (canonicalSha256(createShadowCampaignOutbox(state, outbox.previousEnvelopeDigest)) !== canonicalSha256(outbox)) fail("outbox does not bind the campaign checkpoint");
@@ -4191,8 +4680,43 @@ function assertShadowOutboxManifest(value, files) {
 	if (bodyDigest(manifest, "manifestDigest") !== manifest.manifestDigest) fail("manifest digest verification failed");
 	if (scanSanitizedPayload(manifest).length > 0) fail("manifest redaction scan failed");
 	assertTime(manifest.createdAt, "manifest.createdAt");
+	assertExactKeys(manifest.producer, "manifest.producer", [
+		"project",
+		"sourceBaseCommit",
+		"implementation"
+	]);
+	if (manifest.producer.project !== "dsh-fleet") fail("manifest producer project is invalid");
 	if (!/^[a-f0-9]{40,64}$/.test(manifest.producer.sourceBaseCommit)) fail("manifest producer sourceBaseCommit is invalid");
-	if (!RELATIVE_PATH.test(manifest.producer.implementation.path)) fail("manifest implementation path must be relative");
+	assertExactKeys(manifest.producer.implementation, "manifest.producer.implementation", ["path", "fileSha256"]);
+	if (manifest.producer.implementation.path !== "src/platform/shadow-campaign.ts" || !RELATIVE_PATH.test(manifest.producer.implementation.path)) fail("manifest implementation path is invalid");
+	assertDigest(manifest.producer.implementation.fileSha256, "manifest.producer.implementation.fileSha256");
+	assertExactKeys(manifest.artifacts, "manifest.artifacts", ["checkpoint", "outbox"]);
+	assertExactKeys(manifest.artifacts.checkpoint, "manifest.artifacts.checkpoint", [
+		"path",
+		"fileSha256",
+		"stateDigest"
+	]);
+	assertExactKeys(manifest.artifacts.outbox, "manifest.artifacts.outbox", [
+		"path",
+		"fileSha256",
+		"envelopeDigest"
+	]);
+	if (manifest.artifacts.checkpoint.path !== "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-checkpoint.json" || manifest.artifacts.outbox.path !== "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox.json") fail("manifest artifact paths are not canonical");
+	assertDigest(manifest.artifacts.checkpoint.fileSha256, "manifest.artifacts.checkpoint.fileSha256");
+	assertDigest(manifest.artifacts.checkpoint.stateDigest, "manifest.artifacts.checkpoint.stateDigest");
+	assertDigest(manifest.artifacts.outbox.fileSha256, "manifest.artifacts.outbox.fileSha256");
+	assertDigest(manifest.artifacts.outbox.envelopeDigest, "manifest.artifacts.outbox.envelopeDigest");
+	assertExactKeys(manifest.ingressMetadata, "manifest.ingressMetadata", [
+		"campaignId",
+		"sequence",
+		"idempotencyKey",
+		"authentication",
+		"authenticated"
+	]);
+	assertId(manifest.ingressMetadata.campaignId, "manifest.ingressMetadata.campaignId");
+	assertNonNegativeInteger(manifest.ingressMetadata.sequence, "manifest.ingressMetadata.sequence");
+	assertId(manifest.ingressMetadata.idempotencyKey, "manifest.ingressMetadata.idempotencyKey");
+	if (!Array.isArray(manifest.exclusions) || !manifest.exclusions.every((item) => typeof item === "string")) fail("manifest exclusions must be strings");
 	if (hashBytes(files.implementation) !== manifest.producer.implementation.fileSha256) fail("manifest implementation SHA does not match");
 	if (hashBytes(files.checkpoint) !== manifest.artifacts.checkpoint.fileSha256) fail("manifest checkpoint SHA does not match");
 	if (hashBytes(files.outbox) !== manifest.artifacts.outbox.fileSha256) fail("manifest outbox SHA does not match");
@@ -4213,6 +4737,7 @@ function assertShadowOutboxManifest(value, files) {
 	const state = stateValue;
 	assertShadowCampaignOutbox(outboxValue, state);
 	const outbox = outboxValue;
+	if (manifest.createdAt !== state.updatedAt) fail("manifest createdAt does not bind the checkpoint");
 	if (manifest.artifacts.checkpoint.stateDigest !== state.stateDigest || manifest.artifacts.outbox.envelopeDigest !== outbox.envelopeDigest) fail("manifest artifact digests do not close");
 	if (manifest.ingressMetadata.campaignId !== state.campaign.campaignId || manifest.ingressMetadata.sequence !== outbox.sequence || manifest.ingressMetadata.idempotencyKey !== outbox.idempotencyKey) fail("manifest ingress metadata does not bind the outbox");
 	if (manifest.ingressMetadata.authentication !== "required-external" || manifest.ingressMetadata.authenticated !== false) fail("manifest cannot claim authenticated ingress");
@@ -4226,5 +4751,154 @@ function verifyShadowOutboxManifest(value, files) {
 		return false;
 	}
 }
+function assertPreviousArtifacts(value) {
+	assertExactKeys(value, "transaction.previousArtifacts", [
+		"checkpointFileSha256",
+		"outboxFileSha256",
+		"manifestFileSha256"
+	]);
+	for (const key of [
+		"checkpointFileSha256",
+		"outboxFileSha256",
+		"manifestFileSha256"
+	]) if (value[key] !== null) assertDigest(value[key], `transaction.previousArtifacts.${key}`);
+}
+function createShadowCheckpointTransaction(input) {
+	assertShadowCampaignState(input.state);
+	assertShadowCampaignOutbox(input.outbox, input.state);
+	const checkpointText = jsonText(input.state);
+	const outboxText = jsonText(input.outbox);
+	assertShadowOutboxManifest(input.manifest, {
+		checkpoint: checkpointText,
+		outbox: outboxText,
+		implementation: input.implementation
+	});
+	const manifestText = jsonText(input.manifest);
+	const previousTransactionDigest = input.previousTransactionDigest ?? null;
+	if (previousTransactionDigest !== null) assertDigest(previousTransactionDigest, "previousTransactionDigest");
+	const previousArtifacts = input.previousArtifacts ?? {
+		checkpointFileSha256: null,
+		outboxFileSha256: null,
+		manifestFileSha256: null
+	};
+	assertPreviousArtifacts(previousArtifacts);
+	const generationId = `shadow-generation-${canonicalSha256([
+		input.state.stateDigest,
+		input.outbox.envelopeDigest,
+		input.manifest.manifestDigest
+	]).slice(0, 48)}`;
+	const body = {
+		schemaVersion: SHADOW_CHECKPOINT_TRANSACTION_SCHEMA_VERSION,
+		createdAt: input.state.updatedAt,
+		generationId,
+		previousTransactionDigest,
+		previousArtifacts: clone(previousArtifacts),
+		artifacts: {
+			checkpoint: {
+				path: SHADOW_CAMPAIGN_CHECKPOINT_PATH,
+				fileSha256: hashBytes(checkpointText),
+				stateDigest: input.state.stateDigest,
+				value: clone(input.state)
+			},
+			outbox: {
+				path: SHADOW_CAMPAIGN_OUTBOX_PATH,
+				fileSha256: hashBytes(outboxText),
+				envelopeDigest: input.outbox.envelopeDigest,
+				value: clone(input.outbox)
+			},
+			manifest: {
+				path: SHADOW_CAMPAIGN_MANIFEST_PATH,
+				fileSha256: hashBytes(manifestText),
+				manifestDigest: input.manifest.manifestDigest,
+				value: clone(input.manifest)
+			}
+		}
+	};
+	return {
+		...body,
+		transactionDigest: canonicalSha256(body)
+	};
+}
+function assertShadowCheckpointTransaction(value, implementation) {
+	assertExactKeys(value, "transaction", [
+		"schemaVersion",
+		"createdAt",
+		"generationId",
+		"previousTransactionDigest",
+		"previousArtifacts",
+		"artifacts",
+		"transactionDigest"
+	]);
+	const transaction = value;
+	if (transaction.schemaVersion !== "shadow-checkpoint-transaction/v1") fail("transaction schemaVersion is invalid");
+	assertTime(transaction.createdAt, "transaction.createdAt");
+	assertId(transaction.generationId, "transaction.generationId");
+	if (transaction.previousTransactionDigest !== null) assertDigest(transaction.previousTransactionDigest, "transaction.previousTransactionDigest");
+	assertPreviousArtifacts(transaction.previousArtifacts);
+	assertExactKeys(transaction.artifacts, "transaction.artifacts", [
+		"checkpoint",
+		"outbox",
+		"manifest"
+	]);
+	assertExactKeys(transaction.artifacts.checkpoint, "transaction.artifacts.checkpoint", [
+		"path",
+		"fileSha256",
+		"stateDigest",
+		"value"
+	]);
+	assertExactKeys(transaction.artifacts.outbox, "transaction.artifacts.outbox", [
+		"path",
+		"fileSha256",
+		"envelopeDigest",
+		"value"
+	]);
+	assertExactKeys(transaction.artifacts.manifest, "transaction.artifacts.manifest", [
+		"path",
+		"fileSha256",
+		"manifestDigest",
+		"value"
+	]);
+	if (transaction.artifacts.checkpoint.path !== "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-checkpoint.json" || transaction.artifacts.outbox.path !== "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox.json" || transaction.artifacts.manifest.path !== "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox-manifest.json") fail("transaction artifact paths are not canonical");
+	assertDigest(transaction.artifacts.checkpoint.fileSha256, "transaction.artifacts.checkpoint.fileSha256");
+	assertDigest(transaction.artifacts.checkpoint.stateDigest, "transaction.artifacts.checkpoint.stateDigest");
+	assertDigest(transaction.artifacts.outbox.fileSha256, "transaction.artifacts.outbox.fileSha256");
+	assertDigest(transaction.artifacts.outbox.envelopeDigest, "transaction.artifacts.outbox.envelopeDigest");
+	assertDigest(transaction.artifacts.manifest.fileSha256, "transaction.artifacts.manifest.fileSha256");
+	assertDigest(transaction.artifacts.manifest.manifestDigest, "transaction.artifacts.manifest.manifestDigest");
+	assertDigest(transaction.transactionDigest, "transaction.transactionDigest");
+	if (bodyDigest(transaction, "transactionDigest") !== transaction.transactionDigest) fail("transaction digest verification failed");
+	if (scanSanitizedPayload(transaction).length > 0) fail("transaction redaction scan failed");
+	const state = transaction.artifacts.checkpoint.value;
+	const outbox = transaction.artifacts.outbox.value;
+	const manifest = transaction.artifacts.manifest.value;
+	assertShadowCampaignState(state);
+	assertShadowCampaignOutbox(outbox, state);
+	const checkpointText = jsonText(state);
+	const outboxText = jsonText(outbox);
+	const manifestText = jsonText(manifest);
+	assertShadowOutboxManifest(manifest, {
+		checkpoint: checkpointText,
+		outbox: outboxText,
+		implementation
+	});
+	if (transaction.artifacts.checkpoint.fileSha256 !== hashBytes(checkpointText) || transaction.artifacts.checkpoint.stateDigest !== state.stateDigest) fail("transaction checkpoint binding is invalid");
+	if (transaction.artifacts.outbox.fileSha256 !== hashBytes(outboxText) || transaction.artifacts.outbox.envelopeDigest !== outbox.envelopeDigest) fail("transaction outbox binding is invalid");
+	if (transaction.artifacts.manifest.fileSha256 !== hashBytes(manifestText) || transaction.artifacts.manifest.manifestDigest !== manifest.manifestDigest) fail("transaction manifest binding is invalid");
+	if (transaction.createdAt !== state.updatedAt) fail("transaction createdAt does not bind the checkpoint");
+	const expectedGenerationId = `shadow-generation-${canonicalSha256([
+		state.stateDigest,
+		outbox.envelopeDigest,
+		manifest.manifestDigest
+	]).slice(0, 48)}`;
+	if (transaction.generationId !== expectedGenerationId) fail("transaction generationId is not deterministic");
+}
+function verifyShadowCheckpointTransaction(value, implementation) {
+	try {
+		assertShadowCheckpointTransaction(value, implementation);
+		return true;
+	} catch {
+		return false;
+	}
+}
 //#endregion
-export { AGENT_DEPLOYMENT_SCHEMA_VERSION, AGENT_RELEASE_SCHEMA_VERSION, EXPERIMENT_SUITE_SCHEMA_VERSION, MINIMUM_SHADOW_DURATION_MS, NATIVE_BUNDLE_KIND, NATIVE_BUNDLE_SCHEMA_ID, NATIVE_BUNDLE_SCHEMA_VERSION, NATIVE_TRANSFER_MANIFEST_SCHEMA_VERSION, NativeContractError, REQUIRED_NATIVE_TRANSFER_EXCLUSIONS, RUN_RECORD_SCHEMA_VERSION, SANITIZED_ENVELOPE_SCHEMA_VERSION, SCORECARD_SCHEMA_VERSION, SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION, SHADOW_CYCLE_SCHEMA_VERSION, SHADOW_OUTBOX_EXCLUSIONS, SHADOW_OUTBOX_MANIFEST_SCHEMA_VERSION, SHADOW_OUTBOX_SCHEMA_VERSION, SHADOW_SCORECARD_SCHEMA_VERSION, appendShadowCycle, appendShadowDeploymentRevision, applyStoredPlan, assertNativeExperimentBundle, assertNativeTransferManifest, assertShadowCampaignOutbox, assertShadowCampaignState, assertShadowOutboxManifest, callAgent, canonicalJson, canonicalSha256, collectFleetUpdates, computeProfileHash, createAgentClient, createAgentPlan, createExperimentScorecard, createFleetPlan, createShadowCampaign, createShadowCampaignOutbox, createStoredPlan, createUpdateMonitor, exactSourceKind, inspectAgent, isSupportedDshVersion, parseAgentConfig, parseFleetManifest, projectLegacyReleaseManifest, promoteAgentDeployment, readAction, readAgentConfig, reconcileFleet, runExperiment, scanSanitizedPayload, sealExperimentSuite, sealNativeTransferManifest, sealReleaseManifest, sealSanitizedEnvelope, sealShadowOutboxManifest, sha256Canonical, splitLegacyReleaseManifest, systemUpdateProbe, validateAgentTarget, validateFleetPlan, validateFleetPlanApproval, verifyAgentDeployment, verifyExperimentRunRecord, verifyExperimentScorecard, verifyExperimentSuite, verifyImmutableAgentRelease, verifyNativeExperimentBundle, verifyNativeTransferManifest, verifyReleaseManifest, verifySanitizedEnvelope, verifyShadowCampaignOutbox, verifyShadowCampaignState, verifyShadowOutboxManifest };
+export { AGENT_DEPLOYMENT_SCHEMA_VERSION, AGENT_RELEASE_SCHEMA_VERSION, EXPERIMENT_SUITE_SCHEMA_VERSION, MINIMUM_SHADOW_DURATION_MS, NATIVE_BUNDLE_KIND, NATIVE_BUNDLE_SCHEMA_ID, NATIVE_BUNDLE_SCHEMA_VERSION, NATIVE_TRANSFER_MANIFEST_SCHEMA_VERSION, NativeContractError, REQUIRED_NATIVE_TRANSFER_EXCLUSIONS, RUN_RECORD_SCHEMA_VERSION, SANITIZED_ENVELOPE_SCHEMA_VERSION, SCORECARD_SCHEMA_VERSION, SHADOW_CAMPAIGN_CHECKPOINT_PATH, SHADOW_CAMPAIGN_IMPLEMENTATION_PATH, SHADOW_CAMPAIGN_MANIFEST_PATH, SHADOW_CAMPAIGN_OUTBOX_PATH, SHADOW_CAMPAIGN_PROJECT, SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION, SHADOW_CAMPAIGN_TRANSACTION_PATH, SHADOW_CHECKPOINT_TRANSACTION_SCHEMA_VERSION, SHADOW_CYCLE_SCHEMA_VERSION, SHADOW_OUTBOX_EXCLUSIONS, SHADOW_OUTBOX_MANIFEST_SCHEMA_VERSION, SHADOW_OUTBOX_SCHEMA_VERSION, SHADOW_SCORECARD_SCHEMA_VERSION, appendShadowCycle, appendShadowDeploymentRevision, applyStoredPlan, assertNativeExperimentBundle, assertNativeTransferManifest, assertShadowCampaignOutbox, assertShadowCampaignState, assertShadowCheckpointTransaction, assertShadowOutboxManifest, callAgent, canonicalJson, canonicalSha256, collectFleetUpdates, computeProfileHash, createAgentClient, createAgentPlan, createExperimentScorecard, createFleetPlan, createShadowCampaign, createShadowCampaignOutbox, createShadowCheckpointTransaction, createStoredPlan, createUpdateMonitor, exactSourceKind, inspectAgent, isSupportedDshVersion, parseAgentConfig, parseFleetManifest, projectLegacyReleaseManifest, promoteAgentDeployment, readAction, readAgentConfig, reconcileFleet, runExperiment, scanSanitizedPayload, sealExperimentSuite, sealNativeTransferManifest, sealReleaseManifest, sealSanitizedEnvelope, sealShadowOutboxManifest, sha256Canonical, splitLegacyReleaseManifest, systemUpdateProbe, validateAgentTarget, validateFleetPlan, validateFleetPlanApproval, verifyAgentDeployment, verifyExperimentRunRecord, verifyExperimentScorecard, verifyExperimentSuite, verifyImmutableAgentRelease, verifyNativeExperimentBundle, verifyNativeTransferManifest, verifyReleaseManifest, verifySanitizedEnvelope, verifyShadowCampaignOutbox, verifyShadowCampaignState, verifyShadowCheckpointTransaction, verifyShadowOutboxManifest };

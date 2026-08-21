@@ -56,7 +56,14 @@ export {
 } from './platform/native-contract.ts'
 export {
   MINIMUM_SHADOW_DURATION_MS,
+  SHADOW_CAMPAIGN_CHECKPOINT_PATH,
+  SHADOW_CAMPAIGN_IMPLEMENTATION_PATH,
+  SHADOW_CAMPAIGN_MANIFEST_PATH,
+  SHADOW_CAMPAIGN_OUTBOX_PATH,
+  SHADOW_CAMPAIGN_PROJECT,
   SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION,
+  SHADOW_CAMPAIGN_TRANSACTION_PATH,
+  SHADOW_CHECKPOINT_TRANSACTION_SCHEMA_VERSION,
   SHADOW_CYCLE_SCHEMA_VERSION,
   SHADOW_OUTBOX_EXCLUSIONS,
   SHADOW_OUTBOX_MANIFEST_SCHEMA_VERSION,
@@ -66,12 +73,15 @@ export {
   appendShadowDeploymentRevision,
   assertShadowCampaignOutbox,
   assertShadowCampaignState,
+  assertShadowCheckpointTransaction,
   assertShadowOutboxManifest,
   createShadowCampaign,
   createShadowCampaignOutbox,
+  createShadowCheckpointTransaction,
   sealShadowOutboxManifest,
   verifyShadowCampaignOutbox,
   verifyShadowCampaignState,
+  verifyShadowCheckpointTransaction,
   verifyShadowOutboxManifest,
 } from './platform/shadow-campaign.ts'
 export type * from './agent/config.ts'

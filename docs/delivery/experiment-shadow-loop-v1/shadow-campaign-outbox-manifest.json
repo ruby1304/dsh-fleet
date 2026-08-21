@@ -6,25 +6,25 @@
     "sourceBaseCommit": "b93aaca19ab2d57bf1d66427990564658b58651a",
     "implementation": {
       "path": "src/platform/shadow-campaign.ts",
-      "fileSha256": "9b653057647994410ce130364481c62827125d5dc8013425517ba216a549325b"
+      "fileSha256": "65b7f3c93b1357b48471d24cd2af42c03c0c728f1c0230c2a2dfc8fdf38c0b16"
     }
   },
   "artifacts": {
     "checkpoint": {
       "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-checkpoint.json",
-      "fileSha256": "993b0be4bd41c90445e730bde02d1e39a0e0fd3b138d03bc21dca2a93c5d132d",
-      "stateDigest": "de1c3be0e5a042fcbb57e6be8e7c90e6332ec9cf34567f2c2b607112f5de24df"
+      "fileSha256": "793a8bfb221764f8a6e6ba0f4236f675508ae9bfb743ed9dad3a9c8673a6eb7f",
+      "stateDigest": "0e4047cfd7e2de49a389ab719b9d7c8c0b652d317f3f1ff5710a62db18f4fd46"
     },
     "outbox": {
       "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox.json",
-      "fileSha256": "1d22b593f3e85013b630b9013e9a461874aefe5d383b0a33bea471dd583ac1e9",
-      "envelopeDigest": "468204bf6ba18f042d768609e5eea4357cee3cb159cda08fd577f41dd97d9a28"
+      "fileSha256": "ae97eef22f1417debbf2c85d03436e25d2c7fe1bc62e5314a55a6b4c2e7f2274",
+      "envelopeDigest": "92878f474533bf2865c83ecf39df27ca2a535339e4fb863dc82255f043c2a27f"
     }
   },
   "ingressMetadata": {
     "campaignId": "aibaji-business-auditor-shadow-v1",
     "sequence": 1,
-    "idempotencyKey": "shadow-7a9e78d77facac6ba9a2585d8ffd37c8ad018a793a925ad9",
+    "idempotencyKey": "shadow-02d414ecc04199440e187d3eada3bed4f58976d38a66396d",
     "authentication": "required-external",
     "authenticated": false
   },
@@ -38,5 +38,5 @@
     "raw-prompts",
     "raw-responses"
   ],
-  "manifestDigest": "f609693d139efbced881231afa29f71647292556d33fb6e6621b76329a41d107"
+  "manifestDigest": "897c6c071c3e27d2a4821b9e9cc8384b7b3c1607894c97fa98ad59890cd8ca17"
 }

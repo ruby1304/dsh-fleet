@@ -20,6 +20,7 @@
     "experimentId": "aibaji-business-auditor-phase1",
     "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
     "orderSeed": 20260821,
+    "modelInvocationAllowed": false,
     "schedule": [
       {
         "ordinal": 1,
@@ -71,7 +72,94 @@
       }
     ],
     "scheduleDigest": "4a07f9729fbd845ee8bc3c6cfce905d880aea47acb68610c9b138f7ea172edbd",
-    "campaignDigest": "152ca8c4588ff4e92b8666d12350706b2b12d3dc0cf1000389804e5afd3d82b4"
+    "runContracts": [
+      {
+        "scheduleKey": "cd68efa61983f688c2aaf72627f84b084325c6b783819772cd283001ddff753d",
+        "candidateId": "candidate-o1",
+        "variant": "deterministic-fixture-adapter",
+        "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+        "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+        "caseId": "h3-acceptance-boundary",
+        "fixtureId": "frozen-h3-acceptance-boundary",
+        "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+        "dataBoundary": "frozen-fixture",
+        "seed": 29,
+        "repeatIndex": 2,
+        "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568"
+      },
+      {
+        "scheduleKey": "80aa75c52066251a6e65e212d1736c6a63875ddb92eebd36928c7b33d503f82e",
+        "candidateId": "candidate-o1",
+        "variant": "deterministic-fixture-adapter",
+        "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+        "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+        "caseId": "h3-scope-reconstruction",
+        "fixtureId": "frozen-h3-scope-reconstruction",
+        "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+        "dataBoundary": "frozen-fixture",
+        "seed": 43,
+        "repeatIndex": 3,
+        "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9"
+      },
+      {
+        "scheduleKey": "6e13c7858e5bdb5913400ac6e0330e385658b20f14585a290e193e8471fc714e",
+        "candidateId": "candidate-o1",
+        "variant": "deterministic-fixture-adapter",
+        "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+        "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+        "caseId": "h3-acceptance-boundary",
+        "fixtureId": "frozen-h3-acceptance-boundary",
+        "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+        "dataBoundary": "frozen-fixture",
+        "seed": 17,
+        "repeatIndex": 1,
+        "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568"
+      },
+      {
+        "scheduleKey": "44de53683b808b73bb36485b3bb85c2052c44b93541a9b68de055ac93d7db365",
+        "candidateId": "candidate-o1",
+        "variant": "deterministic-fixture-adapter",
+        "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+        "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+        "caseId": "h3-scope-reconstruction",
+        "fixtureId": "frozen-h3-scope-reconstruction",
+        "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+        "dataBoundary": "frozen-fixture",
+        "seed": 17,
+        "repeatIndex": 1,
+        "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9"
+      },
+      {
+        "scheduleKey": "dc08b42764219ecf9c569539da7ca3f031ec5c218ba9c2d3c25a1be044124d70",
+        "candidateId": "candidate-o1",
+        "variant": "deterministic-fixture-adapter",
+        "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+        "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+        "caseId": "h3-scope-reconstruction",
+        "fixtureId": "frozen-h3-scope-reconstruction",
+        "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+        "dataBoundary": "frozen-fixture",
+        "seed": 29,
+        "repeatIndex": 2,
+        "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9"
+      },
+      {
+        "scheduleKey": "f1ca164162413027ee18efa62d5469485a9c3212ab006d4325df7f33b5254574",
+        "candidateId": "candidate-o1",
+        "variant": "deterministic-fixture-adapter",
+        "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+        "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+        "caseId": "h3-acceptance-boundary",
+        "fixtureId": "frozen-h3-acceptance-boundary",
+        "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+        "dataBoundary": "frozen-fixture",
+        "seed": 43,
+        "repeatIndex": 3,
+        "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568"
+      }
+    ],
+    "runContractsDigest": "36efcd0dc6d2f22e92311aca66de93c6642787b584ea978fa1ca758a304a829b",
+    "campaignDigest": "b8e87dfef902a4885611e7068d7df5e99dd19f43e366e4202884ac43585dde01"
   },
   "deploymentHistory": [
     {
@@ -433,7 +521,7 @@
       {
         "id": "usage.cost-observed",
         "status": "hold",
-        "reason": "cost status is not-applicable"
+        "reason": "usage/cost prerequisites are incomplete (not-applicable/not-applicable)"
       },
       {
         "id": "review.human-blind",
@@ -447,10 +535,10 @@
       }
     ],
     "productionPromotionAllowed": false,
-    "scorecardDigest": "557dbf57818f19f5cae6d74d1222ac55c8b5236f766a50702a73650f52b7c971"
+    "scorecardDigest": "45f6fb78fcc1b85f22f70ab8dfc464090fce742dcbb147bed3e561b3cab7050f"
   },
   "stateRevision": 1,
-  "previousStateDigest": "907c7c09899449384994232a5dc42b7af83e78bab146d5ceb1cc893407100992",
+  "previousStateDigest": "486fe32464dc3db2d0a45788b0766f14a1cae145e579c29f12fe3ab8efbc3440",
   "updatedAt": "2026-08-21T03:36:46.209Z",
-  "stateDigest": "de1c3be0e5a042fcbb57e6be8e7c90e6332ec9cf34567f2c2b607112f5de24df"
+  "stateDigest": "0e4047cfd7e2de49a389ab719b9d7c8c0b652d317f3f1ff5710a62db18f4fd46"
 }
