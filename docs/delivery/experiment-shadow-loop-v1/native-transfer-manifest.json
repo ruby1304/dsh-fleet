@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "aibaji-native-transfer-manifest/1.0.0",
+  "createdAt": "2026-08-21T03:36:46.209Z",
+  "producer": {
+    "project": "dsh-fleet",
+    "branch": "codex/experiment-shadow-loop-v1",
+    "bundleSourceCommit": "abb2c02a1ab35b545d92c64dd9f22f69754b9c85",
+    "contractImplementation": {
+      "path": "src/platform/native-contract.ts",
+      "fileSha256": "a343522f162894a73d28bd2855608bf9af05f88c586734412a70f7023af87862"
+    }
+  },
+  "sourceIdentity": {
+    "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+    "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+    "sourceSha256": "dff648301b3ce725081af4487f0142487bbf11e6d75a7b5236f5a4b56b93ce0e",
+    "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+    "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+    "experimentId": "aibaji-business-auditor-phase1",
+    "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082"
+  },
+  "artifacts": {
+    "nativeBundle": {
+      "path": "docs/delivery/experiment-shadow-loop-v1/native-bundle.json",
+      "fileSha256": "05c3a851aa3003e1af68ba69d15d375e5ddf803a3230bef38f3e7d8fafa15f42",
+      "payloadDigest": "c95609336acd59c1db008dcf63907c5c33f4152ce79f4d105b7afa9ada39b8f7",
+      "envelopeSchemaVersion": "sanitized-envelope/v1",
+      "bundleSchemaVersion": "aibaji-experiment-shadow-loop/1.0.0",
+      "kind": "aibaji.experiment-shadow-loop",
+      "runCount": 6
+    },
+    "schema": {
+      "path": "docs/delivery/experiment-shadow-loop-v1/native-bundle.schema.json",
+      "fileSha256": "23ed283a4dada232847176bba94aed2de43283f782c221ca02efd3af8e3479d9",
+      "schemaId": "https://aibaji.local/schemas/experiment-shadow-loop-native-bundle-1.0.0.json"
+    },
+    "legacyCompatibility": {
+      "path": "docs/delivery/experiment-shadow-loop-v1/legacy-incompatibility-report.json",
+      "fileSha256": "1e087f3bb39bad40f765d0c11d6476a59b775e82325d00158a2a84ad28c3f7d0",
+      "status": "incompatible",
+      "importable": false
+    }
+  },
+  "exclusions": [
+    "absolute-user-paths",
+    "business-log-content",
+    "credentials",
+    "live-runtime-state",
+    "production-promotion",
+    "raw-prompts",
+    "raw-responses"
+  ],
+  "manifestDigest": "a9d16cc44f3fe9dae8a978ede3ed3ced49e997777916bdd224e9bdba06f9b31f"
+}

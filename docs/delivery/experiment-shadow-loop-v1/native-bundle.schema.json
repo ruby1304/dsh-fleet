@@ -1,0 +1,545 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aibaji.local/schemas/experiment-shadow-loop-native-bundle-1.0.0.json",
+  "title": "Aibaji Experiment Shadow Loop Native Bundle V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "occurredAt", "observedAt", "payload", "payloadDigest"],
+  "properties": {
+    "schemaVersion": { "const": "sanitized-envelope/v1" },
+    "kind": { "const": "aibaji.experiment-shadow-loop" },
+    "occurredAt": { "$ref": "#/$defs/timestamp" },
+    "observedAt": { "$ref": "#/$defs/timestamp" },
+    "payload": { "$ref": "#/$defs/payload" },
+    "payloadDigest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{3})?Z$"
+    },
+    "relativePath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[a-zA-Z0-9._/-]+$"
+    },
+    "logicalRef": {
+      "type": "string",
+      "pattern": "^(?:fixture|state|repo|api|record|runner)://[a-zA-Z0-9][a-zA-Z0-9._:/-]*$"
+    },
+    "nonNegativeInteger": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "boundary": {
+      "enum": ["synthetic", "frozen-fixture", "read-only-fixture"]
+    },
+    "nonProductionEnvironment": {
+      "enum": ["dev", "eval", "shadow"]
+    },
+    "truth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["live", "recorded", "simulated", "basis"],
+      "properties": {
+        "live": { "const": false },
+        "recorded": { "const": true },
+        "simulated": { "type": "boolean" },
+        "basis": { "$ref": "#/$defs/boundary" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "digest", "occurredAt", "sourceRef"],
+      "properties": {
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9.-]{1,63}$" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "occurredAt": { "$ref": "#/$defs/timestamp" },
+        "sourceRef": { "$ref": "#/$defs/logicalRef" }
+      }
+    },
+    "countMeasurement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "value", "sourceRef"],
+          "properties": {
+            "status": { "const": "available" },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["count"],
+              "properties": { "count": { "$ref": "#/$defs/nonNegativeInteger" } }
+            },
+            "sourceRef": { "type": "string", "pattern": "^(?:provider|runner|fixture|record)://[a-zA-Z0-9][a-zA-Z0-9._:/-]*$" }
+          }
+        },
+        { "$ref": "#/$defs/unavailableMeasurement" },
+        { "$ref": "#/$defs/notApplicableMeasurement" }
+      ]
+    },
+    "toolRunMeasurement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "value", "sourceRef"],
+          "properties": {
+            "status": { "const": "available" },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["count", "names"],
+              "properties": {
+                "count": { "$ref": "#/$defs/nonNegativeInteger" },
+                "names": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+              }
+            },
+            "sourceRef": { "type": "string", "pattern": "^(?:provider|runner|fixture|record)://[a-zA-Z0-9][a-zA-Z0-9._:/-]*$" }
+          }
+        },
+        { "$ref": "#/$defs/unavailableMeasurement" },
+        { "$ref": "#/$defs/notApplicableMeasurement" }
+      ]
+    },
+    "usageMeasurement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "value", "sourceRef"],
+          "properties": {
+            "status": { "const": "available" },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["inputTokens", "cachedInputTokens", "outputTokens"],
+              "properties": {
+                "inputTokens": { "$ref": "#/$defs/nonNegativeInteger" },
+                "cachedInputTokens": { "$ref": "#/$defs/nonNegativeInteger" },
+                "outputTokens": { "$ref": "#/$defs/nonNegativeInteger" }
+              }
+            },
+            "sourceRef": { "type": "string", "pattern": "^(?:provider|runner|fixture|record)://[a-zA-Z0-9][a-zA-Z0-9._:/-]*$" }
+          }
+        },
+        { "$ref": "#/$defs/unavailableMeasurement" },
+        { "$ref": "#/$defs/notApplicableMeasurement" }
+      ]
+    },
+    "costMeasurement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "value", "sourceRef"],
+          "properties": {
+            "status": { "const": "available" },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["amountMinor", "currency"],
+              "properties": {
+                "amountMinor": { "type": "string", "pattern": "^-?[0-9]+$" },
+                "currency": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{2,11}$" }
+              }
+            },
+            "sourceRef": { "type": "string", "pattern": "^(?:provider|runner|fixture|record)://[a-zA-Z0-9][a-zA-Z0-9._:/-]*$" }
+          }
+        },
+        { "$ref": "#/$defs/unavailableMeasurement" },
+        { "$ref": "#/$defs/notApplicableMeasurement" }
+      ]
+    },
+    "unavailableMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reasonCode"],
+      "properties": {
+        "status": { "const": "unavailable" },
+        "reasonCode": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,127}$" }
+      }
+    },
+    "notApplicableMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reasonCode"],
+      "properties": {
+        "status": { "const": "not-applicable" },
+        "reasonCode": { "type": "string", "pattern": "^[a-z][a-z0-9-]{2,127}$" }
+      }
+    },
+    "toolImplementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "path", "sha256"],
+      "properties": {
+        "name": { "$ref": "#/$defs/id" },
+        "path": { "$ref": "#/$defs/relativePath" },
+        "sha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "releaseIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceSha256", "configSha256", "harnessSha256", "toolContractSha256", "toolImplementations", "runnerKind", "provider", "model", "permissionMode", "externalNetwork"],
+      "properties": {
+        "sourceSha256": { "$ref": "#/$defs/digest" },
+        "configSha256": { "$ref": "#/$defs/digest" },
+        "harnessSha256": { "$ref": "#/$defs/digest" },
+        "toolContractSha256": { "$ref": "#/$defs/digest" },
+        "toolImplementations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/toolImplementation" } },
+        "runnerKind": { "type": "string", "minLength": 1 },
+        "provider": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "permissionMode": { "const": "read-only" },
+        "externalNetwork": { "const": false }
+      }
+    },
+    "releaseArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "version", "path", "sha256"],
+      "properties": {
+        "kind": { "enum": ["requirements", "design", "evaluation"] },
+        "version": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/relativePath" },
+        "sha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "releaseId", "agentId", "version", "policyVersion", "createdAt", "sourceRevision", "identity", "artifacts", "releaseDigest"],
+      "properties": {
+        "schemaVersion": { "const": "agent-release/v1" },
+        "releaseId": { "$ref": "#/$defs/id" },
+        "agentId": { "$ref": "#/$defs/id" },
+        "version": { "type": "string", "minLength": 1 },
+        "policyVersion": { "const": "agent-delivery/v1" },
+        "createdAt": { "$ref": "#/$defs/timestamp" },
+        "sourceRevision": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" },
+        "identity": { "$ref": "#/$defs/releaseIdentity" },
+        "artifacts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/releaseArtifact" } },
+        "releaseDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "status", "evidenceSha256", "recordedAt", "recordedBy"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["passed", "failed"] },
+        "evidenceSha256": { "$ref": "#/$defs/digest" },
+        "recordedAt": { "$ref": "#/$defs/timestamp" },
+        "recordedBy": { "type": "string", "minLength": 1 },
+        "command": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "deploymentGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "requiredFrom", "status", "reason"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "requiredFrom": { "enum": ["eval", "shadow", "production"] },
+        "status": { "enum": ["passed", "failed", "pending"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidenceRef": { "type": "string", "minLength": 1 }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "actor", "action"],
+      "properties": {
+        "at": { "$ref": "#/$defs/timestamp" },
+        "actor": { "type": "string", "minLength": 1 },
+        "action": { "enum": ["created", "superseded", "verification-recorded", "promoted", "promotion-rejected", "frozen", "rollback"] },
+        "fromEnvironment": { "$ref": "#/$defs/nonProductionEnvironment" },
+        "toEnvironment": { "$ref": "#/$defs/nonProductionEnvironment" },
+        "noteHash": { "$ref": "#/$defs/digest" },
+        "gateSnapshotSha256": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "deploymentId", "releaseId", "releaseDigest", "agentId", "policyVersion", "environment", "status", "active", "revision", "createdAt", "updatedAt", "verifications", "gates", "transitions", "deploymentDigest"],
+      "properties": {
+        "schemaVersion": { "const": "agent-deployment/v1" },
+        "deploymentId": { "$ref": "#/$defs/id" },
+        "releaseId": { "$ref": "#/$defs/id" },
+        "releaseDigest": { "$ref": "#/$defs/digest" },
+        "agentId": { "$ref": "#/$defs/id" },
+        "policyVersion": { "const": "agent-delivery/v1" },
+        "environment": { "$ref": "#/$defs/nonProductionEnvironment" },
+        "status": { "enum": ["draft", "trial", "canary", "frozen", "retired"] },
+        "active": { "const": false },
+        "revision": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "createdAt": { "$ref": "#/$defs/timestamp" },
+        "updatedAt": { "$ref": "#/$defs/timestamp" },
+        "verifications": { "type": "array", "items": { "$ref": "#/$defs/verification" } },
+        "benchmarkRunId": { "$ref": "#/$defs/id" },
+        "probeTaskId": { "$ref": "#/$defs/id" },
+        "gates": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/deploymentGate" } },
+        "transitions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/transition" } },
+        "frozenReason": { "type": "string", "minLength": 1 },
+        "legacySourceManifestSha256": { "$ref": "#/$defs/digest" },
+        "deploymentDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateId", "variant", "implementationDigest", "releaseId", "releaseDigest", "deploymentId", "deploymentDigest", "deliveryEnvironment"],
+      "properties": {
+        "candidateId": { "$ref": "#/$defs/id" },
+        "variant": { "type": "string", "minLength": 1 },
+        "implementationDigest": { "$ref": "#/$defs/digest" },
+        "releaseId": { "$ref": "#/$defs/id" },
+        "releaseDigest": { "$ref": "#/$defs/digest" },
+        "deploymentId": { "$ref": "#/$defs/id" },
+        "deploymentDigest": { "$ref": "#/$defs/digest" },
+        "deliveryEnvironment": { "$ref": "#/$defs/nonProductionEnvironment" }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "fixtureId", "fixtureDigest", "dataBoundary", "expectedOutputDigests"],
+      "properties": {
+        "caseId": { "$ref": "#/$defs/id" },
+        "fixtureId": { "$ref": "#/$defs/id" },
+        "fixtureDigest": { "$ref": "#/$defs/digest" },
+        "dataBoundary": { "$ref": "#/$defs/boundary" },
+        "expectedOutputDigests": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/digest" }
+        }
+      }
+    },
+    "suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "experimentId", "orderSeed", "seeds", "candidates", "cases", "suiteDigest"],
+      "properties": {
+        "schemaVersion": { "const": "agent-experiment-suite/v1" },
+        "experimentId": { "$ref": "#/$defs/id" },
+        "orderSeed": { "$ref": "#/$defs/nonNegativeInteger" },
+        "seeds": { "type": "array", "minItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/nonNegativeInteger" } },
+        "candidates": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/candidate" } },
+        "cases": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/case" } },
+        "suiteDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "runLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "queuedAt", "startedAt", "finishedAt", "occurredAt", "observedAt"],
+      "properties": {
+        "state": { "enum": ["completed", "failed"] },
+        "queuedAt": { "$ref": "#/$defs/timestamp" },
+        "startedAt": { "$ref": "#/$defs/timestamp" },
+        "finishedAt": { "$ref": "#/$defs/timestamp" },
+        "occurredAt": { "$ref": "#/$defs/timestamp" },
+        "observedAt": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "runTiming": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["queueWaitMs", "executionMs", "endToEndMs"],
+      "properties": {
+        "queueWaitMs": { "type": "number", "minimum": 0 },
+        "executionMs": { "type": "number", "minimum": 0 },
+        "endToEndMs": { "type": "number", "minimum": 0 }
+      }
+    },
+    "runFailure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "messageDigest"],
+      "properties": {
+        "code": { "$ref": "#/$defs/id" },
+        "messageDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "runRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "runId", "experimentId", "suiteDigest", "candidateId", "variant", "releaseId", "releaseDigest", "deploymentId", "deploymentDigest", "deliveryEnvironment", "caseId", "fixtureId", "fixtureDigest", "dataBoundary", "seed", "repeatIndex", "truth", "lifecycle", "timing", "status", "hardGatePassed", "expectedOutputDigest", "modelInvocations", "toolCalls", "usage", "cost", "evidence", "recordDigest"],
+      "properties": {
+        "schemaVersion": { "const": "experiment-run-record/v1" },
+        "runId": { "$ref": "#/$defs/id" },
+        "experimentId": { "$ref": "#/$defs/id" },
+        "suiteDigest": { "$ref": "#/$defs/digest" },
+        "candidateId": { "$ref": "#/$defs/id" },
+        "variant": { "type": "string", "minLength": 1 },
+        "releaseId": { "$ref": "#/$defs/id" },
+        "releaseDigest": { "$ref": "#/$defs/digest" },
+        "deploymentId": { "$ref": "#/$defs/id" },
+        "deploymentDigest": { "$ref": "#/$defs/digest" },
+        "deliveryEnvironment": { "$ref": "#/$defs/nonProductionEnvironment" },
+        "caseId": { "$ref": "#/$defs/id" },
+        "fixtureId": { "$ref": "#/$defs/id" },
+        "fixtureDigest": { "$ref": "#/$defs/digest" },
+        "dataBoundary": { "$ref": "#/$defs/boundary" },
+        "seed": { "$ref": "#/$defs/nonNegativeInteger" },
+        "repeatIndex": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "truth": { "$ref": "#/$defs/truth" },
+        "lifecycle": { "$ref": "#/$defs/runLifecycle" },
+        "timing": { "$ref": "#/$defs/runTiming" },
+        "status": { "enum": ["passed", "failed"] },
+        "hardGatePassed": { "type": "boolean" },
+        "outputDigest": { "$ref": "#/$defs/digest" },
+        "expectedOutputDigest": { "$ref": "#/$defs/digest" },
+        "modelInvocations": { "$ref": "#/$defs/countMeasurement" },
+        "toolCalls": { "$ref": "#/$defs/toolRunMeasurement" },
+        "usage": { "$ref": "#/$defs/usageMeasurement" },
+        "cost": { "$ref": "#/$defs/costMeasurement" },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "failure": { "$ref": "#/$defs/runFailure" },
+        "recordDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "candidateScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateId", "variant", "runCount", "passed", "failed", "hardGatePassRate", "deterministicHashStable", "p50ExecutionMs", "p95ExecutionMs", "modelInvocations", "toolCalls", "usage", "cost"],
+      "properties": {
+        "candidateId": { "$ref": "#/$defs/id" },
+        "variant": { "type": "string", "minLength": 1 },
+        "runCount": { "$ref": "#/$defs/nonNegativeInteger" },
+        "passed": { "$ref": "#/$defs/nonNegativeInteger" },
+        "failed": { "$ref": "#/$defs/nonNegativeInteger" },
+        "hardGatePassRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "deterministicHashStable": { "type": "boolean" },
+        "p50ExecutionMs": { "type": "number", "minimum": 0 },
+        "p95ExecutionMs": { "type": "number", "minimum": 0 },
+        "modelInvocations": { "$ref": "#/$defs/countMeasurement" },
+        "toolCalls": { "$ref": "#/$defs/countMeasurement" },
+        "usage": { "$ref": "#/$defs/usageMeasurement" },
+        "cost": { "$ref": "#/$defs/costMeasurement" }
+      }
+    },
+    "scorecardGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "reason"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["passed", "blocked", "deferred"] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "scorecard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "experimentId", "suiteDigest", "createdAt", "runCount", "candidates", "gates", "productionPromotionAllowed", "scorecardDigest"],
+      "properties": {
+        "schemaVersion": { "const": "experiment-scorecard/v1" },
+        "experimentId": { "$ref": "#/$defs/id" },
+        "suiteDigest": { "$ref": "#/$defs/digest" },
+        "createdAt": { "$ref": "#/$defs/timestamp" },
+        "runCount": { "$ref": "#/$defs/nonNegativeInteger" },
+        "candidates": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/candidateScore" } },
+        "gates": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scorecardGate" } },
+        "productionPromotionAllowed": { "const": false },
+        "scorecardDigest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "executor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["executorId", "health", "capabilities"],
+      "properties": {
+        "executorId": { "$ref": "#/$defs/id" },
+        "health": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "basis", "completedRunCount"],
+          "properties": {
+            "status": { "enum": ["ready-at-recording", "degraded-at-recording"] },
+            "basis": { "type": "string", "minLength": 1 },
+            "completedRunCount": { "$ref": "#/$defs/nonNegativeInteger" }
+          }
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["deterministicReplay", "externalNetwork", "writes", "productionData", "modelInvocation"],
+          "properties": {
+            "deterministicReplay": { "const": true },
+            "externalNetwork": { "const": false },
+            "writes": { "const": false },
+            "productionData": { "const": false },
+            "modelInvocation": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "usageCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modelInvocations", "usage", "cost"],
+      "properties": {
+        "modelInvocations": { "$ref": "#/$defs/countMeasurement" },
+        "usage": { "$ref": "#/$defs/usageMeasurement" },
+        "cost": { "$ref": "#/$defs/costMeasurement" }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "reason"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "status": { "enum": ["blocked", "deferred"] },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suite", "runRecords", "scorecard"],
+      "properties": {
+        "suite": { "$ref": "#/$defs/suite" },
+        "runRecords": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/runRecord" } },
+        "scorecard": { "$ref": "#/$defs/scorecard" }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bundleSchemaVersion", "classification", "truth", "executor", "release", "deployment", "experiment", "usageCost", "blockers", "evidence"],
+      "properties": {
+        "bundleSchemaVersion": { "const": "aibaji-experiment-shadow-loop/1.0.0" },
+        "classification": { "const": "sanitized-offline-record" },
+        "truth": { "$ref": "#/$defs/truth" },
+        "executor": { "$ref": "#/$defs/executor" },
+        "release": { "$ref": "#/$defs/release" },
+        "deployment": { "$ref": "#/$defs/deployment" },
+        "experiment": { "$ref": "#/$defs/experiment" },
+        "usageCost": { "$ref": "#/$defs/usageCost" },
+        "blockers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/blocker" } },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }
+      }
+    }
+  }
+}

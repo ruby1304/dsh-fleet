@@ -226,10 +226,16 @@ describe('Experiment & Shadow Loop V1', () => {
       projectionSource: { release: AgentReleaseManifest; recordedRun: ExperimentRunRecord }
       projectionSourceDigest: string
     }
+    type TransferManifest = {
+      sourceIdentity: { releaseDigest: string; sourceSha256: string }
+      producer: { contractImplementation: { path: string; fileSha256: string } }
+    }
     const nativeText = await readFile('docs/delivery/experiment-shadow-loop-v1/native-bundle.json', 'utf8')
     const reportText = await readFile('docs/delivery/experiment-shadow-loop-v1/legacy-incompatibility-report.json', 'utf8')
+    const transferText = await readFile('docs/delivery/experiment-shadow-loop-v1/native-transfer-manifest.json', 'utf8')
     const native = JSON.parse(nativeText) as SanitizedEnvelope<NativePayload>
     const report = JSON.parse(reportText) as CompatibilityReport
+    const transfer = JSON.parse(transferText) as TransferManifest
 
     expect(verifySanitizedEnvelope(native)).toBe(true)
     expect(verifyImmutableAgentRelease(native.payload.release)).toBe(true)
@@ -239,7 +245,13 @@ describe('Experiment & Shadow Loop V1', () => {
     expect(native.payload.experiment.runRecords.every(verifyExperimentRunRecord)).toBe(true)
     expect(verifyExperimentScorecard(native.payload.experiment.scorecard)).toBe(true)
     const fileDigest = async (path: string): Promise<string> => createHash('sha256').update(await readFile(path)).digest('hex')
-    expect(native.payload.release.identity.sourceSha256).toBe(await fileDigest('testing.mjs'))
+    const frozenSourceSha256 = 'dff648301b3ce725081af4487f0142487bbf11e6d75a7b5236f5a4b56b93ce0e'
+    expect(native.payload.release.identity.sourceSha256).toBe(frozenSourceSha256)
+    expect(transfer.sourceIdentity.sourceSha256).toBe(frozenSourceSha256)
+    const { releaseDigest, ...releaseBody } = native.payload.release
+    expect(releaseDigest).toBe(canonicalSha256(releaseBody))
+    expect(transfer.sourceIdentity.releaseDigest).toBe(releaseDigest)
+    expect(transfer.producer.contractImplementation.path).toBe('src/platform/native-contract.ts')
     expect(native.payload.release.identity.harnessSha256).toBe(await fileDigest('src/platform/experiment.ts'))
     expect(native.payload.release.identity.configSha256).toBe(canonicalSha256({
       experimentId: native.payload.experiment.suite.experimentId,

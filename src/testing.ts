@@ -41,6 +41,19 @@ export {
   sealSanitizedEnvelope,
   verifySanitizedEnvelope,
 } from './platform/handoff.ts'
+export {
+  NATIVE_BUNDLE_KIND,
+  NATIVE_BUNDLE_SCHEMA_ID,
+  NATIVE_BUNDLE_SCHEMA_VERSION,
+  NATIVE_TRANSFER_MANIFEST_SCHEMA_VERSION,
+  REQUIRED_NATIVE_TRANSFER_EXCLUSIONS,
+  NativeContractError,
+  assertNativeExperimentBundle,
+  assertNativeTransferManifest,
+  sealNativeTransferManifest,
+  verifyNativeExperimentBundle,
+  verifyNativeTransferManifest,
+} from './platform/native-contract.ts'
 export type * from './agent/config.ts'
 export type * from './agent/planner.ts'
 export type * from './agent/protocol.ts'
@@ -49,4 +62,5 @@ export type * from './host/agent-client.ts'
 export type * from './platform/release-deployment.ts'
 export type * from './platform/experiment.ts'
 export type * from './platform/handoff.ts'
+export type * from './platform/native-contract.ts'
 export type * from './shared.ts'
