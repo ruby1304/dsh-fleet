@@ -81,6 +81,19 @@ export interface AgentPlatformConfig {
   agents: BusinessAgentConfig[]
 }
 
+export type RuntimeMeasurement<T> =
+  | { status: 'available'; value: T; sourceRef: string }
+  | { status: 'unavailable'; reasonCode: string }
+  | { status: 'not-applicable'; reasonCode: string }
+
+export interface RuntimeMeasurements {
+  modelInvocations: RuntimeMeasurement<{ count: number }>
+  toolCalls: RuntimeMeasurement<{ count: number; names: string[] }>
+  usage: RuntimeMeasurement<{ inputTokens: number; cachedInputTokens: number; outputTokens: number }>
+  cost: RuntimeMeasurement<{ amountMinor: string; currency: string }>
+  runnerRetries: RuntimeMeasurement<{ count: number }>
+}
+
 export interface TaskEvidence {
   sha256: string
   eventCount: number
@@ -90,6 +103,7 @@ export interface TaskEvidence {
   toolCallCount?: number
   bundleId?: string
   bundleSha256?: string
+  measurements?: RuntimeMeasurements
   releaseId?: string
   releaseManifestSha256?: string
   deliveryEnvironment?: DeliveryEnvironment
@@ -347,19 +361,23 @@ export interface AgentRunResult {
   executionMode?: 'agent' | 'deterministic'
   modelInvoked?: boolean
   toolCallCount?: number
+  measurements?: RuntimeMeasurements
   evidenceBundle?: EvidenceBundle
 }
 
 export interface EvidenceBundle {
-  schemaVersion: 1
+  schemaVersion: 2
   bundleId: string
+  bundleDigest: string
   taskKind: BusinessTaskKind
-  createdAt: string
+  observedAt: string
   source: { adapter: string; version: string; environment?: string; scope?: Record<string, unknown> }
-  inputHash: string
-  resultHash: string
+  sourceDigest: string
+  inputDigest: string
+  factsDigest: string
   facts: Record<string, unknown>
   coverage: { requested: number; returned: number; complete: boolean; error?: string }
+  measurements: RuntimeMeasurements
   redactions: string[]
 }
 
