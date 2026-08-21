@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "legacy-compatibility-report/1.0.0",
+  "target": {
+    "consoleBaseline": "1110446ab5475abfb8139329acc756140f6eff52",
+    "requiredSourceSchemaVersion": "agent-engineering-handoff/1.0.0",
+    "requiredRunCardinality": 1,
+    "releaseShape": "legacy-composite",
+    "keyPolicy": "exact"
+  },
+  "status": "incompatible",
+  "importable": false,
+  "nativeBundle": {
+    "schemaVersion": "sanitized-envelope/v1",
+    "payloadDigest": "c95609336acd59c1db008dcf63907c5c33f4152ce79f4d105b7afa9ada39b8f7",
+    "fileSha256": "05c3a851aa3003e1af68ba69d15d375e5ddf803a3230bef38f3e7d8fafa15f42"
+  },
+  "incompatibilities": [
+    {
+      "code": "source-schema-version",
+      "expected": "agent-engineering-handoff/1.0.0",
+      "actual": "sanitized-envelope/v1"
+    },
+    {
+      "code": "release-shape",
+      "expected": "one legacy composite release",
+      "actual": "separate agent-release/v1 and agent-deployment/v1 objects"
+    },
+    {
+      "code": "run-cardinality",
+      "expected": 1,
+      "actual": 6
+    },
+    {
+      "code": "exact-key-contract-unverified",
+      "expected": "baseline exact-key allowlist",
+      "actual": "validator source is unavailable in this m3 worktree"
+    }
+  ],
+  "projectionSource": {
+    "purpose": "adapter implementation evidence only; this object is not an import candidate",
+    "release": {
+      "schemaVersion": 1,
+      "id": "release-aibaji-experiment-shadow-loop-v1-offline",
+      "agentId": "aibaji-business-auditor",
+      "version": "0.1.2-phase1-offline",
+      "policyVersion": "agent-delivery/v1",
+      "status": "trial",
+      "environment": "eval",
+      "active": false,
+      "createdAt": "2026-08-21T03:36:46.201Z",
+      "updatedAt": "2026-08-21T03:36:46.201Z",
+      "sourceRevision": "c8497b7108d3c57a8ca2830a75f92d3a4225a49d",
+      "identity": {
+        "sourceSha256": "dff648301b3ce725081af4487f0142487bbf11e6d75a7b5236f5a4b56b93ce0e",
+        "configSha256": "0a2cc5b8afb7a9fcd71911e875eeeac22aa68cbca0aa2387f796771148398caf",
+        "harnessSha256": "c130cf22de37f8ee9d9fc94e0f9ad96a696f594daf2dd1c2ff07aa019a8ec668",
+        "toolContractSha256": "a9560e085ec4b0da3fbc49cc92ce491db86bb1ece5093f73db8649066715c97b",
+        "toolImplementations": [
+          {
+            "name": "release-deployment",
+            "path": "src/platform/release-deployment.ts",
+            "sha256": "94ee6c9bb8ce8dcbd25d9a0f27a853fa034806189fc2474bb27edd29d6e3565e"
+          },
+          {
+            "name": "experiment",
+            "path": "src/platform/experiment.ts",
+            "sha256": "c130cf22de37f8ee9d9fc94e0f9ad96a696f594daf2dd1c2ff07aa019a8ec668"
+          },
+          {
+            "name": "handoff",
+            "path": "src/platform/handoff.ts",
+            "sha256": "2c3c088852c5ea906c4b1484bd80ff9edf06aa471250cfddc9f9204471a1d550"
+          }
+        ],
+        "runnerKind": "dsh-sdk",
+        "provider": "offline:deterministic-fixture",
+        "model": "not-invoked",
+        "permissionMode": "read-only",
+        "externalNetwork": false
+      },
+      "artifacts": [
+        {
+          "kind": "requirements",
+          "version": "1.0.0",
+          "path": "docs/delivery/aibaji-business-auditor/REQUIREMENTS.md",
+          "sha256": "953c6b3ef8d4a59ae7d37562039ae7d831ac2a4d21136388bfca3d50c546e2a8"
+        },
+        {
+          "kind": "design",
+          "version": "1.0.0",
+          "path": "docs/delivery/aibaji-business-auditor/DESIGN.md",
+          "sha256": "fbc78fdd49cfe63a0dc12329054662802f047fe935555750cfb04f1baa0247f3"
+        },
+        {
+          "kind": "evaluation",
+          "version": "1.0.0",
+          "path": "docs/delivery/aibaji-business-auditor/EVALUATION.md",
+          "sha256": "c4e009bffe400ee485ec2b1806c07e3569e6fb29ac1f20e0814a2dee9afc7c98"
+        }
+      ],
+      "verifications": [],
+      "gates": [
+        {
+          "id": "module.compatibility",
+          "requiredFrom": "eval",
+          "status": "passed",
+          "reason": "legacy split and projection are covered by focused tests"
+        },
+        {
+          "id": "runner.focused-tests",
+          "requiredFrom": "eval",
+          "status": "passed",
+          "reason": "two frozen cases and three seeded repeats are covered"
+        },
+        {
+          "id": "benchmark.automatic",
+          "requiredFrom": "shadow",
+          "status": "pending",
+          "reason": "recorded scorecard is evidence for a later Deployment revision"
+        },
+        {
+          "id": "probe.production-read-only",
+          "requiredFrom": "production",
+          "status": "pending",
+          "reason": "outside Phase 1 authorization"
+        },
+        {
+          "id": "benchmark.human-review",
+          "requiredFrom": "production",
+          "status": "pending",
+          "reason": "independent blind review has not been performed"
+        },
+        {
+          "id": "shadow.scorecard",
+          "requiredFrom": "production",
+          "status": "pending",
+          "reason": "seven to fourteen day observation has not been performed"
+        }
+      ],
+      "transitions": [
+        {
+          "at": "2026-08-21T03:36:46.201Z",
+          "actor": "phase1-offline",
+          "action": "created",
+          "toEnvironment": "dev"
+        },
+        {
+          "at": "2026-08-21T03:36:46.201Z",
+          "actor": "phase1-offline",
+          "action": "promoted",
+          "fromEnvironment": "dev",
+          "toEnvironment": "eval"
+        }
+      ],
+      "manifestSha256": "c6ce002ebf40161f850207a504b6692ac0cc9f836447807c3f71d8a96ea84b7a"
+    },
+    "recordedRun": {
+      "schemaVersion": "experiment-run-record/v1",
+      "runId": "run-44de53683b808b73bb36485b3bb85c20",
+      "experimentId": "aibaji-business-auditor-phase1",
+      "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+      "candidateId": "candidate-o1",
+      "variant": "deterministic-fixture-adapter",
+      "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+      "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+      "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+      "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+      "deliveryEnvironment": "eval",
+      "caseId": "h3-scope-reconstruction",
+      "fixtureId": "frozen-h3-scope-reconstruction",
+      "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+      "dataBoundary": "frozen-fixture",
+      "seed": 17,
+      "repeatIndex": 1,
+      "truth": {
+        "live": false,
+        "recorded": true,
+        "simulated": false,
+        "basis": "frozen-fixture"
+      },
+      "lifecycle": {
+        "state": "completed",
+        "queuedAt": "2026-08-21T03:36:46.208Z",
+        "startedAt": "2026-08-21T03:36:46.208Z",
+        "finishedAt": "2026-08-21T03:36:46.208Z",
+        "occurredAt": "2026-08-21T03:36:46.208Z",
+        "observedAt": "2026-08-21T03:36:46.208Z"
+      },
+      "timing": {
+        "queueWaitMs": 0.001,
+        "executionMs": 0.005,
+        "endToEndMs": 0.006
+      },
+      "status": "passed",
+      "hardGatePassed": true,
+      "outputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+      "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+      "modelInvocations": {
+        "status": "available",
+        "value": {
+          "count": 0
+        },
+        "sourceRef": "runner://phase1-offline"
+      },
+      "toolCalls": {
+        "status": "available",
+        "value": {
+          "count": 0,
+          "names": []
+        },
+        "sourceRef": "runner://phase1-offline"
+      },
+      "usage": {
+        "status": "not-applicable",
+        "reasonCode": "no-model-invocation"
+      },
+      "cost": {
+        "status": "not-applicable",
+        "reasonCode": "no-billable-provider-call"
+      },
+      "evidence": [
+        {
+          "type": "frozen.fixture",
+          "digest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+          "occurredAt": "2026-08-20T00:00:00.000Z",
+          "sourceRef": "fixture://frozen-h3-scope-reconstruction"
+        }
+      ],
+      "recordDigest": "2bbb8582466b63accf5ace4647ca9ff8a60fe422890592d2d5f4f4d5f741a69a"
+    }
+  },
+  "projectionSourceDigest": "929cc6a82b05c49df4733d563f9314e923129b72ddecc1aea6adf25ba916cd0f",
+  "exclusions": [
+    "raw task text",
+    "raw model content",
+    "business logs",
+    "credentials",
+    "live runtime fields"
+  ]
+}

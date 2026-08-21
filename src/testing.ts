@@ -14,9 +14,39 @@ export {
 } from './agent/protocol.ts'
 export { applyStoredPlan, computeProfileHash, createStoredPlan, inspectAgent, readAction } from './agent/runtime.ts'
 export { callAgent, createAgentClient, validateAgentTarget } from './host/agent-client.ts'
+export { canonicalSha256, sealReleaseManifest, verifyReleaseManifest } from './platform/delivery.ts'
+export {
+  AGENT_DEPLOYMENT_SCHEMA_VERSION,
+  AGENT_RELEASE_SCHEMA_VERSION,
+  projectLegacyReleaseManifest,
+  promoteAgentDeployment,
+  splitLegacyReleaseManifest,
+  verifyAgentDeployment,
+  verifyImmutableAgentRelease,
+} from './platform/release-deployment.ts'
+export {
+  EXPERIMENT_SUITE_SCHEMA_VERSION,
+  RUN_RECORD_SCHEMA_VERSION,
+  SCORECARD_SCHEMA_VERSION,
+  createExperimentScorecard,
+  runExperiment,
+  sealExperimentSuite,
+  verifyExperimentRunRecord,
+  verifyExperimentScorecard,
+  verifyExperimentSuite,
+} from './platform/experiment.ts'
+export {
+  SANITIZED_ENVELOPE_SCHEMA_VERSION,
+  scanSanitizedPayload,
+  sealSanitizedEnvelope,
+  verifySanitizedEnvelope,
+} from './platform/handoff.ts'
 export type * from './agent/config.ts'
 export type * from './agent/planner.ts'
 export type * from './agent/protocol.ts'
 export type * from './agent/runtime.ts'
 export type * from './host/agent-client.ts'
+export type * from './platform/release-deployment.ts'
+export type * from './platform/experiment.ts'
+export type * from './platform/handoff.ts'
 export type * from './shared.ts'

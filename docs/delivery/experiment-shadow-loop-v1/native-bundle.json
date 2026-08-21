@@ -1,0 +1,781 @@
+{
+  "schemaVersion": "sanitized-envelope/v1",
+  "kind": "aibaji.experiment-shadow-loop",
+  "occurredAt": "2026-08-21T03:36:46.201Z",
+  "observedAt": "2026-08-21T03:36:46.209Z",
+  "payload": {
+    "bundleSchemaVersion": "aibaji-experiment-shadow-loop/1.0.0",
+    "classification": "sanitized-offline-record",
+    "truth": {
+      "live": false,
+      "recorded": true,
+      "simulated": false,
+      "basis": "frozen-fixture"
+    },
+    "executor": {
+      "executorId": "dsh-fleet-offline-experiment-v1",
+      "health": {
+        "status": "ready-at-recording",
+        "basis": "all scheduled records completed",
+        "completedRunCount": 6
+      },
+      "capabilities": {
+        "deterministicReplay": true,
+        "externalNetwork": false,
+        "writes": false,
+        "productionData": false,
+        "modelInvocation": false
+      }
+    },
+    "release": {
+      "schemaVersion": "agent-release/v1",
+      "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+      "agentId": "aibaji-business-auditor",
+      "version": "0.1.2-phase1-offline",
+      "policyVersion": "agent-delivery/v1",
+      "createdAt": "2026-08-21T03:36:46.201Z",
+      "sourceRevision": "c8497b7108d3c57a8ca2830a75f92d3a4225a49d",
+      "identity": {
+        "sourceSha256": "dff648301b3ce725081af4487f0142487bbf11e6d75a7b5236f5a4b56b93ce0e",
+        "configSha256": "0a2cc5b8afb7a9fcd71911e875eeeac22aa68cbca0aa2387f796771148398caf",
+        "harnessSha256": "c130cf22de37f8ee9d9fc94e0f9ad96a696f594daf2dd1c2ff07aa019a8ec668",
+        "toolContractSha256": "a9560e085ec4b0da3fbc49cc92ce491db86bb1ece5093f73db8649066715c97b",
+        "toolImplementations": [
+          {
+            "name": "release-deployment",
+            "path": "src/platform/release-deployment.ts",
+            "sha256": "94ee6c9bb8ce8dcbd25d9a0f27a853fa034806189fc2474bb27edd29d6e3565e"
+          },
+          {
+            "name": "experiment",
+            "path": "src/platform/experiment.ts",
+            "sha256": "c130cf22de37f8ee9d9fc94e0f9ad96a696f594daf2dd1c2ff07aa019a8ec668"
+          },
+          {
+            "name": "handoff",
+            "path": "src/platform/handoff.ts",
+            "sha256": "2c3c088852c5ea906c4b1484bd80ff9edf06aa471250cfddc9f9204471a1d550"
+          }
+        ],
+        "runnerKind": "dsh-sdk",
+        "provider": "offline:deterministic-fixture",
+        "model": "not-invoked",
+        "permissionMode": "read-only",
+        "externalNetwork": false
+      },
+      "artifacts": [
+        {
+          "kind": "requirements",
+          "version": "1.0.0",
+          "path": "docs/delivery/aibaji-business-auditor/REQUIREMENTS.md",
+          "sha256": "953c6b3ef8d4a59ae7d37562039ae7d831ac2a4d21136388bfca3d50c546e2a8"
+        },
+        {
+          "kind": "design",
+          "version": "1.0.0",
+          "path": "docs/delivery/aibaji-business-auditor/DESIGN.md",
+          "sha256": "fbc78fdd49cfe63a0dc12329054662802f047fe935555750cfb04f1baa0247f3"
+        },
+        {
+          "kind": "evaluation",
+          "version": "1.0.0",
+          "path": "docs/delivery/aibaji-business-auditor/EVALUATION.md",
+          "sha256": "c4e009bffe400ee485ec2b1806c07e3569e6fb29ac1f20e0814a2dee9afc7c98"
+        }
+      ],
+      "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254"
+    },
+    "deployment": {
+      "schemaVersion": "agent-deployment/v1",
+      "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+      "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+      "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+      "agentId": "aibaji-business-auditor",
+      "policyVersion": "agent-delivery/v1",
+      "environment": "eval",
+      "status": "trial",
+      "active": false,
+      "revision": 2,
+      "createdAt": "2026-08-21T03:36:46.201Z",
+      "updatedAt": "2026-08-21T03:36:46.201Z",
+      "verifications": [],
+      "gates": [
+        {
+          "id": "module.compatibility",
+          "requiredFrom": "eval",
+          "status": "passed",
+          "reason": "legacy split and projection are covered by focused tests"
+        },
+        {
+          "id": "runner.focused-tests",
+          "requiredFrom": "eval",
+          "status": "passed",
+          "reason": "two frozen cases and three seeded repeats are covered"
+        },
+        {
+          "id": "benchmark.automatic",
+          "requiredFrom": "shadow",
+          "status": "pending",
+          "reason": "recorded scorecard is evidence for a later Deployment revision"
+        },
+        {
+          "id": "probe.production-read-only",
+          "requiredFrom": "production",
+          "status": "pending",
+          "reason": "outside Phase 1 authorization"
+        },
+        {
+          "id": "benchmark.human-review",
+          "requiredFrom": "production",
+          "status": "pending",
+          "reason": "independent blind review has not been performed"
+        },
+        {
+          "id": "shadow.scorecard",
+          "requiredFrom": "production",
+          "status": "pending",
+          "reason": "seven to fourteen day observation has not been performed"
+        }
+      ],
+      "transitions": [
+        {
+          "at": "2026-08-21T03:36:46.201Z",
+          "actor": "phase1-offline",
+          "action": "created",
+          "toEnvironment": "dev"
+        },
+        {
+          "at": "2026-08-21T03:36:46.201Z",
+          "actor": "phase1-offline",
+          "action": "promoted",
+          "fromEnvironment": "dev",
+          "toEnvironment": "eval"
+        }
+      ],
+      "legacySourceManifestSha256": "c6ce002ebf40161f850207a504b6692ac0cc9f836447807c3f71d8a96ea84b7a",
+      "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1"
+    },
+    "experiment": {
+      "suite": {
+        "schemaVersion": "agent-experiment-suite/v1",
+        "experimentId": "aibaji-business-auditor-phase1",
+        "orderSeed": 20260821,
+        "seeds": [
+          17,
+          29,
+          43
+        ],
+        "candidates": [
+          {
+            "candidateId": "candidate-o1",
+            "variant": "deterministic-fixture-adapter",
+            "implementationDigest": "01e74d64ab22e9fd17fdf17778c1dd0ec63896eca21342db1b9f92037e84d5ad",
+            "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+            "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+            "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+            "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+            "deliveryEnvironment": "eval"
+          }
+        ],
+        "cases": [
+          {
+            "caseId": "h3-scope-reconstruction",
+            "fixtureId": "frozen-h3-scope-reconstruction",
+            "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+            "dataBoundary": "frozen-fixture",
+            "expectedOutputDigests": {
+              "candidate-o1": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9"
+            }
+          },
+          {
+            "caseId": "h3-acceptance-boundary",
+            "fixtureId": "frozen-h3-acceptance-boundary",
+            "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+            "dataBoundary": "frozen-fixture",
+            "expectedOutputDigests": {
+              "candidate-o1": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568"
+            }
+          }
+        ],
+        "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082"
+      },
+      "runRecords": [
+        {
+          "schemaVersion": "experiment-run-record/v1",
+          "runId": "run-cd68efa61983f688c2aaf72627f84b08",
+          "experimentId": "aibaji-business-auditor-phase1",
+          "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+          "candidateId": "candidate-o1",
+          "variant": "deterministic-fixture-adapter",
+          "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+          "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+          "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+          "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+          "deliveryEnvironment": "eval",
+          "caseId": "h3-acceptance-boundary",
+          "fixtureId": "frozen-h3-acceptance-boundary",
+          "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+          "dataBoundary": "frozen-fixture",
+          "seed": 29,
+          "repeatIndex": 2,
+          "truth": {
+            "live": false,
+            "recorded": true,
+            "simulated": false,
+            "basis": "frozen-fixture"
+          },
+          "lifecycle": {
+            "state": "completed",
+            "queuedAt": "2026-08-21T03:36:46.208Z",
+            "startedAt": "2026-08-21T03:36:46.208Z",
+            "finishedAt": "2026-08-21T03:36:46.208Z",
+            "occurredAt": "2026-08-21T03:36:46.208Z",
+            "observedAt": "2026-08-21T03:36:46.208Z"
+          },
+          "timing": {
+            "queueWaitMs": 0.001,
+            "executionMs": 0.121,
+            "endToEndMs": 0.123
+          },
+          "status": "passed",
+          "hardGatePassed": true,
+          "outputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+          "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+          "modelInvocations": {
+            "status": "available",
+            "value": {
+              "count": 0
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "toolCalls": {
+            "status": "available",
+            "value": {
+              "count": 0,
+              "names": []
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "usage": {
+            "status": "not-applicable",
+            "reasonCode": "no-model-invocation"
+          },
+          "cost": {
+            "status": "not-applicable",
+            "reasonCode": "no-billable-provider-call"
+          },
+          "evidence": [
+            {
+              "type": "frozen.fixture",
+              "digest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+              "occurredAt": "2026-08-20T00:00:00.000Z",
+              "sourceRef": "fixture://frozen-h3-acceptance-boundary"
+            }
+          ],
+          "recordDigest": "9d2000e5cb5379ad02aa610dfc0e591bea7d4211b61e6946b22bbf468e8b4738"
+        },
+        {
+          "schemaVersion": "experiment-run-record/v1",
+          "runId": "run-80aa75c52066251a6e65e212d1736c6a",
+          "experimentId": "aibaji-business-auditor-phase1",
+          "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+          "candidateId": "candidate-o1",
+          "variant": "deterministic-fixture-adapter",
+          "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+          "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+          "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+          "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+          "deliveryEnvironment": "eval",
+          "caseId": "h3-scope-reconstruction",
+          "fixtureId": "frozen-h3-scope-reconstruction",
+          "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+          "dataBoundary": "frozen-fixture",
+          "seed": 43,
+          "repeatIndex": 3,
+          "truth": {
+            "live": false,
+            "recorded": true,
+            "simulated": false,
+            "basis": "frozen-fixture"
+          },
+          "lifecycle": {
+            "state": "completed",
+            "queuedAt": "2026-08-21T03:36:46.208Z",
+            "startedAt": "2026-08-21T03:36:46.208Z",
+            "finishedAt": "2026-08-21T03:36:46.208Z",
+            "occurredAt": "2026-08-21T03:36:46.208Z",
+            "observedAt": "2026-08-21T03:36:46.208Z"
+          },
+          "timing": {
+            "queueWaitMs": 0.001,
+            "executionMs": 0.035,
+            "endToEndMs": 0.036
+          },
+          "status": "passed",
+          "hardGatePassed": true,
+          "outputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+          "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+          "modelInvocations": {
+            "status": "available",
+            "value": {
+              "count": 0
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "toolCalls": {
+            "status": "available",
+            "value": {
+              "count": 0,
+              "names": []
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "usage": {
+            "status": "not-applicable",
+            "reasonCode": "no-model-invocation"
+          },
+          "cost": {
+            "status": "not-applicable",
+            "reasonCode": "no-billable-provider-call"
+          },
+          "evidence": [
+            {
+              "type": "frozen.fixture",
+              "digest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+              "occurredAt": "2026-08-20T00:00:00.000Z",
+              "sourceRef": "fixture://frozen-h3-scope-reconstruction"
+            }
+          ],
+          "recordDigest": "75781ebc110731daec9868c7f79d897a2720770d8df1c04fe9309a319afea1d4"
+        },
+        {
+          "schemaVersion": "experiment-run-record/v1",
+          "runId": "run-6e13c7858e5bdb5913400ac6e0330e38",
+          "experimentId": "aibaji-business-auditor-phase1",
+          "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+          "candidateId": "candidate-o1",
+          "variant": "deterministic-fixture-adapter",
+          "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+          "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+          "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+          "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+          "deliveryEnvironment": "eval",
+          "caseId": "h3-acceptance-boundary",
+          "fixtureId": "frozen-h3-acceptance-boundary",
+          "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+          "dataBoundary": "frozen-fixture",
+          "seed": 17,
+          "repeatIndex": 1,
+          "truth": {
+            "live": false,
+            "recorded": true,
+            "simulated": false,
+            "basis": "frozen-fixture"
+          },
+          "lifecycle": {
+            "state": "completed",
+            "queuedAt": "2026-08-21T03:36:46.208Z",
+            "startedAt": "2026-08-21T03:36:46.208Z",
+            "finishedAt": "2026-08-21T03:36:46.208Z",
+            "occurredAt": "2026-08-21T03:36:46.208Z",
+            "observedAt": "2026-08-21T03:36:46.208Z"
+          },
+          "timing": {
+            "queueWaitMs": 0.001,
+            "executionMs": 0.008,
+            "endToEndMs": 0.009
+          },
+          "status": "passed",
+          "hardGatePassed": true,
+          "outputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+          "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+          "modelInvocations": {
+            "status": "available",
+            "value": {
+              "count": 0
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "toolCalls": {
+            "status": "available",
+            "value": {
+              "count": 0,
+              "names": []
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "usage": {
+            "status": "not-applicable",
+            "reasonCode": "no-model-invocation"
+          },
+          "cost": {
+            "status": "not-applicable",
+            "reasonCode": "no-billable-provider-call"
+          },
+          "evidence": [
+            {
+              "type": "frozen.fixture",
+              "digest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+              "occurredAt": "2026-08-20T00:00:00.000Z",
+              "sourceRef": "fixture://frozen-h3-acceptance-boundary"
+            }
+          ],
+          "recordDigest": "9ed633d78a8afe9a15f9328afbd7cf66553a6cebaa91a1a2ebfadc97c81c64e6"
+        },
+        {
+          "schemaVersion": "experiment-run-record/v1",
+          "runId": "run-44de53683b808b73bb36485b3bb85c20",
+          "experimentId": "aibaji-business-auditor-phase1",
+          "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+          "candidateId": "candidate-o1",
+          "variant": "deterministic-fixture-adapter",
+          "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+          "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+          "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+          "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+          "deliveryEnvironment": "eval",
+          "caseId": "h3-scope-reconstruction",
+          "fixtureId": "frozen-h3-scope-reconstruction",
+          "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+          "dataBoundary": "frozen-fixture",
+          "seed": 17,
+          "repeatIndex": 1,
+          "truth": {
+            "live": false,
+            "recorded": true,
+            "simulated": false,
+            "basis": "frozen-fixture"
+          },
+          "lifecycle": {
+            "state": "completed",
+            "queuedAt": "2026-08-21T03:36:46.208Z",
+            "startedAt": "2026-08-21T03:36:46.208Z",
+            "finishedAt": "2026-08-21T03:36:46.208Z",
+            "occurredAt": "2026-08-21T03:36:46.208Z",
+            "observedAt": "2026-08-21T03:36:46.208Z"
+          },
+          "timing": {
+            "queueWaitMs": 0.001,
+            "executionMs": 0.005,
+            "endToEndMs": 0.006
+          },
+          "status": "passed",
+          "hardGatePassed": true,
+          "outputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+          "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+          "modelInvocations": {
+            "status": "available",
+            "value": {
+              "count": 0
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "toolCalls": {
+            "status": "available",
+            "value": {
+              "count": 0,
+              "names": []
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "usage": {
+            "status": "not-applicable",
+            "reasonCode": "no-model-invocation"
+          },
+          "cost": {
+            "status": "not-applicable",
+            "reasonCode": "no-billable-provider-call"
+          },
+          "evidence": [
+            {
+              "type": "frozen.fixture",
+              "digest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+              "occurredAt": "2026-08-20T00:00:00.000Z",
+              "sourceRef": "fixture://frozen-h3-scope-reconstruction"
+            }
+          ],
+          "recordDigest": "2bbb8582466b63accf5ace4647ca9ff8a60fe422890592d2d5f4f4d5f741a69a"
+        },
+        {
+          "schemaVersion": "experiment-run-record/v1",
+          "runId": "run-dc08b42764219ecf9c569539da7ca3f0",
+          "experimentId": "aibaji-business-auditor-phase1",
+          "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+          "candidateId": "candidate-o1",
+          "variant": "deterministic-fixture-adapter",
+          "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+          "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+          "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+          "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+          "deliveryEnvironment": "eval",
+          "caseId": "h3-scope-reconstruction",
+          "fixtureId": "frozen-h3-scope-reconstruction",
+          "fixtureDigest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+          "dataBoundary": "frozen-fixture",
+          "seed": 29,
+          "repeatIndex": 2,
+          "truth": {
+            "live": false,
+            "recorded": true,
+            "simulated": false,
+            "basis": "frozen-fixture"
+          },
+          "lifecycle": {
+            "state": "completed",
+            "queuedAt": "2026-08-21T03:36:46.208Z",
+            "startedAt": "2026-08-21T03:36:46.208Z",
+            "finishedAt": "2026-08-21T03:36:46.208Z",
+            "occurredAt": "2026-08-21T03:36:46.208Z",
+            "observedAt": "2026-08-21T03:36:46.208Z"
+          },
+          "timing": {
+            "queueWaitMs": 0.001,
+            "executionMs": 0.004,
+            "endToEndMs": 0.005
+          },
+          "status": "passed",
+          "hardGatePassed": true,
+          "outputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+          "expectedOutputDigest": "08848b51ff8fc2d88e478fa10b694c516f210a6a7d221d1845680a581a5026e9",
+          "modelInvocations": {
+            "status": "available",
+            "value": {
+              "count": 0
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "toolCalls": {
+            "status": "available",
+            "value": {
+              "count": 0,
+              "names": []
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "usage": {
+            "status": "not-applicable",
+            "reasonCode": "no-model-invocation"
+          },
+          "cost": {
+            "status": "not-applicable",
+            "reasonCode": "no-billable-provider-call"
+          },
+          "evidence": [
+            {
+              "type": "frozen.fixture",
+              "digest": "c4f186376b7f33d583f4002bc99de949a41ce0e0665a49308969018cd97064ae",
+              "occurredAt": "2026-08-20T00:00:00.000Z",
+              "sourceRef": "fixture://frozen-h3-scope-reconstruction"
+            }
+          ],
+          "recordDigest": "e75fe468d4417bca5680a4e5c76124bdecf9aa7df7c3ba788c985dcc265bae47"
+        },
+        {
+          "schemaVersion": "experiment-run-record/v1",
+          "runId": "run-f1ca164162413027ee18efa62d546948",
+          "experimentId": "aibaji-business-auditor-phase1",
+          "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+          "candidateId": "candidate-o1",
+          "variant": "deterministic-fixture-adapter",
+          "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+          "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+          "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+          "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1",
+          "deliveryEnvironment": "eval",
+          "caseId": "h3-acceptance-boundary",
+          "fixtureId": "frozen-h3-acceptance-boundary",
+          "fixtureDigest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+          "dataBoundary": "frozen-fixture",
+          "seed": 43,
+          "repeatIndex": 3,
+          "truth": {
+            "live": false,
+            "recorded": true,
+            "simulated": false,
+            "basis": "frozen-fixture"
+          },
+          "lifecycle": {
+            "state": "completed",
+            "queuedAt": "2026-08-21T03:36:46.208Z",
+            "startedAt": "2026-08-21T03:36:46.208Z",
+            "finishedAt": "2026-08-21T03:36:46.208Z",
+            "occurredAt": "2026-08-21T03:36:46.208Z",
+            "observedAt": "2026-08-21T03:36:46.208Z"
+          },
+          "timing": {
+            "queueWaitMs": 0.001,
+            "executionMs": 0.004,
+            "endToEndMs": 0.005
+          },
+          "status": "passed",
+          "hardGatePassed": true,
+          "outputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+          "expectedOutputDigest": "10f925d6acea9bed531845ecdaf9f7ff24b5f6f8839bf687bcfe054679ea2568",
+          "modelInvocations": {
+            "status": "available",
+            "value": {
+              "count": 0
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "toolCalls": {
+            "status": "available",
+            "value": {
+              "count": 0,
+              "names": []
+            },
+            "sourceRef": "runner://phase1-offline"
+          },
+          "usage": {
+            "status": "not-applicable",
+            "reasonCode": "no-model-invocation"
+          },
+          "cost": {
+            "status": "not-applicable",
+            "reasonCode": "no-billable-provider-call"
+          },
+          "evidence": [
+            {
+              "type": "frozen.fixture",
+              "digest": "f981a37dad4f719515ff630df46881173638bbb2938e6b1120014323e739ecc2",
+              "occurredAt": "2026-08-20T00:00:00.000Z",
+              "sourceRef": "fixture://frozen-h3-acceptance-boundary"
+            }
+          ],
+          "recordDigest": "ce6cad15511127cba4ff4d7c87db44cc5b2d9cd2716daa4a0ddc9d2f70c1df12"
+        }
+      ],
+      "scorecard": {
+        "schemaVersion": "experiment-scorecard/v1",
+        "experimentId": "aibaji-business-auditor-phase1",
+        "suiteDigest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+        "createdAt": "2026-08-21T03:36:46.208Z",
+        "runCount": 6,
+        "candidates": [
+          {
+            "candidateId": "candidate-o1",
+            "variant": "deterministic-fixture-adapter",
+            "runCount": 6,
+            "passed": 6,
+            "failed": 0,
+            "hardGatePassRate": 1,
+            "deterministicHashStable": true,
+            "p50ExecutionMs": 0.005,
+            "p95ExecutionMs": 0.121,
+            "modelInvocations": {
+              "status": "available",
+              "value": {
+                "count": 0
+              },
+              "sourceRef": "record://experiment-runs"
+            },
+            "toolCalls": {
+              "status": "available",
+              "value": {
+                "count": 0
+              },
+              "sourceRef": "record://experiment-runs"
+            },
+            "usage": {
+              "status": "not-applicable",
+              "reasonCode": "no-model-invocation"
+            },
+            "cost": {
+              "status": "not-applicable",
+              "reasonCode": "no-billable-provider-call"
+            }
+          }
+        ],
+        "gates": [
+          {
+            "id": "experiment.automatic",
+            "status": "passed",
+            "reason": "all seeded fixture runs passed and output digests were stable"
+          },
+          {
+            "id": "probe.production-read-only",
+            "status": "deferred",
+            "reason": "Production read-only probe is outside Phase 1 authorization"
+          },
+          {
+            "id": "review.human-blind",
+            "status": "deferred",
+            "reason": "independent blind review has not been performed"
+          },
+          {
+            "id": "scorecard.shadow-7-14d",
+            "status": "deferred",
+            "reason": "longitudinal Shadow observation has not been performed"
+          },
+          {
+            "id": "promotion.production",
+            "status": "blocked",
+            "reason": "Production promotion is forbidden until every deferred gate is independently satisfied"
+          }
+        ],
+        "productionPromotionAllowed": false,
+        "scorecardDigest": "39c6d3876ae6e3aa499794547189d076f7043e0b64042a67d72c915f2b66bbae"
+      }
+    },
+    "usageCost": {
+      "modelInvocations": {
+        "status": "available",
+        "value": {
+          "count": 0
+        },
+        "sourceRef": "record://experiment-runs"
+      },
+      "usage": {
+        "status": "not-applicable",
+        "reasonCode": "no-model-invocation"
+      },
+      "cost": {
+        "status": "not-applicable",
+        "reasonCode": "no-billable-provider-call"
+      }
+    },
+    "blockers": [
+      {
+        "id": "probe.production-read-only",
+        "status": "deferred",
+        "reason": "Production read-only probe is outside Phase 1 authorization"
+      },
+      {
+        "id": "review.human-blind",
+        "status": "deferred",
+        "reason": "independent blind review has not been performed"
+      },
+      {
+        "id": "scorecard.shadow-7-14d",
+        "status": "deferred",
+        "reason": "longitudinal Shadow observation has not been performed"
+      },
+      {
+        "id": "promotion.production",
+        "status": "blocked",
+        "reason": "Production promotion is forbidden until every deferred gate is independently satisfied"
+      }
+    ],
+    "evidence": [
+      {
+        "type": "implementation",
+        "digest": "01e74d64ab22e9fd17fdf17778c1dd0ec63896eca21342db1b9f92037e84d5ad",
+        "occurredAt": "2026-08-21T03:36:46.201Z",
+        "sourceRef": "repo://phase1-modules"
+      },
+      {
+        "type": "experiment-suite",
+        "digest": "1f4b8f8d6f30240774323baec57b17db15565fbc2b74fc84ba60370e20836082",
+        "occurredAt": "2026-08-21T03:36:46.201Z",
+        "sourceRef": "record://experiment-suite"
+      },
+      {
+        "type": "scorecard",
+        "digest": "39c6d3876ae6e3aa499794547189d076f7043e0b64042a67d72c915f2b66bbae",
+        "occurredAt": "2026-08-21T03:36:46.208Z",
+        "sourceRef": "record://experiment-scorecard"
+      }
+    ]
+  },
+  "payloadDigest": "c95609336acd59c1db008dcf63907c5c33f4152ce79f4d105b7afa9ada39b8f7"
+}

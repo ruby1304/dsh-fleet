@@ -4,6 +4,7 @@ import { dirname, isAbsolute, join, normalize } from "node:path";
 import { gt, satisfies, valid, validRange } from "semver";
 import { createHash, randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
+import { performance } from "node:perf_hooks";
 //#region src/host/core.ts
 function isRecord$4(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -683,7 +684,7 @@ function assertExactKeys(value, keys, label) {
 function assertNonEmpty(value, field) {
 	if (typeof value !== "string" || value.trim().length === 0 || value !== value.trim()) throw new FleetProtocolError("invalid-payload", field + " must be a trimmed non-empty string");
 }
-function assertDigest(value, field) {
+function assertDigest$1(value, field) {
 	if (typeof value !== "string" || !/^[0-9a-f]{64}$/.test(value)) throw new FleetProtocolError("invalid-digest", field + " must be a lowercase SHA-256 digest");
 }
 function parseCanonicalTime(value, field) {
@@ -715,8 +716,8 @@ function validatePlanBody(value) {
 	if (value.protocolVersion !== 1) throw new FleetProtocolError("invalid-protocol", "unsupported fleet agent protocol version");
 	assertNonEmpty(value.deviceId, "deviceId");
 	assertNonEmpty(value.profile, "profile");
-	assertDigest(value.manifestDigest, "manifestDigest");
-	assertDigest(value.profileHash, "profileHash");
+	assertDigest$1(value.manifestDigest, "manifestDigest");
+	assertDigest$1(value.profileHash, "profileHash");
 	assertNonEmpty(value.observedDshVersion, "observedDshVersion");
 	if (!isSupportedDshVersion(value.observedDshVersion)) throw new FleetProtocolError("unsupported-dsh-version", "DSH version is outside >=0.1.0-rc.7 <0.2.0");
 	assertNonEmpty(value.pluginId, "pluginId");
@@ -796,7 +797,7 @@ function validateFleetPlan(value) {
 		expiresAt: value.expiresAt
 	};
 	validatePlanBody(body);
-	assertDigest(value.digest, "digest");
+	assertDigest$1(value.digest, "digest");
 	const digest = sha256Canonical(body);
 	if (value.digest !== digest || value.planId !== "plan:" + digest) throw new FleetProtocolError("plan-integrity-failed", "plan id or digest does not match its canonical body");
 }
@@ -815,7 +816,7 @@ function validateFleetPlanApproval(plan, approval, now) {
 	assertNonEmpty(approval.approvalId, "approvalId");
 	assertNonEmpty(approval.principalId, "approval.principalId");
 	assertNonEmpty(approval.planId, "approval.planId");
-	assertDigest(approval.planDigest, "approval.planDigest");
+	assertDigest$1(approval.planDigest, "approval.planDigest");
 	assertNonEmpty(approval.deviceId, "approval.deviceId");
 	assertNonEmpty(approval.profile, "approval.profile");
 	const approvedAt = parseCanonicalTime(approval.approvedAt, "approvedAt");
@@ -1102,7 +1103,7 @@ function runFile(file, args, options = {}) {
 		}));
 	});
 }
-function sha256(value) {
+function sha256$2(value) {
 	return createHash("sha256").update(value, "utf8").digest("hex");
 }
 async function readOptional(path) {
@@ -1127,7 +1128,7 @@ async function computeProfileHash(config) {
 	const dir = profileDir(config);
 	const files = {};
 	for (const name of SNAPSHOT_FILES) files[name] = await readRegularOptional(join(dir, name));
-	return sha256(JSON.stringify(files));
+	return sha256$2(JSON.stringify(files));
 }
 async function readDshVersion(config) {
 	const version = (await runFile(config.dshBinary, ["--version"], {
@@ -1144,7 +1145,7 @@ async function loadState(config) {
 	const parsed = profileSource === null ? {} : JSON.parse(profileSource);
 	return {
 		manifest,
-		manifestDigest: sha256(manifestSource),
+		manifestDigest: sha256$2(manifestSource),
 		dependencies: parsed.dependencies ?? {},
 		profileHash: await computeProfileHash(config),
 		dshVersion: await readDshVersion(config)
@@ -1197,7 +1198,7 @@ async function withProfileLock(config, operation) {
 		recursive: true,
 		mode: 448
 	});
-	const identity = sha256(config.dshHome + "\0" + config.profile);
+	const identity = sha256$2(config.dshHome + "\0" + config.profile);
 	const lockPath = join(lockDir, identity + ".lock");
 	const token = randomUUID();
 	for (;;) try {
@@ -1854,4 +1855,624 @@ function createAgentClient(config) {
 	};
 }
 //#endregion
-export { applyStoredPlan, callAgent, canonicalJson, collectFleetUpdates, computeProfileHash, createAgentClient, createAgentPlan, createFleetPlan, createStoredPlan, createUpdateMonitor, exactSourceKind, inspectAgent, isSupportedDshVersion, parseAgentConfig, parseFleetManifest, readAction, readAgentConfig, reconcileFleet, sha256Canonical, systemUpdateProbe, validateAgentTarget, validateFleetPlan, validateFleetPlanApproval };
+//#region src/platform/delivery.ts
+const sha256$1 = (value) => createHash("sha256").update(value).digest("hex");
+function canonical(value) {
+	if (Array.isArray(value)) return value.map(canonical);
+	if (typeof value !== "object" || value === null) return value;
+	return Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right)).map(([key, item]) => [key, canonical(item)]));
+}
+function canonicalSha256(value) {
+	return sha256$1(JSON.stringify(canonical(value)));
+}
+function sealReleaseManifest(release) {
+	const { manifestSha256: _ignored, ...body } = release;
+	return {
+		...body,
+		manifestSha256: canonicalSha256(body)
+	};
+}
+function verifyReleaseManifest(release) {
+	const { manifestSha256, ...body } = release;
+	return /^[a-f0-9]{64}$/.test(manifestSha256) && canonicalSha256(body) === manifestSha256;
+}
+//#endregion
+//#region src/platform/release-deployment.ts
+const AGENT_RELEASE_SCHEMA_VERSION = "agent-release/v1";
+const AGENT_DEPLOYMENT_SCHEMA_VERSION = "agent-deployment/v1";
+const sha256 = (value) => createHash("sha256").update(value).digest("hex");
+function clone(value) {
+	return JSON.parse(JSON.stringify(value));
+}
+function deepFreeze(value) {
+	if (typeof value !== "object" || value === null || Object.isFrozen(value)) return value;
+	Object.freeze(value);
+	for (const item of Object.values(value)) deepFreeze(item);
+	return value;
+}
+function sealRelease(body) {
+	return deepFreeze({
+		...clone(body),
+		releaseDigest: canonicalSha256(body)
+	});
+}
+function sealDeployment(body) {
+	return deepFreeze({
+		...clone(body),
+		deploymentDigest: canonicalSha256(body)
+	});
+}
+function verifyImmutableAgentRelease(release) {
+	const { releaseDigest, ...body } = release;
+	return /^[a-f0-9]{64}$/.test(releaseDigest) && canonicalSha256(body) === releaseDigest;
+}
+function verifyAgentDeployment(deployment) {
+	const { deploymentDigest, ...body } = deployment;
+	return /^[a-f0-9]{64}$/.test(deploymentDigest) && /^[a-f0-9]{64}$/.test(deployment.releaseDigest) && Number.isInteger(deployment.revision) && deployment.revision >= 1 && canonicalSha256(body) === deploymentDigest;
+}
+function legacyDeploymentId(releaseId) {
+	return `legacy-${sha256(`agent-deployment:${releaseId}`).slice(0, 24)}`;
+}
+/**
+* Splits the mutable V1 manifest without changing or rewriting it. The release
+* digest excludes every environment-dependent field, so deployment revisions
+* cannot change the immutable release identity.
+*/
+function splitLegacyReleaseManifest(manifest) {
+	if (!verifyReleaseManifest(manifest)) throw new TypeError("legacy release manifest verification failed");
+	const release = sealRelease({
+		schemaVersion: AGENT_RELEASE_SCHEMA_VERSION,
+		releaseId: manifest.id,
+		agentId: manifest.agentId,
+		version: manifest.version,
+		policyVersion: manifest.policyVersion,
+		createdAt: manifest.createdAt,
+		sourceRevision: manifest.sourceRevision,
+		identity: clone(manifest.identity),
+		artifacts: clone(manifest.artifacts)
+	});
+	return {
+		release,
+		deployment: sealDeployment({
+			schemaVersion: AGENT_DEPLOYMENT_SCHEMA_VERSION,
+			deploymentId: legacyDeploymentId(manifest.id),
+			releaseId: release.releaseId,
+			releaseDigest: release.releaseDigest,
+			agentId: release.agentId,
+			policyVersion: manifest.policyVersion,
+			environment: manifest.environment,
+			status: manifest.status,
+			active: manifest.active,
+			revision: Math.max(1, manifest.transitions.length),
+			createdAt: manifest.createdAt,
+			updatedAt: manifest.updatedAt,
+			verifications: clone(manifest.verifications),
+			...manifest.benchmarkRunId === void 0 ? {} : { benchmarkRunId: manifest.benchmarkRunId },
+			...manifest.probeTaskId === void 0 ? {} : { probeTaskId: manifest.probeTaskId },
+			gates: clone(manifest.gates),
+			transitions: clone(manifest.transitions),
+			...manifest.frozenReason === void 0 ? {} : { frozenReason: manifest.frozenReason },
+			legacySourceManifestSha256: manifest.manifestSha256
+		})
+	};
+}
+/** Reconstructs the existing V1 object for current Controller/API consumers. */
+function projectLegacyReleaseManifest(release, deployment) {
+	if (!verifyImmutableAgentRelease(release)) throw new TypeError("immutable release verification failed");
+	if (!verifyAgentDeployment(deployment)) throw new TypeError("deployment verification failed");
+	if (deployment.releaseId !== release.releaseId || deployment.releaseDigest !== release.releaseDigest || deployment.agentId !== release.agentId) throw new TypeError("deployment does not reference this immutable release");
+	return sealReleaseManifest({
+		schemaVersion: 1,
+		id: release.releaseId,
+		agentId: release.agentId,
+		version: release.version,
+		policyVersion: release.policyVersion,
+		status: deployment.status,
+		environment: deployment.environment,
+		active: deployment.active,
+		createdAt: release.createdAt,
+		updatedAt: deployment.updatedAt,
+		sourceRevision: release.sourceRevision,
+		identity: clone(release.identity),
+		artifacts: clone(release.artifacts),
+		verifications: clone(deployment.verifications),
+		...deployment.benchmarkRunId === void 0 ? {} : { benchmarkRunId: deployment.benchmarkRunId },
+		...deployment.probeTaskId === void 0 ? {} : { probeTaskId: deployment.probeTaskId },
+		gates: clone(deployment.gates),
+		transitions: clone(deployment.transitions),
+		...deployment.frozenReason === void 0 ? {} : { frozenReason: deployment.frozenReason }
+	});
+}
+function statusFor(environment) {
+	if (environment === "dev") return "draft";
+	if (environment === "eval") return "trial";
+	if (environment === "shadow") return "canary";
+	return "production";
+}
+const ENVIRONMENTS = [
+	"dev",
+	"eval",
+	"shadow",
+	"production"
+];
+function requiredGateFailures(deployment, target) {
+	const targetIndex = ENVIRONMENTS.indexOf(target);
+	return deployment.gates.filter((item) => ENVIRONMENTS.indexOf(item.requiredFrom) <= targetIndex && item.status !== "passed");
+}
+/**
+* Advances only Deployment state. Production stays fail-closed behind the same
+* probe, independent human review, and longitudinal scorecard gate identifiers.
+*/
+function promoteAgentDeployment(deployment, target, actor, at = (/* @__PURE__ */ new Date()).toISOString()) {
+	if (!verifyAgentDeployment(deployment)) throw new TypeError("deployment verification failed");
+	const currentIndex = ENVIRONMENTS.indexOf(deployment.environment);
+	if (ENVIRONMENTS[currentIndex + 1] !== target) throw new TypeError(`deployment may only promote from ${deployment.environment} to ${ENVIRONMENTS[currentIndex + 1] ?? "no further environment"}`);
+	const failures = requiredGateFailures(deployment, target);
+	if (failures.length > 0) throw new TypeError(`deployment promotion blocked by gates: ${failures.map((item) => item.id).join(", ")}`);
+	const transition = {
+		at,
+		actor,
+		action: "promoted",
+		fromEnvironment: deployment.environment,
+		toEnvironment: target,
+		gateSnapshotSha256: canonicalSha256(deployment.gates)
+	};
+	const { deploymentDigest: _digest, legacySourceManifestSha256: _legacy, ...body } = deployment;
+	return sealDeployment({
+		...clone(body),
+		environment: target,
+		status: statusFor(target),
+		revision: deployment.revision + 1,
+		updatedAt: at,
+		transitions: [...clone(deployment.transitions), transition]
+	});
+}
+//#endregion
+//#region src/platform/experiment.ts
+const EXPERIMENT_SUITE_SCHEMA_VERSION = "agent-experiment-suite/v1";
+const RUN_RECORD_SCHEMA_VERSION = "experiment-run-record/v1";
+const SCORECARD_SCHEMA_VERSION = "experiment-scorecard/v1";
+const defaultClock = {
+	now: () => /* @__PURE__ */ new Date(),
+	monotonicMs: () => performance.now()
+};
+const DIGEST = /^[a-f0-9]{64}$/;
+const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
+function bodyDigest(value, digestKey) {
+	const body = { ...value };
+	delete body[digestKey];
+	return canonicalSha256(body);
+}
+function assertId(value, field) {
+	if (!ID.test(value)) throw new TypeError(`${field} is invalid`);
+}
+function assertDigest(value, field) {
+	if (!DIGEST.test(value)) throw new TypeError(`${field} must be a SHA-256 digest`);
+}
+function assertEvidence(ref) {
+	if (!/^[a-z][a-z0-9.-]{1,63}$/.test(ref.type)) throw new TypeError("evidence.type is invalid");
+	assertDigest(ref.digest, "evidence.digest");
+	if (!/^\d{4}-\d{2}-\d{2}T/.test(ref.occurredAt)) throw new TypeError("evidence.occurredAt must be ISO text");
+	if (!/^(?:fixture|state|repo|api|record):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(ref.sourceRef) || ref.sourceRef.includes("..")) throw new TypeError("evidence.sourceRef must be a bounded logical reference");
+}
+function assertMeasurement(measurement, field) {
+	if (measurement.status === "available") {
+		if (!/^(?:provider|runner|fixture|record):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(measurement.sourceRef)) throw new TypeError(`${field}.sourceRef is invalid`);
+	} else if (!/^[a-z][a-z0-9-]{2,127}$/.test(measurement.reasonCode)) throw new TypeError(`${field}.reasonCode is invalid`);
+}
+function sealExperimentSuite(input) {
+	if (input.schemaVersion !== "agent-experiment-suite/v1") throw new TypeError("experiment suite schemaVersion is unsupported");
+	assertId(input.experimentId, "experimentId");
+	if (!Number.isSafeInteger(input.orderSeed)) throw new TypeError("orderSeed must be a safe integer");
+	if (input.seeds.length < 3 || new Set(input.seeds).size !== input.seeds.length || input.seeds.some((seed) => !Number.isSafeInteger(seed))) throw new TypeError("experiment requires at least three unique integer seeds");
+	if (input.candidates.length === 0 || new Set(input.candidates.map((item) => item.candidateId)).size !== input.candidates.length) throw new TypeError("experiment candidates must be non-empty and unique");
+	if (input.cases.length < 2 || new Set(input.cases.map((item) => item.caseId)).size !== input.cases.length) throw new TypeError("experiment requires at least two unique cases");
+	const candidateIds = new Set(input.candidates.map((item) => item.candidateId));
+	for (const candidate of input.candidates) {
+		assertId(candidate.candidateId, "candidateId");
+		assertDigest(candidate.implementationDigest, "candidate.implementationDigest");
+		assertDigest(candidate.releaseDigest, "candidate.releaseDigest");
+		assertDigest(candidate.deploymentDigest, "candidate.deploymentDigest");
+		if (![
+			"dev",
+			"eval",
+			"shadow"
+		].includes(candidate.deliveryEnvironment)) throw new TypeError("Production candidates are forbidden in Experiment V1");
+	}
+	for (const item of input.cases) {
+		assertId(item.caseId, "caseId");
+		assertId(item.fixtureId, "fixtureId");
+		assertDigest(item.fixtureDigest, "case.fixtureDigest");
+		if (![
+			"synthetic",
+			"frozen-fixture",
+			"read-only-fixture"
+		].includes(item.dataBoundary)) throw new TypeError("case.dataBoundary is unsupported");
+		if (Object.keys(item.expectedOutputDigests).length !== candidateIds.size || Object.keys(item.expectedOutputDigests).some((id) => !candidateIds.has(id))) throw new TypeError(`case ${item.caseId} must define one expected output digest per candidate`);
+		for (const digest of Object.values(item.expectedOutputDigests)) assertDigest(digest, "case.expectedOutputDigest");
+	}
+	const body = JSON.parse(JSON.stringify(input));
+	return {
+		...body,
+		suiteDigest: canonicalSha256(body)
+	};
+}
+function verifyExperimentSuite(suite) {
+	try {
+		const { suiteDigest, ...body } = suite;
+		return DIGEST.test(suiteDigest) && sealExperimentSuite(body).suiteDigest === suiteDigest;
+	} catch {
+		return false;
+	}
+}
+function schedule(suite) {
+	return suite.candidates.flatMap((candidate) => suite.cases.flatMap((item) => suite.seeds.map((seed, index) => ({
+		candidate,
+		case: item,
+		seed,
+		repeatIndex: index + 1
+	})))).sort((left, right) => canonicalSha256([
+		suite.orderSeed,
+		left.candidate.candidateId,
+		left.case.caseId,
+		left.seed
+	]).localeCompare(canonicalSha256([
+		suite.orderSeed,
+		right.candidate.candidateId,
+		right.case.caseId,
+		right.seed
+	])));
+}
+function runIdFor(suiteDigest, candidateId, caseId, seed) {
+	return `run-${canonicalSha256([
+		suiteDigest,
+		candidateId,
+		caseId,
+		seed
+	]).slice(0, 32)}`;
+}
+function rounded(value) {
+	return Math.max(0, Math.round(value * 1e3) / 1e3);
+}
+function unavailableMeasurements() {
+	return {
+		modelInvocations: {
+			status: "unavailable",
+			reasonCode: "executor-failed-before-measurement"
+		},
+		toolCalls: {
+			status: "unavailable",
+			reasonCode: "executor-failed-before-measurement"
+		},
+		usage: {
+			status: "unavailable",
+			reasonCode: "executor-failed-before-measurement"
+		},
+		cost: {
+			status: "unavailable",
+			reasonCode: "executor-failed-before-measurement"
+		}
+	};
+}
+async function runExperiment(suite, executor, clock = defaultClock) {
+	if (!verifyExperimentSuite(suite)) throw new TypeError("experiment suite verification failed");
+	const records = [];
+	for (const item of schedule(suite)) {
+		const queuedAt = clock.now().toISOString();
+		const queueStart = clock.monotonicMs();
+		const startedAt = clock.now().toISOString();
+		const executionStart = clock.monotonicMs();
+		const expectedOutputDigest = item.case.expectedOutputDigests[item.candidate.candidateId];
+		if (expectedOutputDigest === void 0) throw new TypeError("expected output digest is missing");
+		let execution;
+		let failure;
+		try {
+			execution = await executor(item);
+			assertMeasurement(execution.modelInvocations, "modelInvocations");
+			assertMeasurement(execution.toolCalls, "toolCalls");
+			assertMeasurement(execution.usage, "usage");
+			assertMeasurement(execution.cost, "cost");
+			for (const ref of execution.evidence) assertEvidence(ref);
+		} catch (error) {
+			failure = {
+				code: "executor-error",
+				messageDigest: canonicalSha256(error instanceof Error ? error.message : String(error))
+			};
+		}
+		const executionEnd = clock.monotonicMs();
+		const finishedAt = clock.now().toISOString();
+		const observedAt = clock.now().toISOString();
+		const outputDigest = execution === void 0 ? void 0 : canonicalSha256(execution.output);
+		const hardGatePassed = execution?.hardGatePassed === true && outputDigest === expectedOutputDigest;
+		const runId = runIdFor(suite.suiteDigest, item.candidate.candidateId, item.case.caseId, item.seed);
+		const base = {
+			schemaVersion: RUN_RECORD_SCHEMA_VERSION,
+			runId,
+			experimentId: suite.experimentId,
+			suiteDigest: suite.suiteDigest,
+			candidateId: item.candidate.candidateId,
+			variant: item.candidate.variant,
+			releaseId: item.candidate.releaseId,
+			releaseDigest: item.candidate.releaseDigest,
+			deploymentId: item.candidate.deploymentId,
+			deploymentDigest: item.candidate.deploymentDigest,
+			deliveryEnvironment: item.candidate.deliveryEnvironment,
+			caseId: item.case.caseId,
+			fixtureId: item.case.fixtureId,
+			fixtureDigest: item.case.fixtureDigest,
+			dataBoundary: item.case.dataBoundary,
+			seed: item.seed,
+			repeatIndex: item.repeatIndex,
+			truth: {
+				live: false,
+				recorded: true,
+				simulated: item.case.dataBoundary === "synthetic",
+				basis: item.case.dataBoundary
+			},
+			lifecycle: {
+				state: execution === void 0 ? "failed" : "completed",
+				queuedAt,
+				startedAt,
+				finishedAt,
+				occurredAt: finishedAt,
+				observedAt
+			},
+			timing: {
+				queueWaitMs: rounded(executionStart - queueStart),
+				executionMs: rounded(executionEnd - executionStart),
+				endToEndMs: rounded(executionEnd - queueStart)
+			},
+			status: hardGatePassed ? "passed" : "failed",
+			hardGatePassed,
+			...outputDigest === void 0 ? {} : { outputDigest },
+			expectedOutputDigest,
+			...execution === void 0 ? unavailableMeasurements() : {
+				modelInvocations: execution.modelInvocations,
+				toolCalls: execution.toolCalls,
+				usage: execution.usage,
+				cost: execution.cost
+			},
+			evidence: execution?.evidence ?? [],
+			...failure === void 0 ? {} : { failure }
+		};
+		records.push({
+			...base,
+			recordDigest: canonicalSha256(base)
+		});
+	}
+	return records;
+}
+function verifyExperimentRunRecord(record) {
+	try {
+		assertDigest(record.recordDigest, "recordDigest");
+		assertDigest(record.suiteDigest, "suiteDigest");
+		assertDigest(record.releaseDigest, "releaseDigest");
+		assertDigest(record.deploymentDigest, "deploymentDigest");
+		assertDigest(record.fixtureDigest, "fixtureDigest");
+		assertDigest(record.expectedOutputDigest, "expectedOutputDigest");
+		if (record.outputDigest !== void 0) assertDigest(record.outputDigest, "outputDigest");
+		for (const ref of record.evidence) assertEvidence(ref);
+		return bodyDigest(record, "recordDigest") === record.recordDigest;
+	} catch {
+		return false;
+	}
+}
+function percentile(values, quantile) {
+	if (values.length === 0) return 0;
+	const ordered = [...values].sort((left, right) => left - right);
+	return ordered[Math.max(0, Math.ceil(ordered.length * quantile) - 1)] ?? 0;
+}
+function aggregateCount(records, field) {
+	const measurements = records.map((record) => record[field]);
+	if (measurements.every((item) => item.status === "available")) return {
+		status: "available",
+		value: { count: measurements.reduce((sum, item) => sum + (item.status === "available" ? item.value.count : 0), 0) },
+		sourceRef: "record://experiment-runs"
+	};
+	if (measurements.every((item) => item.status === "not-applicable")) return {
+		status: "not-applicable",
+		reasonCode: "all-runs-not-applicable"
+	};
+	return {
+		status: "unavailable",
+		reasonCode: "one-or-more-run-measurements-unavailable"
+	};
+}
+function aggregateUsage(records) {
+	if (records.every((record) => record.usage.status === "not-applicable")) return {
+		status: "not-applicable",
+		reasonCode: "no-model-invocation"
+	};
+	if (!records.every((record) => record.usage.status === "available")) return {
+		status: "unavailable",
+		reasonCode: "one-or-more-run-usage-measurements-unavailable"
+	};
+	return {
+		status: "available",
+		value: records.reduce((sum, record) => record.usage.status === "available" ? {
+			inputTokens: sum.inputTokens + record.usage.value.inputTokens,
+			cachedInputTokens: sum.cachedInputTokens + record.usage.value.cachedInputTokens,
+			outputTokens: sum.outputTokens + record.usage.value.outputTokens
+		} : sum, {
+			inputTokens: 0,
+			cachedInputTokens: 0,
+			outputTokens: 0
+		}),
+		sourceRef: "record://experiment-runs"
+	};
+}
+function aggregateCost(records) {
+	if (records.every((record) => record.cost.status === "not-applicable")) return {
+		status: "not-applicable",
+		reasonCode: "no-billable-provider-call"
+	};
+	if (!records.every((record) => record.cost.status === "available")) return {
+		status: "unavailable",
+		reasonCode: "one-or-more-run-cost-measurements-unavailable"
+	};
+	const available = records.flatMap((record) => record.cost.status === "available" ? [record.cost.value] : []);
+	if (new Set(available.map((item) => item.currency)).size !== 1 || available.some((item) => !/^-?[0-9]+$/.test(item.amountMinor))) return {
+		status: "unavailable",
+		reasonCode: "cost-units-not-aggregatable"
+	};
+	return {
+		status: "available",
+		value: {
+			amountMinor: available.reduce((sum, item) => sum + BigInt(item.amountMinor), 0n).toString(),
+			currency: available[0]?.currency ?? "UNKNOWN"
+		},
+		sourceRef: "record://experiment-runs"
+	};
+}
+function createExperimentScorecard(suite, records, createdAt = (/* @__PURE__ */ new Date()).toISOString()) {
+	if (!verifyExperimentSuite(suite)) throw new TypeError("experiment suite verification failed");
+	const expectedItems = schedule(suite);
+	const expectedByRunId = new Map(expectedItems.map((item) => [runIdFor(suite.suiteDigest, item.candidate.candidateId, item.case.caseId, item.seed), item]));
+	const seen = /* @__PURE__ */ new Set();
+	const invalid = records.some((record) => {
+		const expected = expectedByRunId.get(record.runId);
+		if (expected === void 0 || seen.has(record.runId)) return true;
+		seen.add(record.runId);
+		return !verifyExperimentRunRecord(record) || record.suiteDigest !== suite.suiteDigest || record.candidateId !== expected.candidate.candidateId || record.releaseId !== expected.candidate.releaseId || record.releaseDigest !== expected.candidate.releaseDigest || record.deploymentId !== expected.candidate.deploymentId || record.deploymentDigest !== expected.candidate.deploymentDigest || record.deliveryEnvironment !== expected.candidate.deliveryEnvironment || record.caseId !== expected.case.caseId || record.fixtureId !== expected.case.fixtureId || record.fixtureDigest !== expected.case.fixtureDigest || record.expectedOutputDigest !== expected.case.expectedOutputDigests[expected.candidate.candidateId] || record.seed !== expected.seed || record.repeatIndex !== expected.repeatIndex;
+	});
+	if (records.length !== expectedItems.length || seen.size !== expectedItems.length || invalid) throw new TypeError("experiment records are incomplete or invalid");
+	const candidates = suite.candidates.map((candidate) => {
+		const selected = records.filter((record) => record.candidateId === candidate.candidateId);
+		const stable = suite.cases.every((item) => new Set(selected.filter((record) => record.caseId === item.caseId).map((record) => record.outputDigest)).size === 1);
+		const passed = selected.filter((record) => record.status === "passed").length;
+		return {
+			candidateId: candidate.candidateId,
+			variant: candidate.variant,
+			runCount: selected.length,
+			passed,
+			failed: selected.length - passed,
+			hardGatePassRate: selected.length === 0 ? 0 : passed / selected.length,
+			deterministicHashStable: stable,
+			p50ExecutionMs: percentile(selected.map((record) => record.timing.executionMs), .5),
+			p95ExecutionMs: percentile(selected.map((record) => record.timing.executionMs), .95),
+			modelInvocations: aggregateCount(selected, "modelInvocations"),
+			toolCalls: aggregateCount(selected, "toolCalls"),
+			usage: aggregateUsage(selected),
+			cost: aggregateCost(selected)
+		};
+	});
+	const automaticPassed = candidates.every((candidate) => candidate.failed === 0 && candidate.deterministicHashStable);
+	const body = {
+		schemaVersion: SCORECARD_SCHEMA_VERSION,
+		experimentId: suite.experimentId,
+		suiteDigest: suite.suiteDigest,
+		createdAt,
+		runCount: records.length,
+		candidates,
+		gates: [
+			{
+				id: "experiment.automatic",
+				status: automaticPassed ? "passed" : "blocked",
+				reason: automaticPassed ? "all seeded fixture runs passed and output digests were stable" : "one or more fixture runs failed or varied"
+			},
+			{
+				id: "probe.production-read-only",
+				status: "deferred",
+				reason: "Production read-only probe is outside Phase 1 authorization"
+			},
+			{
+				id: "review.human-blind",
+				status: "deferred",
+				reason: "independent blind review has not been performed"
+			},
+			{
+				id: "scorecard.shadow-7-14d",
+				status: "deferred",
+				reason: "longitudinal Shadow observation has not been performed"
+			},
+			{
+				id: "promotion.production",
+				status: "blocked",
+				reason: "Production promotion is forbidden until every deferred gate is independently satisfied"
+			}
+		],
+		productionPromotionAllowed: false
+	};
+	return {
+		...body,
+		scorecardDigest: canonicalSha256(body)
+	};
+}
+function verifyExperimentScorecard(scorecard) {
+	return DIGEST.test(scorecard.scorecardDigest) && bodyDigest(scorecard, "scorecardDigest") === scorecard.scorecardDigest && scorecard.productionPromotionAllowed === false;
+}
+//#endregion
+//#region src/platform/handoff.ts
+const SANITIZED_ENVELOPE_SCHEMA_VERSION = "sanitized-envelope/v1";
+const FORBIDDEN_KEYS = /* @__PURE__ */ new Set([
+	"prompt",
+	"response",
+	"finalresponse",
+	"a2amessage",
+	"authorization",
+	"cookie",
+	"token",
+	"secret",
+	"password",
+	"credential",
+	"bearer",
+	"rawinput",
+	"rawoutput",
+	"rawlog"
+]);
+const FORBIDDEN_VALUE_PATTERNS = [
+	[/\bBearer\s+[A-Za-z0-9._~-]+/i, "bearer credential"],
+	[/\bsk-[A-Za-z0-9_-]{16,}\b/i, "credential-like value"],
+	[/\b(?:api[_-]?key|access[_-]?token|auth[_-]?token|secret)\s*[=:]\s*["']?[A-Za-z0-9._~-]{12,}/i, "credential-like value"],
+	[/\/Users\/[^/\s]+\//, "absolute user path"],
+	[/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, "private key material"]
+];
+function walk(value, path, findings) {
+	if (Array.isArray(value)) {
+		value.forEach((item, index) => walk(item, `${path}[${index}]`, findings));
+		return;
+	}
+	if (typeof value !== "object" || value === null) {
+		if (typeof value === "string") {
+			for (const [pattern, reason] of FORBIDDEN_VALUE_PATTERNS) if (pattern.test(value)) findings.push({
+				path,
+				reason
+			});
+		}
+		return;
+	}
+	for (const [key, item] of Object.entries(value)) {
+		const child = path.length === 0 ? key : `${path}.${key}`;
+		const normalizedKey = key.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+		if (FORBIDDEN_KEYS.has(normalizedKey) || /^(?:api|access|auth|refresh|session|private)(?:key|token|secret|password|credential)$/.test(normalizedKey)) findings.push({
+			path: child,
+			reason: "forbidden field"
+		});
+		walk(item, child, findings);
+	}
+}
+function scanSanitizedPayload(value) {
+	const findings = [];
+	walk(value, "", findings);
+	return findings;
+}
+function sealSanitizedEnvelope(input) {
+	if (!/^[a-z][a-z0-9.-]{1,127}$/.test(input.kind)) throw new TypeError("envelope kind is invalid");
+	if (!/^\d{4}-\d{2}-\d{2}T/.test(input.occurredAt) || !/^\d{4}-\d{2}-\d{2}T/.test(input.observedAt)) throw new TypeError("envelope timestamps must be ISO text");
+	const findings = scanSanitizedPayload(input.payload);
+	if (findings.length > 0) throw new TypeError(`sanitized payload rejected at ${findings.map((item) => `${item.path}:${item.reason}`).join(", ")}`);
+	const payload = JSON.parse(JSON.stringify(input.payload));
+	return {
+		schemaVersion: SANITIZED_ENVELOPE_SCHEMA_VERSION,
+		kind: input.kind,
+		occurredAt: input.occurredAt,
+		observedAt: input.observedAt,
+		payload,
+		payloadDigest: canonicalSha256(payload)
+	};
+}
+function verifySanitizedEnvelope(envelope) {
+	return envelope.schemaVersion === "sanitized-envelope/v1" && /^[a-f0-9]{64}$/.test(envelope.payloadDigest) && canonicalSha256(envelope.payload) === envelope.payloadDigest && scanSanitizedPayload(envelope).length === 0;
+}
+//#endregion
+export { AGENT_DEPLOYMENT_SCHEMA_VERSION, AGENT_RELEASE_SCHEMA_VERSION, EXPERIMENT_SUITE_SCHEMA_VERSION, RUN_RECORD_SCHEMA_VERSION, SANITIZED_ENVELOPE_SCHEMA_VERSION, SCORECARD_SCHEMA_VERSION, applyStoredPlan, callAgent, canonicalJson, canonicalSha256, collectFleetUpdates, computeProfileHash, createAgentClient, createAgentPlan, createExperimentScorecard, createFleetPlan, createStoredPlan, createUpdateMonitor, exactSourceKind, inspectAgent, isSupportedDshVersion, parseAgentConfig, parseFleetManifest, projectLegacyReleaseManifest, promoteAgentDeployment, readAction, readAgentConfig, reconcileFleet, runExperiment, scanSanitizedPayload, sealExperimentSuite, sealReleaseManifest, sealSanitizedEnvelope, sha256Canonical, splitLegacyReleaseManifest, systemUpdateProbe, validateAgentTarget, validateFleetPlan, validateFleetPlanApproval, verifyAgentDeployment, verifyExperimentRunRecord, verifyExperimentScorecard, verifyExperimentSuite, verifyImmutableAgentRelease, verifyReleaseManifest, verifySanitizedEnvelope };
