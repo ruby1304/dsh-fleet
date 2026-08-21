@@ -675,7 +675,7 @@ const APPROVAL_KEYS = [
 function isRecord$2(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function assertExactKeys(value, keys, label) {
+function assertExactKeys$1(value, keys, label) {
 	if (!isRecord$2(value)) throw new FleetProtocolError("invalid-payload", label + " must be an object");
 	const expected = new Set(keys);
 	for (const key of Object.keys(value)) if (!expected.has(key)) throw new FleetProtocolError("invalid-payload", label + " contains unsupported field " + JSON.stringify(key));
@@ -684,7 +684,7 @@ function assertExactKeys(value, keys, label) {
 function assertNonEmpty(value, field) {
 	if (typeof value !== "string" || value.trim().length === 0 || value !== value.trim()) throw new FleetProtocolError("invalid-payload", field + " must be a trimmed non-empty string");
 }
-function assertDigest$1(value, field) {
+function assertDigest$2(value, field) {
 	if (typeof value !== "string" || !/^[0-9a-f]{64}$/.test(value)) throw new FleetProtocolError("invalid-digest", field + " must be a lowercase SHA-256 digest");
 }
 function parseCanonicalTime(value, field) {
@@ -712,12 +712,12 @@ function isSupportedDshVersion(value) {
 	return valid(value) === value && satisfies(value, ">=0.1.0-rc.7 <0.2.0", { includePrerelease: true });
 }
 function validatePlanBody(value) {
-	assertExactKeys(value, PLAN_BODY_KEYS, "plan body");
+	assertExactKeys$1(value, PLAN_BODY_KEYS, "plan body");
 	if (value.protocolVersion !== 1) throw new FleetProtocolError("invalid-protocol", "unsupported fleet agent protocol version");
 	assertNonEmpty(value.deviceId, "deviceId");
 	assertNonEmpty(value.profile, "profile");
-	assertDigest$1(value.manifestDigest, "manifestDigest");
-	assertDigest$1(value.profileHash, "profileHash");
+	assertDigest$2(value.manifestDigest, "manifestDigest");
+	assertDigest$2(value.profileHash, "profileHash");
 	assertNonEmpty(value.observedDshVersion, "observedDshVersion");
 	if (!isSupportedDshVersion(value.observedDshVersion)) throw new FleetProtocolError("unsupported-dsh-version", "DSH version is outside >=0.1.0-rc.7 <0.2.0");
 	assertNonEmpty(value.pluginId, "pluginId");
@@ -779,7 +779,7 @@ function createFleetPlan(body) {
 	});
 }
 function validateFleetPlan(value) {
-	assertExactKeys(value, PLAN_KEYS, "plan");
+	assertExactKeys$1(value, PLAN_KEYS, "plan");
 	const body = {
 		protocolVersion: value.protocolVersion,
 		deviceId: value.deviceId,
@@ -797,7 +797,7 @@ function validateFleetPlan(value) {
 		expiresAt: value.expiresAt
 	};
 	validatePlanBody(body);
-	assertDigest$1(value.digest, "digest");
+	assertDigest$2(value.digest, "digest");
 	const digest = sha256Canonical(body);
 	if (value.digest !== digest || value.planId !== "plan:" + digest) throw new FleetProtocolError("plan-integrity-failed", "plan id or digest does not match its canonical body");
 }
@@ -811,12 +811,12 @@ function asTimestamp(value, field) {
 }
 function validateFleetPlanApproval(plan, approval, now) {
 	validateFleetPlan(plan);
-	assertExactKeys(approval, APPROVAL_KEYS, "approval");
+	assertExactKeys$1(approval, APPROVAL_KEYS, "approval");
 	if (approval.protocolVersion !== 1) throw new FleetProtocolError("invalid-protocol", "unsupported approval protocol version");
 	assertNonEmpty(approval.approvalId, "approvalId");
 	assertNonEmpty(approval.principalId, "approval.principalId");
 	assertNonEmpty(approval.planId, "approval.planId");
-	assertDigest$1(approval.planDigest, "approval.planDigest");
+	assertDigest$2(approval.planDigest, "approval.planDigest");
 	assertNonEmpty(approval.deviceId, "approval.deviceId");
 	assertNonEmpty(approval.profile, "approval.profile");
 	const approvedAt = parseCanonicalTime(approval.approvedAt, "approvedAt");
@@ -1881,7 +1881,7 @@ function verifyReleaseManifest(release) {
 const AGENT_RELEASE_SCHEMA_VERSION = "agent-release/v1";
 const AGENT_DEPLOYMENT_SCHEMA_VERSION = "agent-deployment/v1";
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
-function clone(value) {
+function clone$1(value) {
 	return JSON.parse(JSON.stringify(value));
 }
 function deepFreeze(value) {
@@ -1892,13 +1892,13 @@ function deepFreeze(value) {
 }
 function sealRelease(body) {
 	return deepFreeze({
-		...clone(body),
+		...clone$1(body),
 		releaseDigest: canonicalSha256(body)
 	});
 }
 function sealDeployment(body) {
 	return deepFreeze({
-		...clone(body),
+		...clone$1(body),
 		deploymentDigest: canonicalSha256(body)
 	});
 }
@@ -1928,8 +1928,8 @@ function splitLegacyReleaseManifest(manifest) {
 		policyVersion: manifest.policyVersion,
 		createdAt: manifest.createdAt,
 		sourceRevision: manifest.sourceRevision,
-		identity: clone(manifest.identity),
-		artifacts: clone(manifest.artifacts)
+		identity: clone$1(manifest.identity),
+		artifacts: clone$1(manifest.artifacts)
 	});
 	return {
 		release,
@@ -1946,11 +1946,11 @@ function splitLegacyReleaseManifest(manifest) {
 			revision: Math.max(1, manifest.transitions.length),
 			createdAt: manifest.createdAt,
 			updatedAt: manifest.updatedAt,
-			verifications: clone(manifest.verifications),
+			verifications: clone$1(manifest.verifications),
 			...manifest.benchmarkRunId === void 0 ? {} : { benchmarkRunId: manifest.benchmarkRunId },
 			...manifest.probeTaskId === void 0 ? {} : { probeTaskId: manifest.probeTaskId },
-			gates: clone(manifest.gates),
-			transitions: clone(manifest.transitions),
+			gates: clone$1(manifest.gates),
+			transitions: clone$1(manifest.transitions),
 			...manifest.frozenReason === void 0 ? {} : { frozenReason: manifest.frozenReason },
 			legacySourceManifestSha256: manifest.manifestSha256
 		})
@@ -1973,13 +1973,13 @@ function projectLegacyReleaseManifest(release, deployment) {
 		createdAt: release.createdAt,
 		updatedAt: deployment.updatedAt,
 		sourceRevision: release.sourceRevision,
-		identity: clone(release.identity),
-		artifacts: clone(release.artifacts),
-		verifications: clone(deployment.verifications),
+		identity: clone$1(release.identity),
+		artifacts: clone$1(release.artifacts),
+		verifications: clone$1(deployment.verifications),
 		...deployment.benchmarkRunId === void 0 ? {} : { benchmarkRunId: deployment.benchmarkRunId },
 		...deployment.probeTaskId === void 0 ? {} : { probeTaskId: deployment.probeTaskId },
-		gates: clone(deployment.gates),
-		transitions: clone(deployment.transitions),
+		gates: clone$1(deployment.gates),
+		transitions: clone$1(deployment.transitions),
 		...deployment.frozenReason === void 0 ? {} : { frozenReason: deployment.frozenReason }
 	});
 }
@@ -2019,12 +2019,12 @@ function promoteAgentDeployment(deployment, target, actor, at = (/* @__PURE__ */
 	};
 	const { deploymentDigest: _digest, legacySourceManifestSha256: _legacy, ...body } = deployment;
 	return sealDeployment({
-		...clone(body),
+		...clone$1(body),
 		environment: target,
 		status: statusFor(target),
 		revision: deployment.revision + 1,
 		updatedAt: at,
-		transitions: [...clone(deployment.transitions), transition]
+		transitions: [...clone$1(deployment.transitions), transition]
 	});
 }
 //#endregion
@@ -2036,43 +2036,43 @@ const defaultClock = {
 	now: () => /* @__PURE__ */ new Date(),
 	monotonicMs: () => performance.now()
 };
-const DIGEST$1 = /^[a-f0-9]{64}$/;
-const ID$1 = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
-function bodyDigest(value, digestKey) {
+const DIGEST$2 = /^[a-f0-9]{64}$/;
+const ID$2 = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
+function bodyDigest$1(value, digestKey) {
 	const body = { ...value };
 	delete body[digestKey];
 	return canonicalSha256(body);
 }
-function assertId(value, field) {
-	if (!ID$1.test(value)) throw new TypeError(`${field} is invalid`);
+function assertId$1(value, field) {
+	if (!ID$2.test(value)) throw new TypeError(`${field} is invalid`);
 }
-function assertDigest(value, field) {
-	if (!DIGEST$1.test(value)) throw new TypeError(`${field} must be a SHA-256 digest`);
+function assertDigest$1(value, field) {
+	if (!DIGEST$2.test(value)) throw new TypeError(`${field} must be a SHA-256 digest`);
 }
 function assertEvidence$1(ref) {
 	if (!/^[a-z][a-z0-9.-]{1,63}$/.test(ref.type)) throw new TypeError("evidence.type is invalid");
-	assertDigest(ref.digest, "evidence.digest");
+	assertDigest$1(ref.digest, "evidence.digest");
 	if (!/^\d{4}-\d{2}-\d{2}T/.test(ref.occurredAt)) throw new TypeError("evidence.occurredAt must be ISO text");
 	if (!/^(?:fixture|state|repo|api|record):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(ref.sourceRef) || ref.sourceRef.includes("..")) throw new TypeError("evidence.sourceRef must be a bounded logical reference");
 }
-function assertMeasurement$1(measurement, field) {
+function assertMeasurement$2(measurement, field) {
 	if (measurement.status === "available") {
 		if (!/^(?:provider|runner|fixture|record):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(measurement.sourceRef)) throw new TypeError(`${field}.sourceRef is invalid`);
 	} else if (!/^[a-z][a-z0-9-]{2,127}$/.test(measurement.reasonCode)) throw new TypeError(`${field}.reasonCode is invalid`);
 }
 function sealExperimentSuite(input) {
 	if (input.schemaVersion !== "agent-experiment-suite/v1") throw new TypeError("experiment suite schemaVersion is unsupported");
-	assertId(input.experimentId, "experimentId");
+	assertId$1(input.experimentId, "experimentId");
 	if (!Number.isSafeInteger(input.orderSeed)) throw new TypeError("orderSeed must be a safe integer");
 	if (input.seeds.length < 3 || new Set(input.seeds).size !== input.seeds.length || input.seeds.some((seed) => !Number.isSafeInteger(seed))) throw new TypeError("experiment requires at least three unique integer seeds");
 	if (input.candidates.length === 0 || new Set(input.candidates.map((item) => item.candidateId)).size !== input.candidates.length) throw new TypeError("experiment candidates must be non-empty and unique");
 	if (input.cases.length < 2 || new Set(input.cases.map((item) => item.caseId)).size !== input.cases.length) throw new TypeError("experiment requires at least two unique cases");
 	const candidateIds = new Set(input.candidates.map((item) => item.candidateId));
 	for (const candidate of input.candidates) {
-		assertId(candidate.candidateId, "candidateId");
-		assertDigest(candidate.implementationDigest, "candidate.implementationDigest");
-		assertDigest(candidate.releaseDigest, "candidate.releaseDigest");
-		assertDigest(candidate.deploymentDigest, "candidate.deploymentDigest");
+		assertId$1(candidate.candidateId, "candidateId");
+		assertDigest$1(candidate.implementationDigest, "candidate.implementationDigest");
+		assertDigest$1(candidate.releaseDigest, "candidate.releaseDigest");
+		assertDigest$1(candidate.deploymentDigest, "candidate.deploymentDigest");
 		if (![
 			"dev",
 			"eval",
@@ -2080,16 +2080,16 @@ function sealExperimentSuite(input) {
 		].includes(candidate.deliveryEnvironment)) throw new TypeError("Production candidates are forbidden in Experiment V1");
 	}
 	for (const item of input.cases) {
-		assertId(item.caseId, "caseId");
-		assertId(item.fixtureId, "fixtureId");
-		assertDigest(item.fixtureDigest, "case.fixtureDigest");
+		assertId$1(item.caseId, "caseId");
+		assertId$1(item.fixtureId, "fixtureId");
+		assertDigest$1(item.fixtureDigest, "case.fixtureDigest");
 		if (![
 			"synthetic",
 			"frozen-fixture",
 			"read-only-fixture"
 		].includes(item.dataBoundary)) throw new TypeError("case.dataBoundary is unsupported");
 		if (Object.keys(item.expectedOutputDigests).length !== candidateIds.size || Object.keys(item.expectedOutputDigests).some((id) => !candidateIds.has(id))) throw new TypeError(`case ${item.caseId} must define one expected output digest per candidate`);
-		for (const digest of Object.values(item.expectedOutputDigests)) assertDigest(digest, "case.expectedOutputDigest");
+		for (const digest of Object.values(item.expectedOutputDigests)) assertDigest$1(digest, "case.expectedOutputDigest");
 	}
 	const body = JSON.parse(JSON.stringify(input));
 	return {
@@ -2100,7 +2100,7 @@ function sealExperimentSuite(input) {
 function verifyExperimentSuite(suite) {
 	try {
 		const { suiteDigest, ...body } = suite;
-		return DIGEST$1.test(suiteDigest) && sealExperimentSuite(body).suiteDigest === suiteDigest;
+		return DIGEST$2.test(suiteDigest) && sealExperimentSuite(body).suiteDigest === suiteDigest;
 	} catch {
 		return false;
 	}
@@ -2168,10 +2168,10 @@ async function runExperiment(suite, executor, clock = defaultClock) {
 		let failure;
 		try {
 			execution = await executor(item);
-			assertMeasurement$1(execution.modelInvocations, "modelInvocations");
-			assertMeasurement$1(execution.toolCalls, "toolCalls");
-			assertMeasurement$1(execution.usage, "usage");
-			assertMeasurement$1(execution.cost, "cost");
+			assertMeasurement$2(execution.modelInvocations, "modelInvocations");
+			assertMeasurement$2(execution.toolCalls, "toolCalls");
+			assertMeasurement$2(execution.usage, "usage");
+			assertMeasurement$2(execution.cost, "cost");
 			for (const ref of execution.evidence) assertEvidence$1(ref);
 		} catch (error) {
 			failure = {
@@ -2244,15 +2244,15 @@ async function runExperiment(suite, executor, clock = defaultClock) {
 }
 function verifyExperimentRunRecord(record) {
 	try {
-		assertDigest(record.recordDigest, "recordDigest");
-		assertDigest(record.suiteDigest, "suiteDigest");
-		assertDigest(record.releaseDigest, "releaseDigest");
-		assertDigest(record.deploymentDigest, "deploymentDigest");
-		assertDigest(record.fixtureDigest, "fixtureDigest");
-		assertDigest(record.expectedOutputDigest, "expectedOutputDigest");
-		if (record.outputDigest !== void 0) assertDigest(record.outputDigest, "outputDigest");
+		assertDigest$1(record.recordDigest, "recordDigest");
+		assertDigest$1(record.suiteDigest, "suiteDigest");
+		assertDigest$1(record.releaseDigest, "releaseDigest");
+		assertDigest$1(record.deploymentDigest, "deploymentDigest");
+		assertDigest$1(record.fixtureDigest, "fixtureDigest");
+		assertDigest$1(record.expectedOutputDigest, "expectedOutputDigest");
+		if (record.outputDigest !== void 0) assertDigest$1(record.outputDigest, "outputDigest");
 		for (const ref of record.evidence) assertEvidence$1(ref);
-		return bodyDigest(record, "recordDigest") === record.recordDigest;
+		return bodyDigest$1(record, "recordDigest") === record.recordDigest;
 	} catch {
 		return false;
 	}
@@ -2262,7 +2262,7 @@ function percentile(values, quantile) {
 	const ordered = [...values].sort((left, right) => left - right);
 	return ordered[Math.max(0, Math.ceil(ordered.length * quantile) - 1)] ?? 0;
 }
-function aggregateCount(records, field) {
+function aggregateCount$1(records, field) {
 	const measurements = records.map((record) => record[field]);
 	if (measurements.every((item) => item.status === "available")) return {
 		status: "available",
@@ -2278,7 +2278,7 @@ function aggregateCount(records, field) {
 		reasonCode: "one-or-more-run-measurements-unavailable"
 	};
 }
-function aggregateUsage(records) {
+function aggregateUsage$1(records) {
 	if (records.every((record) => record.usage.status === "not-applicable")) return {
 		status: "not-applicable",
 		reasonCode: "no-model-invocation"
@@ -2301,7 +2301,7 @@ function aggregateUsage(records) {
 		sourceRef: "record://experiment-runs"
 	};
 }
-function aggregateCost(records) {
+function aggregateCost$1(records) {
 	if (records.every((record) => record.cost.status === "not-applicable")) return {
 		status: "not-applicable",
 		reasonCode: "no-billable-provider-call"
@@ -2350,10 +2350,10 @@ function createExperimentScorecard(suite, records, createdAt = (/* @__PURE__ */ 
 			deterministicHashStable: stable,
 			p50ExecutionMs: percentile(selected.map((record) => record.timing.executionMs), .5),
 			p95ExecutionMs: percentile(selected.map((record) => record.timing.executionMs), .95),
-			modelInvocations: aggregateCount(selected, "modelInvocations"),
-			toolCalls: aggregateCount(selected, "toolCalls"),
-			usage: aggregateUsage(selected),
-			cost: aggregateCost(selected)
+			modelInvocations: aggregateCount$1(selected, "modelInvocations"),
+			toolCalls: aggregateCount$1(selected, "toolCalls"),
+			usage: aggregateUsage$1(selected),
+			cost: aggregateCost$1(selected)
 		};
 	});
 	const automaticPassed = candidates.every((candidate) => candidate.failed === 0 && candidate.deterministicHashStable);
@@ -2399,7 +2399,7 @@ function createExperimentScorecard(suite, records, createdAt = (/* @__PURE__ */ 
 	};
 }
 function verifyExperimentScorecard(scorecard) {
-	return DIGEST$1.test(scorecard.scorecardDigest) && bodyDigest(scorecard, "scorecardDigest") === scorecard.scorecardDigest && scorecard.productionPromotionAllowed === false;
+	return DIGEST$2.test(scorecard.scorecardDigest) && bodyDigest$1(scorecard, "scorecardDigest") === scorecard.scorecardDigest && scorecard.productionPromotionAllowed === false;
 }
 //#endregion
 //#region src/platform/handoff.ts
@@ -2499,69 +2499,69 @@ var NativeContractError = class extends TypeError {
 		this.name = "NativeContractError";
 	}
 };
-const DIGEST = /^[a-f0-9]{64}$/;
-const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
+const DIGEST$1 = /^[a-f0-9]{64}$/;
+const ID$1 = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
 const LOGICAL_REF = /^(?:fixture|state|repo|api|record|runner):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/;
-const RELATIVE_PATH = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[a-zA-Z0-9._/-]+$/;
-function fail(path, reason) {
+const RELATIVE_PATH$1 = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[a-zA-Z0-9._/-]+$/;
+function fail$1(path, reason) {
 	throw new NativeContractError(path, reason);
 }
 function objectAt(value, path, required, optional = []) {
-	if (typeof value !== "object" || value === null || Array.isArray(value)) fail(path, "must be an object");
+	if (typeof value !== "object" || value === null || Array.isArray(value)) fail$1(path, "must be an object");
 	const result = value;
 	const allowed = /* @__PURE__ */ new Set([...required, ...optional]);
 	const unknown = Object.keys(result).filter((key) => !allowed.has(key));
-	if (unknown.length > 0) fail(path, `unknown field ${unknown[0]}`);
+	if (unknown.length > 0) fail$1(path, `unknown field ${unknown[0]}`);
 	const missing = required.filter((key) => !Object.hasOwn(result, key));
-	if (missing.length > 0) fail(path, `missing field ${missing[0]}`);
+	if (missing.length > 0) fail$1(path, `missing field ${missing[0]}`);
 	return result;
 }
 function dynamicObjectAt(value, path) {
-	if (typeof value !== "object" || value === null || Array.isArray(value)) fail(path, "must be an object");
+	if (typeof value !== "object" || value === null || Array.isArray(value)) fail$1(path, "must be an object");
 	return value;
 }
 function arrayAt(value, path, minimum = 0) {
-	if (!Array.isArray(value) || value.length < minimum) fail(path, `must be an array with at least ${minimum} item(s)`);
+	if (!Array.isArray(value) || value.length < minimum) fail$1(path, `must be an array with at least ${minimum} item(s)`);
 	return value;
 }
 function stringAt(value, path) {
-	if (typeof value !== "string" || value.length === 0) fail(path, "must be a non-empty string");
+	if (typeof value !== "string" || value.length === 0) fail$1(path, "must be a non-empty string");
 	return value;
 }
 function booleanAt(value, path) {
-	if (typeof value !== "boolean") fail(path, "must be a boolean");
+	if (typeof value !== "boolean") fail$1(path, "must be a boolean");
 	return value;
 }
 function numberAt(value, path, integer = false) {
-	if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || integer && !Number.isSafeInteger(value)) fail(path, integer ? "must be a non-negative safe integer" : "must be a non-negative finite number");
+	if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || integer && !Number.isSafeInteger(value)) fail$1(path, integer ? "must be a non-negative safe integer" : "must be a non-negative finite number");
 	return value;
 }
 function literalAt(value, path, expected) {
-	if (value !== expected) fail(path, `must equal ${String(expected)}`);
+	if (value !== expected) fail$1(path, `must equal ${String(expected)}`);
 	return expected;
 }
 function enumAt(value, path, allowed) {
-	if (typeof value !== "string" || !allowed.includes(value)) fail(path, `must be one of ${allowed.join(", ")}`);
+	if (typeof value !== "string" || !allowed.includes(value)) fail$1(path, `must be one of ${allowed.join(", ")}`);
 	return value;
 }
 function digestAt(value, path) {
 	const result = stringAt(value, path);
-	if (!DIGEST.test(result)) fail(path, "must be a lowercase SHA-256 digest");
+	if (!DIGEST$1.test(result)) fail$1(path, "must be a lowercase SHA-256 digest");
 	return result;
 }
 function idAt(value, path) {
 	const result = stringAt(value, path);
-	if (!ID.test(result)) fail(path, "must be a bounded identifier");
+	if (!ID$1.test(result)) fail$1(path, "must be a bounded identifier");
 	return result;
 }
 function isoAt(value, path) {
 	const result = stringAt(value, path);
-	if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(result) || !Number.isFinite(Date.parse(result))) fail(path, "must be a canonical UTC timestamp");
+	if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(result) || !Number.isFinite(Date.parse(result))) fail$1(path, "must be a canonical UTC timestamp");
 	return result;
 }
 function relativePathAt(value, path) {
 	const result = stringAt(value, path);
-	if (!RELATIVE_PATH.test(result)) fail(path, "must be a bounded relative path");
+	if (!RELATIVE_PATH$1.test(result)) fail$1(path, "must be a bounded relative path");
 	return result;
 }
 function assertEvidence(value, path) {
@@ -2571,13 +2571,13 @@ function assertEvidence(value, path) {
 		"occurredAt",
 		"sourceRef"
 	]);
-	if (!/^[a-z][a-z0-9.-]{1,63}$/.test(stringAt(item.type, `${path}.type`))) fail(`${path}.type`, "is invalid");
+	if (!/^[a-z][a-z0-9.-]{1,63}$/.test(stringAt(item.type, `${path}.type`))) fail$1(`${path}.type`, "is invalid");
 	digestAt(item.digest, `${path}.digest`);
 	isoAt(item.occurredAt, `${path}.occurredAt`);
 	const sourceRef = stringAt(item.sourceRef, `${path}.sourceRef`);
-	if (!LOGICAL_REF.test(sourceRef) || sourceRef.includes("..")) fail(`${path}.sourceRef`, "must be a bounded logical reference");
+	if (!LOGICAL_REF.test(sourceRef) || sourceRef.includes("..")) fail$1(`${path}.sourceRef`, "must be a bounded logical reference");
 }
-function assertTruth(value, path) {
+function assertTruth$1(value, path) {
 	const truth = objectAt(value, path, [
 		"live",
 		"recorded",
@@ -2590,9 +2590,9 @@ function assertTruth(value, path) {
 		"synthetic",
 		"frozen-fixture",
 		"read-only-fixture"
-	]) === "synthetic")) fail(path, "simulated must agree with basis");
+	]) === "synthetic")) fail$1(path, "simulated must agree with basis");
 }
-function assertMeasurement(value, path, shape) {
+function assertMeasurement$1(value, path, shape) {
 	const base = objectAt(value, path, ["status"], [
 		"value",
 		"sourceRef",
@@ -2609,7 +2609,7 @@ function assertMeasurement(value, path, shape) {
 			"sourceRef"
 		]);
 		const sourceRef = stringAt(base.sourceRef, `${path}.sourceRef`);
-		if (!/^(?:provider|runner|fixture|record):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(sourceRef)) fail(`${path}.sourceRef`, "is invalid");
+		if (!/^(?:provider|runner|fixture|record):\/\/[a-zA-Z0-9][a-zA-Z0-9._:/-]*$/.test(sourceRef)) fail$1(`${path}.sourceRef`, "is invalid");
 		if (shape === "count") numberAt(objectAt(base.value, `${path}.value`, ["count"]).count, `${path}.value.count`, true);
 		else if (shape === "tool-run") {
 			const item = objectAt(base.value, `${path}.value`, ["count", "names"]);
@@ -2626,12 +2626,12 @@ function assertMeasurement(value, path, shape) {
 			numberAt(item.outputTokens, `${path}.value.outputTokens`, true);
 		} else {
 			const item = objectAt(base.value, `${path}.value`, ["amountMinor", "currency"]);
-			if (!/^-?[0-9]+$/.test(stringAt(item.amountMinor, `${path}.value.amountMinor`))) fail(`${path}.value.amountMinor`, "must be an integer string");
-			if (!/^[A-Z][A-Z0-9]{2,11}$/.test(stringAt(item.currency, `${path}.value.currency`))) fail(`${path}.value.currency`, "is invalid");
+			if (!/^-?[0-9]+$/.test(stringAt(item.amountMinor, `${path}.value.amountMinor`))) fail$1(`${path}.value.amountMinor`, "must be an integer string");
+			if (!/^[A-Z][A-Z0-9]{2,11}$/.test(stringAt(item.currency, `${path}.value.currency`))) fail$1(`${path}.value.currency`, "is invalid");
 		}
 	} else {
 		objectAt(value, path, ["status", "reasonCode"]);
-		if (!/^[a-z][a-z0-9-]{2,127}$/.test(stringAt(base.reasonCode, `${path}.reasonCode`))) fail(`${path}.reasonCode`, "is invalid");
+		if (!/^[a-z][a-z0-9-]{2,127}$/.test(stringAt(base.reasonCode, `${path}.reasonCode`))) fail$1(`${path}.reasonCode`, "is invalid");
 	}
 }
 function assertRelease(value, path) {
@@ -2653,7 +2653,7 @@ function assertRelease(value, path) {
 	stringAt(release.version, `${path}.version`);
 	literalAt(release.policyVersion, `${path}.policyVersion`, "agent-delivery/v1");
 	isoAt(release.createdAt, `${path}.createdAt`);
-	if (!/^[a-f0-9]{40,64}$/.test(stringAt(release.sourceRevision, `${path}.sourceRevision`))) fail(`${path}.sourceRevision`, "must be a Git revision");
+	if (!/^[a-f0-9]{40,64}$/.test(stringAt(release.sourceRevision, `${path}.sourceRevision`))) fail$1(`${path}.sourceRevision`, "must be a Git revision");
 	const identity = objectAt(release.identity, `${path}.identity`, [
 		"sourceSha256",
 		"configSha256",
@@ -2822,7 +2822,7 @@ function assertDeployment(value, path) {
 		"retired"
 	]);
 	literalAt(deployment.active, `${path}.active`, false);
-	if (numberAt(deployment.revision, `${path}.revision`, true) < 1) fail(`${path}.revision`, "must be at least 1");
+	if (numberAt(deployment.revision, `${path}.revision`, true) < 1) fail$1(`${path}.revision`, "must be at least 1");
 	isoAt(deployment.createdAt, `${path}.createdAt`);
 	isoAt(deployment.updatedAt, `${path}.updatedAt`);
 	arrayAt(deployment.verifications, `${path}.verifications`).forEach((item, index) => assertVerification(item, `${path}.verifications[${index}]`));
@@ -2889,7 +2889,7 @@ function assertSuite(value, path) {
 			"read-only-fixture"
 		]);
 		const expected = dynamicObjectAt(item.expectedOutputDigests, `${path}.cases[${index}].expectedOutputDigests`);
-		if (Object.keys(expected).length === 0) fail(`${path}.cases[${index}].expectedOutputDigests`, "must not be empty");
+		if (Object.keys(expected).length === 0) fail$1(`${path}.cases[${index}].expectedOutputDigests`, "must not be empty");
 		for (const [candidateId, digest] of Object.entries(expected)) {
 			idAt(candidateId, `${path}.cases[${index}].expectedOutputDigests key`);
 			digestAt(digest, `${path}.cases[${index}].expectedOutputDigests.${candidateId}`);
@@ -2953,8 +2953,8 @@ function assertRunRecord(value, path) {
 		"read-only-fixture"
 	]);
 	numberAt(record.seed, `${path}.seed`, true);
-	if (numberAt(record.repeatIndex, `${path}.repeatIndex`, true) < 1) fail(`${path}.repeatIndex`, "must be at least 1");
-	assertTruth(record.truth, `${path}.truth`);
+	if (numberAt(record.repeatIndex, `${path}.repeatIndex`, true) < 1) fail$1(`${path}.repeatIndex`, "must be at least 1");
+	assertTruth$1(record.truth, `${path}.truth`);
 	const lifecycle = objectAt(record.lifecycle, `${path}.lifecycle`, [
 		"state",
 		"queuedAt",
@@ -2985,10 +2985,10 @@ function assertRunRecord(value, path) {
 	booleanAt(record.hardGatePassed, `${path}.hardGatePassed`);
 	if (record.outputDigest !== void 0) digestAt(record.outputDigest, `${path}.outputDigest`);
 	digestAt(record.expectedOutputDigest, `${path}.expectedOutputDigest`);
-	assertMeasurement(record.modelInvocations, `${path}.modelInvocations`, "count");
-	assertMeasurement(record.toolCalls, `${path}.toolCalls`, "tool-run");
-	assertMeasurement(record.usage, `${path}.usage`, "usage");
-	assertMeasurement(record.cost, `${path}.cost`, "cost");
+	assertMeasurement$1(record.modelInvocations, `${path}.modelInvocations`, "count");
+	assertMeasurement$1(record.toolCalls, `${path}.toolCalls`, "tool-run");
+	assertMeasurement$1(record.usage, `${path}.usage`, "usage");
+	assertMeasurement$1(record.cost, `${path}.cost`, "cost");
 	arrayAt(record.evidence, `${path}.evidence`).forEach((item, index) => assertEvidence(item, `${path}.evidence[${index}]`));
 	if (record.failure !== void 0) {
 		const failure = objectAt(record.failure, `${path}.failure`, ["code", "messageDigest"]);
@@ -3037,14 +3037,14 @@ function assertScorecard(value, path) {
 			"passed",
 			"failed"
 		]) numberAt(item[key], `${path}.candidates[${index}].${key}`, true);
-		if (numberAt(item.hardGatePassRate, `${path}.candidates[${index}].hardGatePassRate`) > 1) fail(`${path}.candidates[${index}].hardGatePassRate`, "must not exceed 1");
+		if (numberAt(item.hardGatePassRate, `${path}.candidates[${index}].hardGatePassRate`) > 1) fail$1(`${path}.candidates[${index}].hardGatePassRate`, "must not exceed 1");
 		booleanAt(item.deterministicHashStable, `${path}.candidates[${index}].deterministicHashStable`);
 		numberAt(item.p50ExecutionMs, `${path}.candidates[${index}].p50ExecutionMs`);
 		numberAt(item.p95ExecutionMs, `${path}.candidates[${index}].p95ExecutionMs`);
-		assertMeasurement(item.modelInvocations, `${path}.candidates[${index}].modelInvocations`, "count");
-		assertMeasurement(item.toolCalls, `${path}.candidates[${index}].toolCalls`, "count");
-		assertMeasurement(item.usage, `${path}.candidates[${index}].usage`, "usage");
-		assertMeasurement(item.cost, `${path}.candidates[${index}].cost`, "cost");
+		assertMeasurement$1(item.modelInvocations, `${path}.candidates[${index}].modelInvocations`, "count");
+		assertMeasurement$1(item.toolCalls, `${path}.candidates[${index}].toolCalls`, "count");
+		assertMeasurement$1(item.usage, `${path}.candidates[${index}].usage`, "usage");
+		assertMeasurement$1(item.cost, `${path}.candidates[${index}].cost`, "cost");
 	});
 	arrayAt(scorecard.gates, `${path}.gates`, 1).forEach((entry, index) => {
 		const item = objectAt(entry, `${path}.gates[${index}]`, [
@@ -3091,7 +3091,7 @@ function assertEnvelopeShape(value) {
 	]);
 	literalAt(payload.bundleSchemaVersion, "$.payload.bundleSchemaVersion", NATIVE_BUNDLE_SCHEMA_VERSION);
 	literalAt(payload.classification, "$.payload.classification", "sanitized-offline-record");
-	assertTruth(payload.truth, "$.payload.truth");
+	assertTruth$1(payload.truth, "$.payload.truth");
 	const executor = objectAt(payload.executor, "$.payload.executor", [
 		"executorId",
 		"health",
@@ -3133,9 +3133,9 @@ function assertEnvelopeShape(value) {
 		"usage",
 		"cost"
 	]);
-	assertMeasurement(usageCost.modelInvocations, "$.payload.usageCost.modelInvocations", "count");
-	assertMeasurement(usageCost.usage, "$.payload.usageCost.usage", "usage");
-	assertMeasurement(usageCost.cost, "$.payload.usageCost.cost", "cost");
+	assertMeasurement$1(usageCost.modelInvocations, "$.payload.usageCost.modelInvocations", "count");
+	assertMeasurement$1(usageCost.usage, "$.payload.usageCost.usage", "usage");
+	assertMeasurement$1(usageCost.cost, "$.payload.usageCost.cost", "cost");
 	arrayAt(payload.blockers, "$.payload.blockers", 1).forEach((entry, index) => {
 		const item = objectAt(entry, `$.payload.blockers[${index}]`, [
 			"id",
@@ -3149,7 +3149,7 @@ function assertEnvelopeShape(value) {
 	arrayAt(payload.evidence, "$.payload.evidence", 1).forEach((item, index) => assertEvidence(item, `$.payload.evidence[${index}]`));
 	return value;
 }
-function hashBytes(value) {
+function hashBytes$1(value) {
 	return createHash("sha256").update(value).digest("hex");
 }
 function canonicalEqual(left, right) {
@@ -3229,84 +3229,84 @@ function expectedUsageCost(records) {
 function assertNativeExperimentBundle(value) {
 	const bundle = assertEnvelopeShape(value);
 	const findings = scanSanitizedPayload(bundle);
-	if (findings.length > 0) fail(findings[0]?.path ?? "$", findings[0]?.reason ?? "redaction scan failed");
-	if (canonicalSha256(bundle.payload) !== bundle.payloadDigest) fail("$.payloadDigest", "does not match canonical payload");
-	if (Date.parse(bundle.observedAt) < Date.parse(bundle.occurredAt)) fail("$.observedAt", "must not precede occurredAt");
+	if (findings.length > 0) fail$1(findings[0]?.path ?? "$", findings[0]?.reason ?? "redaction scan failed");
+	if (canonicalSha256(bundle.payload) !== bundle.payloadDigest) fail$1("$.payloadDigest", "does not match canonical payload");
+	if (Date.parse(bundle.observedAt) < Date.parse(bundle.occurredAt)) fail$1("$.observedAt", "must not precede occurredAt");
 	const { release, deployment, experiment, executor } = bundle.payload;
-	if (!verifyImmutableAgentRelease(release)) fail("$.payload.release.releaseDigest", "release digest verification failed");
-	if (!verifyAgentDeployment(deployment)) fail("$.payload.deployment.deploymentDigest", "deployment digest verification failed");
-	if (!verifyExperimentSuite(experiment.suite)) fail("$.payload.experiment.suite.suiteDigest", "suite digest verification failed");
-	if (!verifyExperimentScorecard(experiment.scorecard)) fail("$.payload.experiment.scorecard.scorecardDigest", "scorecard digest verification failed");
+	if (!verifyImmutableAgentRelease(release)) fail$1("$.payload.release.releaseDigest", "release digest verification failed");
+	if (!verifyAgentDeployment(deployment)) fail$1("$.payload.deployment.deploymentDigest", "deployment digest verification failed");
+	if (!verifyExperimentSuite(experiment.suite)) fail$1("$.payload.experiment.suite.suiteDigest", "suite digest verification failed");
+	if (!verifyExperimentScorecard(experiment.scorecard)) fail$1("$.payload.experiment.scorecard.scorecardDigest", "scorecard digest verification failed");
 	const expectedToolContract = canonicalSha256({
 		externalNetwork: false,
 		writes: false,
 		implementations: release.identity.toolImplementations ?? []
 	});
-	if (release.identity.toolContractSha256 !== expectedToolContract) fail("$.payload.release.identity.toolContractSha256", "does not bind the implementation allowlist");
-	if (deployment.releaseId !== release.releaseId || deployment.releaseDigest !== release.releaseDigest || deployment.agentId !== release.agentId) fail("$.payload.deployment", "does not reference the bundled release");
-	if (deployment.policyVersion !== release.policyVersion) fail("$.payload.deployment.policyVersion", "does not match release policyVersion");
+	if (release.identity.toolContractSha256 !== expectedToolContract) fail$1("$.payload.release.identity.toolContractSha256", "does not bind the implementation allowlist");
+	if (deployment.releaseId !== release.releaseId || deployment.releaseDigest !== release.releaseDigest || deployment.agentId !== release.agentId) fail$1("$.payload.deployment", "does not reference the bundled release");
+	if (deployment.policyVersion !== release.policyVersion) fail$1("$.payload.deployment.policyVersion", "does not match release policyVersion");
 	if (![
 		"frozen",
 		"retired",
 		deployment.environment === "dev" ? "draft" : deployment.environment === "eval" ? "trial" : "canary"
-	].includes(deployment.status)) fail("$.payload.deployment.status", "does not match the non-Production environment");
+	].includes(deployment.status)) fail$1("$.payload.deployment.status", "does not match the non-Production environment");
 	const suite = experiment.suite;
 	const records = experiment.runRecords;
 	const expectedCount = suite.candidates.length * suite.cases.length * suite.seeds.length;
-	if (!Number.isSafeInteger(expectedCount) || records.length !== expectedCount) fail("$.payload.experiment.runRecords", `must contain exactly candidates x cases x seeds (${expectedCount}) records`);
+	if (!Number.isSafeInteger(expectedCount) || records.length !== expectedCount) fail$1("$.payload.experiment.runRecords", `must contain exactly candidates x cases x seeds (${expectedCount}) records`);
 	const candidates = new Map(suite.candidates.map((candidate) => [candidate.candidateId, candidate]));
 	const cases = new Map(suite.cases.map((item) => [item.caseId, item]));
 	const seedIndexes = new Map(suite.seeds.map((seed, index) => [seed, index + 1]));
 	const combinations = /* @__PURE__ */ new Set();
 	for (const [index, record] of records.entries()) {
 		const path = `$.payload.experiment.runRecords[${index}]`;
-		if (!verifyExperimentRunRecord(record)) fail(`${path}.recordDigest`, "record digest verification failed");
+		if (!verifyExperimentRunRecord(record)) fail$1(`${path}.recordDigest`, "record digest verification failed");
 		const candidate = candidates.get(record.candidateId);
 		const item = cases.get(record.caseId);
 		const repeatIndex = seedIndexes.get(record.seed);
-		if (candidate === void 0) fail(`${path}.candidateId`, "does not reference a suite candidate");
-		if (item === void 0) fail(`${path}.caseId`, "does not reference a suite case");
-		if (repeatIndex === void 0) fail(`${path}.seed`, "does not reference a suite seed");
+		if (candidate === void 0) fail$1(`${path}.candidateId`, "does not reference a suite candidate");
+		if (item === void 0) fail$1(`${path}.caseId`, "does not reference a suite case");
+		if (repeatIndex === void 0) fail$1(`${path}.seed`, "does not reference a suite seed");
 		const combination = `${record.candidateId}\u0000${record.caseId}\u0000${record.seed}`;
-		if (combinations.has(combination)) fail(path, "duplicates a candidate/case/seed combination");
+		if (combinations.has(combination)) fail$1(path, "duplicates a candidate/case/seed combination");
 		combinations.add(combination);
-		if (record.runId !== expectedRunId(suite.suiteDigest, record.candidateId, record.caseId, record.seed)) fail(`${path}.runId`, "is not derived from the suite combination");
-		if (record.experimentId !== suite.experimentId || record.suiteDigest !== suite.suiteDigest) fail(path, "does not reference the suite identity");
-		if (record.variant !== candidate.variant || record.releaseId !== candidate.releaseId || record.releaseDigest !== candidate.releaseDigest || record.deploymentId !== candidate.deploymentId || record.deploymentDigest !== candidate.deploymentDigest || record.deliveryEnvironment !== candidate.deliveryEnvironment) fail(path, "does not match its candidate identity");
-		if (candidate.releaseId !== release.releaseId || candidate.releaseDigest !== release.releaseDigest || candidate.deploymentId !== deployment.deploymentId || candidate.deploymentDigest !== deployment.deploymentDigest || candidate.deliveryEnvironment !== deployment.environment) fail(`$.payload.experiment.suite.candidates.${candidate.candidateId}`, "does not reference the bundled Release/Deployment");
-		if (record.fixtureId !== item.fixtureId || record.fixtureDigest !== item.fixtureDigest || record.dataBoundary !== item.dataBoundary || record.expectedOutputDigest !== item.expectedOutputDigests[record.candidateId]) fail(path, "does not match its case fixture contract");
-		if (record.repeatIndex !== repeatIndex) fail(`${path}.repeatIndex`, "does not match the seed position");
-		if (record.truth.basis !== record.dataBoundary || record.truth.simulated !== (record.dataBoundary === "synthetic")) fail(`${path}.truth`, "does not match dataBoundary");
-		if (record.status === "passed" && (!record.hardGatePassed || record.outputDigest !== record.expectedOutputDigest)) fail(`${path}.status`, "passed record must satisfy its expected digest");
-		if (record.status === "failed" && record.hardGatePassed) fail(`${path}.hardGatePassed`, "failed record cannot pass the hard gate");
+		if (record.runId !== expectedRunId(suite.suiteDigest, record.candidateId, record.caseId, record.seed)) fail$1(`${path}.runId`, "is not derived from the suite combination");
+		if (record.experimentId !== suite.experimentId || record.suiteDigest !== suite.suiteDigest) fail$1(path, "does not reference the suite identity");
+		if (record.variant !== candidate.variant || record.releaseId !== candidate.releaseId || record.releaseDigest !== candidate.releaseDigest || record.deploymentId !== candidate.deploymentId || record.deploymentDigest !== candidate.deploymentDigest || record.deliveryEnvironment !== candidate.deliveryEnvironment) fail$1(path, "does not match its candidate identity");
+		if (candidate.releaseId !== release.releaseId || candidate.releaseDigest !== release.releaseDigest || candidate.deploymentId !== deployment.deploymentId || candidate.deploymentDigest !== deployment.deploymentDigest || candidate.deliveryEnvironment !== deployment.environment) fail$1(`$.payload.experiment.suite.candidates.${candidate.candidateId}`, "does not reference the bundled Release/Deployment");
+		if (record.fixtureId !== item.fixtureId || record.fixtureDigest !== item.fixtureDigest || record.dataBoundary !== item.dataBoundary || record.expectedOutputDigest !== item.expectedOutputDigests[record.candidateId]) fail$1(path, "does not match its case fixture contract");
+		if (record.repeatIndex !== repeatIndex) fail$1(`${path}.repeatIndex`, "does not match the seed position");
+		if (record.truth.basis !== record.dataBoundary || record.truth.simulated !== (record.dataBoundary === "synthetic")) fail$1(`${path}.truth`, "does not match dataBoundary");
+		if (record.status === "passed" && (!record.hardGatePassed || record.outputDigest !== record.expectedOutputDigest)) fail$1(`${path}.status`, "passed record must satisfy its expected digest");
+		if (record.status === "failed" && record.hardGatePassed) fail$1(`${path}.hardGatePassed`, "failed record cannot pass the hard gate");
 		const lifecycle = record.lifecycle;
-		if (Date.parse(lifecycle.startedAt) < Date.parse(lifecycle.queuedAt) || Date.parse(lifecycle.finishedAt) < Date.parse(lifecycle.startedAt) || lifecycle.occurredAt !== lifecycle.finishedAt || Date.parse(lifecycle.observedAt) < Date.parse(lifecycle.occurredAt) || Date.parse(lifecycle.observedAt) > Date.parse(bundle.observedAt)) fail(`${path}.lifecycle`, "timestamps are inconsistent");
-		if (record.timing.endToEndMs + .002 < record.timing.queueWaitMs + record.timing.executionMs) fail(`${path}.timing.endToEndMs`, "is shorter than measured components");
+		if (Date.parse(lifecycle.startedAt) < Date.parse(lifecycle.queuedAt) || Date.parse(lifecycle.finishedAt) < Date.parse(lifecycle.startedAt) || lifecycle.occurredAt !== lifecycle.finishedAt || Date.parse(lifecycle.observedAt) < Date.parse(lifecycle.occurredAt) || Date.parse(lifecycle.observedAt) > Date.parse(bundle.observedAt)) fail$1(`${path}.lifecycle`, "timestamps are inconsistent");
+		if (record.timing.endToEndMs + .002 < record.timing.queueWaitMs + record.timing.executionMs) fail$1(`${path}.timing.endToEndMs`, "is shorter than measured components");
 	}
-	if (combinations.size !== expectedCount) fail("$.payload.experiment.runRecords", "does not close every suite combination");
-	if (executor.health.completedRunCount !== records.filter((record) => record.lifecycle.state === "completed").length) fail("$.payload.executor.health.completedRunCount", "does not match completed RunRecords");
+	if (combinations.size !== expectedCount) fail$1("$.payload.experiment.runRecords", "does not close every suite combination");
+	if (executor.health.completedRunCount !== records.filter((record) => record.lifecycle.state === "completed").length) fail$1("$.payload.executor.health.completedRunCount", "does not match completed RunRecords");
 	if (!executor.capabilities.modelInvocation) {
-		if (records.some((record) => record.modelInvocations.status !== "available" || record.modelInvocations.value.count !== 0)) fail("$.payload.executor.capabilities.modelInvocation", "is false but a RunRecord does not prove zero invocations");
+		if (records.some((record) => record.modelInvocations.status !== "available" || record.modelInvocations.value.count !== 0)) fail$1("$.payload.executor.capabilities.modelInvocation", "is false but a RunRecord does not prove zero invocations");
 	}
 	let expectedScorecard;
 	try {
 		expectedScorecard = createExperimentScorecard(suite, records, experiment.scorecard.createdAt);
 	} catch (error) {
-		fail("$.payload.experiment", error instanceof Error ? error.message : "scorecard recomputation failed");
+		fail$1("$.payload.experiment", error instanceof Error ? error.message : "scorecard recomputation failed");
 	}
-	if (!canonicalEqual(experiment.scorecard, expectedScorecard)) fail("$.payload.experiment.scorecard", "does not equal the recomputed scorecard");
-	if (experiment.scorecard.experimentId !== suite.experimentId || experiment.scorecard.suiteDigest !== suite.suiteDigest || experiment.scorecard.runCount !== records.length) fail("$.payload.experiment.scorecard", "does not reference the complete suite");
+	if (!canonicalEqual(experiment.scorecard, expectedScorecard)) fail$1("$.payload.experiment.scorecard", "does not equal the recomputed scorecard");
+	if (experiment.scorecard.experimentId !== suite.experimentId || experiment.scorecard.suiteDigest !== suite.suiteDigest || experiment.scorecard.runCount !== records.length) fail$1("$.payload.experiment.scorecard", "does not reference the complete suite");
 	const expectedBlockers = experiment.scorecard.gates.filter((gate) => gate.status !== "passed").map((gate) => ({
 		id: gate.id,
 		status: gate.status,
 		reason: gate.reason
 	}));
-	if (!canonicalEqual(bundle.payload.blockers, expectedBlockers)) fail("$.payload.blockers", "must equal every non-passed scorecard gate");
-	if (!canonicalEqual(bundle.payload.usageCost, expectedUsageCost(records))) fail("$.payload.usageCost", "does not equal RunRecord usage/cost aggregation");
+	if (!canonicalEqual(bundle.payload.blockers, expectedBlockers)) fail$1("$.payload.blockers", "must equal every non-passed scorecard gate");
+	if (!canonicalEqual(bundle.payload.usageCost, expectedUsageCost(records))) fail$1("$.payload.usageCost", "does not equal RunRecord usage/cost aggregation");
 	const evidence = bundle.payload.evidence;
-	if (!evidence.some((item) => item.type === "experiment-suite" && item.digest === suite.suiteDigest)) fail("$.payload.evidence", "does not bind the suite digest");
-	if (!evidence.some((item) => item.type === "scorecard" && item.digest === experiment.scorecard.scorecardDigest)) fail("$.payload.evidence", "does not bind the scorecard digest");
-	for (const candidate of suite.candidates) if (!evidence.some((item) => item.type === "implementation" && item.digest === candidate.implementationDigest)) fail("$.payload.evidence", `does not bind implementation ${candidate.candidateId}`);
+	if (!evidence.some((item) => item.type === "experiment-suite" && item.digest === suite.suiteDigest)) fail$1("$.payload.evidence", "does not bind the suite digest");
+	if (!evidence.some((item) => item.type === "scorecard" && item.digest === experiment.scorecard.scorecardDigest)) fail$1("$.payload.evidence", "does not bind the scorecard digest");
+	for (const candidate of suite.candidates) if (!evidence.some((item) => item.type === "implementation" && item.digest === candidate.implementationDigest)) fail$1("$.payload.evidence", `does not bind implementation ${candidate.candidateId}`);
 }
 function verifyNativeExperimentBundle(value) {
 	try {
@@ -3344,7 +3344,7 @@ function assertManifestShape(value) {
 	]);
 	stringAt(producer.project, "$.producer.project");
 	stringAt(producer.branch, "$.producer.branch");
-	if (!/^[a-f0-9]{40,64}$/.test(stringAt(producer.bundleSourceCommit, "$.producer.bundleSourceCommit"))) fail("$.producer.bundleSourceCommit", "must be a Git revision");
+	if (!/^[a-f0-9]{40,64}$/.test(stringAt(producer.bundleSourceCommit, "$.producer.bundleSourceCommit"))) fail$1("$.producer.bundleSourceCommit", "must be a Git revision");
 	const implementation = objectAt(producer.contractImplementation, "$.producer.contractImplementation", ["path", "fileSha256"]);
 	relativePathAt(implementation.path, "$.producer.contractImplementation.path");
 	digestAt(implementation.fileSha256, "$.producer.contractImplementation.fileSha256");
@@ -3404,37 +3404,37 @@ function assertManifestShape(value) {
 	literalAt(legacy.status, "$.artifacts.legacyCompatibility.status", "incompatible");
 	literalAt(legacy.importable, "$.artifacts.legacyCompatibility.importable", false);
 	const exclusions = arrayAt(manifest.exclusions, "$.exclusions", REQUIRED_NATIVE_TRANSFER_EXCLUSIONS.length).map((item, index) => stringAt(item, `$.exclusions[${index}]`));
-	if (new Set(exclusions).size !== exclusions.length || !canonicalEqual([...exclusions].sort(), [...REQUIRED_NATIVE_TRANSFER_EXCLUSIONS])) fail("$.exclusions", "must contain the complete unique redaction boundary");
+	if (new Set(exclusions).size !== exclusions.length || !canonicalEqual([...exclusions].sort(), [...REQUIRED_NATIVE_TRANSFER_EXCLUSIONS])) fail$1("$.exclusions", "must contain the complete unique redaction boundary");
 	digestAt(manifest.manifestDigest, "$.manifestDigest");
 	return value;
 }
 function assertNativeTransferManifest(value, files) {
 	const manifest = assertManifestShape(value);
 	const { manifestDigest, ...body } = manifest;
-	if (canonicalSha256(body) !== manifestDigest) fail("$.manifestDigest", "does not match the canonical manifest body");
+	if (canonicalSha256(body) !== manifestDigest) fail$1("$.manifestDigest", "does not match the canonical manifest body");
 	const redactionFindings = scanSanitizedPayload(manifest);
-	if (redactionFindings.length > 0) fail(redactionFindings[0]?.path ?? "$", redactionFindings[0]?.reason ?? "redaction scan failed");
-	if (hashBytes(files.nativeBundle) !== manifest.artifacts.nativeBundle.fileSha256) fail("$.artifacts.nativeBundle.fileSha256", "does not match the transfer file");
-	if (hashBytes(files.schema) !== manifest.artifacts.schema.fileSha256) fail("$.artifacts.schema.fileSha256", "does not match the schema file");
-	if (hashBytes(files.validatorImplementation) !== manifest.producer.contractImplementation.fileSha256) fail("$.producer.contractImplementation.fileSha256", "does not match the validator implementation");
-	if (hashBytes(files.legacyCompatibility) !== manifest.artifacts.legacyCompatibility.fileSha256) fail("$.artifacts.legacyCompatibility.fileSha256", "does not match the legacy report");
+	if (redactionFindings.length > 0) fail$1(redactionFindings[0]?.path ?? "$", redactionFindings[0]?.reason ?? "redaction scan failed");
+	if (hashBytes$1(files.nativeBundle) !== manifest.artifacts.nativeBundle.fileSha256) fail$1("$.artifacts.nativeBundle.fileSha256", "does not match the transfer file");
+	if (hashBytes$1(files.schema) !== manifest.artifacts.schema.fileSha256) fail$1("$.artifacts.schema.fileSha256", "does not match the schema file");
+	if (hashBytes$1(files.validatorImplementation) !== manifest.producer.contractImplementation.fileSha256) fail$1("$.producer.contractImplementation.fileSha256", "does not match the validator implementation");
+	if (hashBytes$1(files.legacyCompatibility) !== manifest.artifacts.legacyCompatibility.fileSha256) fail$1("$.artifacts.legacyCompatibility.fileSha256", "does not match the legacy report");
 	let bundleValue;
 	let schemaValue;
 	let legacyValue;
 	try {
 		bundleValue = JSON.parse(files.nativeBundle.toString());
 	} catch {
-		fail("$.artifacts.nativeBundle", "is not valid JSON");
+		fail$1("$.artifacts.nativeBundle", "is not valid JSON");
 	}
 	try {
 		schemaValue = JSON.parse(files.schema.toString());
 	} catch {
-		fail("$.artifacts.schema", "is not valid JSON");
+		fail$1("$.artifacts.schema", "is not valid JSON");
 	}
 	try {
 		legacyValue = JSON.parse(files.legacyCompatibility.toString());
 	} catch {
-		fail("$.artifacts.legacyCompatibility", "is not valid JSON");
+		fail$1("$.artifacts.legacyCompatibility", "is not valid JSON");
 	}
 	assertNativeExperimentBundle(bundleValue);
 	const bundle = bundleValue;
@@ -3451,8 +3451,8 @@ function assertNativeTransferManifest(value, files) {
 	const legacy = dynamicObjectAt(legacyValue, "$legacy");
 	literalAt(legacy.status, "$legacy.status", "incompatible");
 	literalAt(legacy.importable, "$legacy.importable", false);
-	if (manifest.artifacts.nativeBundle.payloadDigest !== bundle.payloadDigest || manifest.artifacts.nativeBundle.runCount !== bundle.payload.experiment.runRecords.length) fail("$.artifacts.nativeBundle", "does not bind the bundle payload identity and dynamic run count");
-	if (manifest.sourceIdentity.releaseId !== bundle.payload.release.releaseId || manifest.sourceIdentity.releaseDigest !== bundle.payload.release.releaseDigest || manifest.sourceIdentity.sourceSha256 !== bundle.payload.release.identity.sourceSha256 || manifest.sourceIdentity.deploymentId !== bundle.payload.deployment.deploymentId || manifest.sourceIdentity.deploymentDigest !== bundle.payload.deployment.deploymentDigest || manifest.sourceIdentity.experimentId !== bundle.payload.experiment.suite.experimentId || manifest.sourceIdentity.suiteDigest !== bundle.payload.experiment.suite.suiteDigest) fail("$.sourceIdentity", "does not match the native bundle");
+	if (manifest.artifacts.nativeBundle.payloadDigest !== bundle.payloadDigest || manifest.artifacts.nativeBundle.runCount !== bundle.payload.experiment.runRecords.length) fail$1("$.artifacts.nativeBundle", "does not bind the bundle payload identity and dynamic run count");
+	if (manifest.sourceIdentity.releaseId !== bundle.payload.release.releaseId || manifest.sourceIdentity.releaseDigest !== bundle.payload.release.releaseDigest || manifest.sourceIdentity.sourceSha256 !== bundle.payload.release.identity.sourceSha256 || manifest.sourceIdentity.deploymentId !== bundle.payload.deployment.deploymentId || manifest.sourceIdentity.deploymentDigest !== bundle.payload.deployment.deploymentDigest || manifest.sourceIdentity.experimentId !== bundle.payload.experiment.suite.experimentId || manifest.sourceIdentity.suiteDigest !== bundle.payload.experiment.suite.suiteDigest) fail$1("$.sourceIdentity", "does not match the native bundle");
 }
 function verifyNativeTransferManifest(value, files) {
 	try {
@@ -3463,4 +3463,768 @@ function verifyNativeTransferManifest(value, files) {
 	}
 }
 //#endregion
-export { AGENT_DEPLOYMENT_SCHEMA_VERSION, AGENT_RELEASE_SCHEMA_VERSION, EXPERIMENT_SUITE_SCHEMA_VERSION, NATIVE_BUNDLE_KIND, NATIVE_BUNDLE_SCHEMA_ID, NATIVE_BUNDLE_SCHEMA_VERSION, NATIVE_TRANSFER_MANIFEST_SCHEMA_VERSION, NativeContractError, REQUIRED_NATIVE_TRANSFER_EXCLUSIONS, RUN_RECORD_SCHEMA_VERSION, SANITIZED_ENVELOPE_SCHEMA_VERSION, SCORECARD_SCHEMA_VERSION, applyStoredPlan, assertNativeExperimentBundle, assertNativeTransferManifest, callAgent, canonicalJson, canonicalSha256, collectFleetUpdates, computeProfileHash, createAgentClient, createAgentPlan, createExperimentScorecard, createFleetPlan, createStoredPlan, createUpdateMonitor, exactSourceKind, inspectAgent, isSupportedDshVersion, parseAgentConfig, parseFleetManifest, projectLegacyReleaseManifest, promoteAgentDeployment, readAction, readAgentConfig, reconcileFleet, runExperiment, scanSanitizedPayload, sealExperimentSuite, sealNativeTransferManifest, sealReleaseManifest, sealSanitizedEnvelope, sha256Canonical, splitLegacyReleaseManifest, systemUpdateProbe, validateAgentTarget, validateFleetPlan, validateFleetPlanApproval, verifyAgentDeployment, verifyExperimentRunRecord, verifyExperimentScorecard, verifyExperimentSuite, verifyImmutableAgentRelease, verifyNativeExperimentBundle, verifyNativeTransferManifest, verifyReleaseManifest, verifySanitizedEnvelope };
+//#region src/platform/shadow-campaign.ts
+const SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION = "shadow-campaign-state/v1";
+const SHADOW_CYCLE_SCHEMA_VERSION = "shadow-observation-cycle/v1";
+const SHADOW_SCORECARD_SCHEMA_VERSION = "shadow-partial-scorecard/v1";
+const SHADOW_OUTBOX_SCHEMA_VERSION = "shadow-campaign-outbox/v1";
+const SHADOW_OUTBOX_MANIFEST_SCHEMA_VERSION = "shadow-campaign-outbox-manifest/v1";
+const MINIMUM_SHADOW_DURATION_MS = 6048e5;
+const SHADOW_OUTBOX_EXCLUSIONS = [
+	"absolute-user-paths",
+	"business-content",
+	"credentials",
+	"ingress-endpoint",
+	"live-runtime-state",
+	"production-promotion",
+	"raw-prompts",
+	"raw-responses"
+];
+const DIGEST = /^[a-f0-9]{64}$/;
+const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/;
+const RELATIVE_PATH = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[a-zA-Z0-9._/-]+$/;
+function clone(value) {
+	return JSON.parse(JSON.stringify(value));
+}
+function fail(message) {
+	throw new TypeError(message);
+}
+function assertId(value, field) {
+	if (typeof value !== "string" || !ID.test(value)) fail(`${field} is invalid`);
+}
+function assertDigest(value, field) {
+	if (typeof value !== "string" || !DIGEST.test(value)) fail(`${field} must be a SHA-256 digest`);
+}
+function assertTime(value, field) {
+	if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value) || !Number.isFinite(Date.parse(value))) fail(`${field} must be a canonical UTC timestamp`);
+}
+function assertNonNegativeInteger(value, field) {
+	if (!Number.isSafeInteger(value) || value < 0) fail(`${field} must be a non-negative safe integer`);
+}
+function assertExactKeys(value, field, required, optional = []) {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) fail(`${field} must be an object`);
+	const keys = Object.keys(value);
+	const allowed = /* @__PURE__ */ new Set([...required, ...optional]);
+	const unexpected = keys.find((key) => !allowed.has(key));
+	if (unexpected !== void 0) fail(`${field} has unknown field ${unexpected}`);
+	const missing = required.find((key) => !Object.hasOwn(value, key));
+	if (missing !== void 0) fail(`${field} is missing ${missing}`);
+}
+function assertNonProductionEnvironment(value, field) {
+	if (value !== "dev" && value !== "eval" && value !== "shadow") fail(`${field} must be non-Production`);
+}
+function assertTruth(value, field) {
+	assertExactKeys(value, field, [
+		"live",
+		"recorded",
+		"simulated",
+		"basis"
+	]);
+	if (value.live !== false || value.recorded !== true) fail(`${field} cannot claim live or unrecorded truth`);
+	if (value.basis !== "synthetic" && value.basis !== "frozen-fixture" && value.basis !== "read-only-fixture") fail(`${field}.basis is invalid`);
+	if (typeof value.simulated !== "boolean" || value.simulated !== (value.basis === "synthetic")) fail(`${field}.simulated does not match basis`);
+}
+function bodyDigest(value, digestKey) {
+	const body = clone(value);
+	delete body[digestKey];
+	return canonicalSha256(body);
+}
+function hashBytes(value) {
+	return createHash("sha256").update(value).digest("hex");
+}
+function scheduleFor(suite) {
+	return suite.candidates.flatMap((candidate) => suite.cases.flatMap((item) => suite.seeds.map((seed, index) => ({
+		candidateId: candidate.candidateId,
+		caseId: item.caseId,
+		seed,
+		repeatIndex: index + 1,
+		scheduleKey: canonicalSha256([
+			suite.suiteDigest,
+			candidate.candidateId,
+			item.caseId,
+			seed
+		]),
+		orderKey: canonicalSha256([
+			suite.orderSeed,
+			candidate.candidateId,
+			item.caseId,
+			seed
+		])
+	})))).sort((left, right) => left.orderKey.localeCompare(right.orderKey)).map((item, index) => ({
+		ordinal: index + 1,
+		candidateId: item.candidateId,
+		caseId: item.caseId,
+		seed: item.seed,
+		repeatIndex: item.repeatIndex,
+		scheduleKey: item.scheduleKey
+	}));
+}
+function sealCampaign(input) {
+	const body = clone(input);
+	return {
+		...body,
+		campaignDigest: canonicalSha256(body)
+	};
+}
+function sealDeploymentRevision(input) {
+	const body = clone(input);
+	return {
+		...body,
+		revisionDigest: canonicalSha256(body)
+	};
+}
+function sealCycle(input) {
+	const body = clone(input);
+	return {
+		...body,
+		cycleDigest: canonicalSha256(body)
+	};
+}
+function aggregateCount(values) {
+	if (values.length > 0 && values.every((item) => item.status === "available")) return {
+		status: "available",
+		value: { count: values.reduce((sum, item) => sum + (item.status === "available" ? item.value.count : 0), 0) },
+		sourceRef: "record://shadow-observations"
+	};
+	if (values.length > 0 && values.every((item) => item.status === "not-applicable")) return {
+		status: "not-applicable",
+		reasonCode: "all-observations-not-applicable"
+	};
+	return {
+		status: "unavailable",
+		reasonCode: values.length === 0 ? "no-observations" : "one-or-more-observations-unavailable"
+	};
+}
+function aggregateUsage(values) {
+	if (values.length > 0 && values.every((item) => item.status === "not-applicable")) return {
+		status: "not-applicable",
+		reasonCode: "no-model-invocation"
+	};
+	if (values.length === 0 || !values.every((item) => item.status === "available")) return {
+		status: "unavailable",
+		reasonCode: values.length === 0 ? "no-observations" : "one-or-more-observations-unavailable"
+	};
+	return {
+		status: "available",
+		value: values.reduce((sum, item) => item.status === "available" ? {
+			inputTokens: sum.inputTokens + item.value.inputTokens,
+			cachedInputTokens: sum.cachedInputTokens + item.value.cachedInputTokens,
+			outputTokens: sum.outputTokens + item.value.outputTokens
+		} : sum, {
+			inputTokens: 0,
+			cachedInputTokens: 0,
+			outputTokens: 0
+		}),
+		sourceRef: "record://shadow-observations"
+	};
+}
+function aggregateCost(values) {
+	if (values.length > 0 && values.every((item) => item.status === "not-applicable")) return {
+		status: "not-applicable",
+		reasonCode: "no-billable-provider-call"
+	};
+	if (values.length === 0 || !values.every((item) => item.status === "available")) return {
+		status: "unavailable",
+		reasonCode: values.length === 0 ? "no-observations" : "one-or-more-observations-unavailable"
+	};
+	const available = values.flatMap((item) => item.status === "available" ? [item.value] : []);
+	if (new Set(available.map((item) => item.currency)).size !== 1 || available.some((item) => !/^-?[0-9]+$/.test(item.amountMinor))) return {
+		status: "unavailable",
+		reasonCode: "cost-units-not-aggregatable"
+	};
+	return {
+		status: "available",
+		value: {
+			amountMinor: available.reduce((sum, item) => sum + BigInt(item.amountMinor), 0n).toString(),
+			currency: available[0]?.currency ?? "UNKNOWN"
+		},
+		sourceRef: "record://shadow-observations"
+	};
+}
+function createPartialScorecard(campaign, cycles, stateRevision, createdAt) {
+	const observations = cycles.flatMap((cycle) => cycle.observations);
+	const completedCycleCount = cycles.filter((cycle) => cycle.status === "complete").length;
+	const passedRunCount = observations.filter((item) => item.status === "passed").length;
+	const scheduleKeys = new Set(observations.map((item) => item.scheduleKey));
+	const observedSpanMs = Math.max(0, Date.parse(createdAt) - Date.parse(campaign.createdAt));
+	const modelInvocations = aggregateCount(observations.map((item) => item.modelInvocations));
+	const usage = aggregateUsage(observations.map((item) => item.usage));
+	const cost = aggregateCost(observations.map((item) => item.cost));
+	const automaticPassed = observations.length > 0 && observations.every((item) => item.status === "passed" && item.hardGatePassed);
+	const cycleCoveragePassed = completedCycleCount >= campaign.plannedCycleCount;
+	const durationReason = campaign.truth.live ? observedSpanMs >= campaign.minimumDurationMs ? "minimum real Shadow duration observed" : "minimum real Shadow duration not reached" : "offline fixture observation cannot satisfy real Shadow duration";
+	const body = {
+		schemaVersion: SHADOW_SCORECARD_SCHEMA_VERSION,
+		campaignId: campaign.campaignId,
+		stateRevision,
+		createdAt,
+		plannedCycleCount: campaign.plannedCycleCount,
+		completedCycleCount,
+		partialCycleCount: cycles.length - completedCycleCount,
+		expectedRunsPerCycle: campaign.schedule.length,
+		observedRunCount: observations.length,
+		passedRunCount,
+		failedRunCount: observations.length - passedRunCount,
+		scheduleCoverageRate: campaign.schedule.length === 0 ? 0 : scheduleKeys.size / campaign.schedule.length,
+		observedSpanMs,
+		modelInvocations,
+		usage,
+		cost,
+		humanReview: {
+			status: "unavailable",
+			reasonCode: "independent-review-not-recorded"
+		},
+		gates: [
+			{
+				id: "experiment.automatic",
+				status: automaticPassed ? "passed" : "hold",
+				reason: automaticPassed ? "all recorded observations passed deterministic hard gates" : "one or more deterministic observations are missing or failed"
+			},
+			{
+				id: "campaign.cycle-coverage",
+				status: cycleCoveragePassed ? "passed" : "hold",
+				reason: cycleCoveragePassed ? "planned complete cycle count reached" : `${completedCycleCount}/${campaign.plannedCycleCount} planned cycles complete`
+			},
+			{
+				id: "shadow.duration-7d",
+				status: campaign.truth.live && observedSpanMs >= campaign.minimumDurationMs ? "passed" : "hold",
+				reason: durationReason
+			},
+			{
+				id: "usage.cost-observed",
+				status: cost.status === "available" ? "passed" : "hold",
+				reason: cost.status === "available" ? "cost measurements are available and aggregatable" : `cost status is ${cost.status}`
+			},
+			{
+				id: "review.human-blind",
+				status: "hold",
+				reason: "independent blind review has not been recorded"
+			},
+			{
+				id: "promotion.production",
+				status: "hold",
+				reason: "Production promotion remains forbidden while any prerequisite is on hold"
+			}
+		],
+		productionPromotionAllowed: false
+	};
+	return {
+		...body,
+		scorecardDigest: canonicalSha256(body)
+	};
+}
+function sealState(input) {
+	const body = clone(input);
+	return {
+		...body,
+		stateDigest: canonicalSha256(body)
+	};
+}
+function initialDeployment(bundle, observedAt) {
+	const deployment = bundle.payload.deployment;
+	if (deployment.environment === "production") fail("native bundle Deployment must be non-Production");
+	return sealDeploymentRevision({
+		sequence: 1,
+		deploymentId: deployment.deploymentId,
+		releaseId: deployment.releaseId,
+		releaseDigest: deployment.releaseDigest,
+		deploymentDigest: deployment.deploymentDigest,
+		revision: deployment.revision,
+		environment: deployment.environment,
+		active: false,
+		observedAt,
+		previousRevisionDigest: null
+	});
+}
+function createShadowCampaign(bundle, input) {
+	assertNativeExperimentBundle(bundle);
+	assertId(input.campaignId, "campaignId");
+	assertId(input.windowId, "windowId");
+	assertTime(input.createdAt, "createdAt");
+	if (!Number.isSafeInteger(input.plannedCycleCount) || input.plannedCycleCount < 1) fail("plannedCycleCount must be at least 1");
+	const minimumDurationMs = input.minimumDurationMs ?? 6048e5;
+	if (!Number.isSafeInteger(minimumDurationMs) || minimumDurationMs < 6048e5) fail("minimumDurationMs must be at least seven days");
+	const schedule = scheduleFor(bundle.payload.experiment.suite);
+	const campaign = sealCampaign({
+		campaignId: input.campaignId,
+		windowId: input.windowId,
+		createdAt: input.createdAt,
+		minimumDurationMs,
+		plannedCycleCount: input.plannedCycleCount,
+		truth: clone(bundle.payload.truth),
+		release: {
+			releaseId: bundle.payload.release.releaseId,
+			releaseDigest: bundle.payload.release.releaseDigest,
+			sourceSha256: bundle.payload.release.identity.sourceSha256
+		},
+		experimentId: bundle.payload.experiment.suite.experimentId,
+		suiteDigest: bundle.payload.experiment.suite.suiteDigest,
+		orderSeed: bundle.payload.experiment.suite.orderSeed,
+		schedule,
+		scheduleDigest: canonicalSha256(schedule)
+	});
+	const deploymentHistory = [initialDeployment(bundle, input.createdAt)];
+	const partialScorecard = createPartialScorecard(campaign, [], 0, input.createdAt);
+	return sealState({
+		schemaVersion: SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION,
+		campaign,
+		deploymentHistory,
+		cycles: [],
+		partialScorecard,
+		stateRevision: 0,
+		previousStateDigest: null,
+		updatedAt: input.createdAt
+	});
+}
+function observationFor(state, cycleId, record) {
+	if (!verifyExperimentRunRecord(record)) fail(`RunRecord ${record.runId} digest verification failed`);
+	const item = state.campaign.schedule.find((entry) => entry.candidateId === record.candidateId && entry.caseId === record.caseId && entry.seed === record.seed);
+	if (item === void 0 || item.repeatIndex !== record.repeatIndex) fail(`RunRecord ${record.runId} is outside the deterministic schedule`);
+	if (record.experimentId !== state.campaign.experimentId || record.suiteDigest !== state.campaign.suiteDigest) fail(`RunRecord ${record.runId} does not reference the campaign suite`);
+	if (record.releaseId !== state.campaign.release.releaseId || record.releaseDigest !== state.campaign.release.releaseDigest) fail(`RunRecord ${record.runId} does not reference the frozen Release`);
+	const deployment = state.deploymentHistory.at(-1);
+	if (deployment === void 0 || record.deploymentId !== deployment.deploymentId || record.deploymentDigest !== deployment.deploymentDigest || record.deliveryEnvironment !== deployment.environment) fail(`RunRecord ${record.runId} does not reference the current Deployment revision`);
+	assertTruth(record.truth, `RunRecord ${record.runId}.truth`);
+	return {
+		observationId: `observation-${canonicalSha256([
+			state.campaign.campaignId,
+			cycleId,
+			item.scheduleKey,
+			record.recordDigest
+		]).slice(0, 40)}`,
+		sourceRunId: record.runId,
+		recordDigest: record.recordDigest,
+		scheduleKey: item.scheduleKey,
+		candidateId: record.candidateId,
+		caseId: record.caseId,
+		seed: record.seed,
+		repeatIndex: record.repeatIndex,
+		deliveryEnvironment: record.deliveryEnvironment,
+		status: record.status,
+		hardGatePassed: record.hardGatePassed,
+		...record.outputDigest === void 0 ? {} : { outputDigest: record.outputDigest },
+		modelInvocations: clone(record.modelInvocations),
+		toolCalls: clone(record.toolCalls),
+		usage: clone(record.usage),
+		cost: clone(record.cost),
+		occurredAt: record.lifecycle.occurredAt,
+		observedAt: record.lifecycle.observedAt,
+		evidenceDigest: canonicalSha256(record.evidence),
+		truth: clone(record.truth)
+	};
+}
+function appendShadowCycle(state, input) {
+	assertShadowCampaignState(state);
+	assertId(input.cycleId, "cycleId");
+	assertNonNegativeInteger(input.sequence, "sequence");
+	if (input.sequence < 1) fail("sequence must be at least 1");
+	assertTime(input.startedAt, "startedAt");
+	assertTime(input.observedAt, "observedAt");
+	if (Date.parse(input.startedAt) > Date.parse(input.observedAt)) fail("cycle observedAt precedes startedAt");
+	const observations = input.runRecords.map((record) => observationFor(state, input.cycleId, record)).sort((left, right) => {
+		return (state.campaign.schedule.find((item) => item.scheduleKey === left.scheduleKey)?.ordinal ?? 0) - (state.campaign.schedule.find((item) => item.scheduleKey === right.scheduleKey)?.ordinal ?? 0);
+	});
+	const combinationKeys = observations.map((item) => item.scheduleKey);
+	if (new Set(combinationKeys).size !== combinationKeys.length) fail("cycle contains duplicate candidate/case/seed observations");
+	const deployment = state.deploymentHistory.at(-1);
+	if (deployment === void 0) fail("campaign has no Deployment revision");
+	const existing = state.cycles.find((cycle) => cycle.cycleId === input.cycleId || cycle.sequence === input.sequence);
+	const proposed = sealCycle({
+		schemaVersion: SHADOW_CYCLE_SCHEMA_VERSION,
+		cycleId: input.cycleId,
+		sequence: input.sequence,
+		windowId: state.campaign.windowId,
+		startedAt: input.startedAt,
+		observedAt: input.observedAt,
+		deploymentRevisionDigest: deployment.revisionDigest,
+		expectedRunCount: state.campaign.schedule.length,
+		status: observations.length === state.campaign.schedule.length ? "complete" : "partial",
+		observations,
+		previousCycleDigest: existing === void 0 ? state.cycles.at(-1)?.cycleDigest ?? null : existing.previousCycleDigest
+	});
+	if (existing !== void 0) {
+		if (existing.cycleDigest === proposed.cycleDigest) return state;
+		fail("cycle replay conflicts with an append-only cycle");
+	}
+	if (input.sequence !== state.cycles.length + 1) fail("cycle sequence is out of order");
+	if (Date.parse(input.observedAt) < Date.parse(state.updatedAt)) fail("cycle observedAt is older than the campaign checkpoint");
+	const cycles = [...clone(state.cycles), proposed];
+	const stateRevision = state.stateRevision + 1;
+	return sealState({
+		schemaVersion: SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION,
+		campaign: clone(state.campaign),
+		deploymentHistory: clone(state.deploymentHistory),
+		cycles,
+		partialScorecard: createPartialScorecard(state.campaign, cycles, stateRevision, input.observedAt),
+		stateRevision,
+		previousStateDigest: state.stateDigest,
+		updatedAt: input.observedAt
+	});
+}
+function appendShadowDeploymentRevision(state, deployment, observedAt) {
+	assertShadowCampaignState(state);
+	if (!verifyAgentDeployment(deployment)) fail("Deployment digest verification failed");
+	assertTime(observedAt, "observedAt");
+	if (deployment.environment === "production" || deployment.active) fail("Shadow campaign rejects active or Production Deployment revisions");
+	const previous = state.deploymentHistory.at(-1);
+	if (previous === void 0) fail("campaign has no Deployment revision");
+	if (deployment.deploymentDigest === previous.deploymentDigest) return state;
+	if (deployment.deploymentId !== previous.deploymentId || deployment.releaseId !== state.campaign.release.releaseId || deployment.releaseDigest !== state.campaign.release.releaseDigest) fail("Deployment revision does not preserve frozen Release identity");
+	if (deployment.revision !== previous.revision + 1) fail("Deployment revision is out of order");
+	if (Date.parse(observedAt) < Date.parse(state.updatedAt)) fail("Deployment revision observedAt is older than the checkpoint");
+	const next = sealDeploymentRevision({
+		sequence: previous.sequence + 1,
+		deploymentId: deployment.deploymentId,
+		releaseId: deployment.releaseId,
+		releaseDigest: deployment.releaseDigest,
+		deploymentDigest: deployment.deploymentDigest,
+		revision: deployment.revision,
+		environment: deployment.environment,
+		active: false,
+		observedAt,
+		previousRevisionDigest: previous.revisionDigest
+	});
+	const stateRevision = state.stateRevision + 1;
+	return sealState({
+		schemaVersion: SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION,
+		campaign: clone(state.campaign),
+		deploymentHistory: [...clone(state.deploymentHistory), next],
+		cycles: clone(state.cycles),
+		partialScorecard: createPartialScorecard(state.campaign, state.cycles, stateRevision, observedAt),
+		stateRevision,
+		previousStateDigest: state.stateDigest,
+		updatedAt: observedAt
+	});
+}
+function assertMeasurement(value, field) {
+	assertExactKeys(value, field, ["status"], [
+		"value",
+		"sourceRef",
+		"reasonCode"
+	]);
+	if (value.status === "available") {
+		if (!Object.hasOwn(value, "value") || typeof value.sourceRef !== "string") fail(`${field} available measurement is incomplete`);
+	} else if ((value.status === "unavailable" || value.status === "not-applicable") && typeof value.reasonCode === "string") return;
+	else fail(`${field} status is invalid`);
+}
+function assertSchedule(schedule, campaign) {
+	if (!Array.isArray(schedule) || schedule.length === 0) fail("campaign schedule must be non-empty");
+	schedule.forEach((item, index) => {
+		assertExactKeys(item, `schedule[${index}]`, [
+			"ordinal",
+			"candidateId",
+			"caseId",
+			"seed",
+			"repeatIndex",
+			"scheduleKey"
+		]);
+		if (item.ordinal !== index + 1) fail("campaign schedule ordinal is not contiguous");
+		assertId(item.candidateId, "schedule.candidateId");
+		assertId(item.caseId, "schedule.caseId");
+		assertNonNegativeInteger(item.seed, "schedule.seed");
+		if (!Number.isSafeInteger(item.repeatIndex) || item.repeatIndex < 1) fail("schedule.repeatIndex is invalid");
+		assertDigest(item.scheduleKey, "schedule.scheduleKey");
+		const expected = canonicalSha256([
+			campaign.suiteDigest,
+			item.candidateId,
+			item.caseId,
+			item.seed
+		]);
+		if (item.scheduleKey !== expected) fail("scheduleKey is not deterministic");
+	});
+	if (new Set(schedule.map((item) => item.scheduleKey)).size !== schedule.length) fail("campaign schedule contains duplicates");
+}
+function assertShadowCampaignState(value) {
+	assertExactKeys(value, "state", [
+		"schemaVersion",
+		"campaign",
+		"deploymentHistory",
+		"cycles",
+		"partialScorecard",
+		"stateRevision",
+		"previousStateDigest",
+		"updatedAt",
+		"stateDigest"
+	]);
+	if (value.schemaVersion !== "shadow-campaign-state/v1") fail("state schemaVersion is unsupported");
+	assertDigest(value.stateDigest, "state.stateDigest");
+	if (bodyDigest(value, "stateDigest") !== value.stateDigest) fail("state digest verification failed");
+	const findings = scanSanitizedPayload(value);
+	if (findings.length > 0) fail(`state redaction rejected at ${findings[0]?.path ?? "$"}`);
+	const state = value;
+	assertExactKeys(state.campaign, "campaign", [
+		"campaignId",
+		"windowId",
+		"createdAt",
+		"minimumDurationMs",
+		"plannedCycleCount",
+		"truth",
+		"release",
+		"experimentId",
+		"suiteDigest",
+		"orderSeed",
+		"schedule",
+		"scheduleDigest",
+		"campaignDigest"
+	]);
+	assertId(state.campaign.campaignId, "campaign.campaignId");
+	assertId(state.campaign.windowId, "campaign.windowId");
+	assertTime(state.campaign.createdAt, "campaign.createdAt");
+	assertNonNegativeInteger(state.campaign.minimumDurationMs, "campaign.minimumDurationMs");
+	if (state.campaign.minimumDurationMs < 6048e5) fail("campaign minimum duration is below seven days");
+	if (!Number.isSafeInteger(state.campaign.plannedCycleCount) || state.campaign.plannedCycleCount < 1) fail("campaign plannedCycleCount is invalid");
+	assertTruth(state.campaign.truth, "campaign.truth");
+	assertExactKeys(state.campaign.release, "campaign.release", [
+		"releaseId",
+		"releaseDigest",
+		"sourceSha256"
+	]);
+	assertId(state.campaign.release.releaseId, "campaign.release.releaseId");
+	assertDigest(state.campaign.release.releaseDigest, "campaign.release.releaseDigest");
+	assertDigest(state.campaign.release.sourceSha256, "campaign.release.sourceSha256");
+	assertId(state.campaign.experimentId, "campaign.experimentId");
+	assertDigest(state.campaign.suiteDigest, "campaign.suiteDigest");
+	assertNonNegativeInteger(state.campaign.orderSeed, "campaign.orderSeed");
+	assertSchedule(state.campaign.schedule, state.campaign);
+	if (canonicalSha256(state.campaign.schedule) !== state.campaign.scheduleDigest) fail("campaign schedule digest verification failed");
+	if (bodyDigest(state.campaign, "campaignDigest") !== state.campaign.campaignDigest) fail("campaign digest verification failed");
+	if (!Array.isArray(state.deploymentHistory) || state.deploymentHistory.length === 0) fail("deploymentHistory must be non-empty");
+	state.deploymentHistory.forEach((revision, index) => {
+		assertExactKeys(revision, `deploymentHistory[${index}]`, [
+			"sequence",
+			"deploymentId",
+			"releaseId",
+			"releaseDigest",
+			"deploymentDigest",
+			"revision",
+			"environment",
+			"active",
+			"observedAt",
+			"previousRevisionDigest",
+			"revisionDigest"
+		]);
+		if (revision.sequence !== index + 1) fail("Deployment history sequence is not contiguous");
+		assertNonProductionEnvironment(revision.environment, "Deployment environment");
+		if (revision.active !== false) fail("Shadow campaign cannot contain an active Deployment");
+		if (revision.releaseId !== state.campaign.release.releaseId || revision.releaseDigest !== state.campaign.release.releaseDigest) fail("Deployment history does not bind the frozen Release");
+		if (revision.previousRevisionDigest !== (index === 0 ? null : state.deploymentHistory[index - 1]?.revisionDigest)) fail("Deployment history digest chain is broken");
+		if (bodyDigest(revision, "revisionDigest") !== revision.revisionDigest) fail("Deployment revision digest verification failed");
+	});
+	if (!Array.isArray(state.cycles)) fail("cycles must be an array");
+	state.cycles.forEach((cycle, index) => {
+		assertExactKeys(cycle, `cycles[${index}]`, [
+			"schemaVersion",
+			"cycleId",
+			"sequence",
+			"windowId",
+			"startedAt",
+			"observedAt",
+			"deploymentRevisionDigest",
+			"expectedRunCount",
+			"status",
+			"observations",
+			"previousCycleDigest",
+			"cycleDigest"
+		]);
+		if (cycle.schemaVersion !== "shadow-observation-cycle/v1" || cycle.sequence !== index + 1 || cycle.windowId !== state.campaign.windowId) fail("cycle identity is invalid");
+		if (cycle.previousCycleDigest !== (index === 0 ? null : state.cycles[index - 1]?.cycleDigest)) fail("cycle digest chain is broken");
+		if (!state.deploymentHistory.some((revision) => revision.revisionDigest === cycle.deploymentRevisionDigest)) fail("cycle Deployment reference is not closed");
+		if (cycle.expectedRunCount !== state.campaign.schedule.length) fail("cycle expectedRunCount drifted");
+		if (!Array.isArray(cycle.observations)) fail("cycle observations must be an array");
+		const keys = /* @__PURE__ */ new Set();
+		cycle.observations.forEach((observation, observationIndex) => {
+			assertExactKeys(observation, `cycles[${index}].observations[${observationIndex}]`, [
+				"observationId",
+				"sourceRunId",
+				"recordDigest",
+				"scheduleKey",
+				"candidateId",
+				"caseId",
+				"seed",
+				"repeatIndex",
+				"deliveryEnvironment",
+				"status",
+				"hardGatePassed",
+				"modelInvocations",
+				"toolCalls",
+				"usage",
+				"cost",
+				"occurredAt",
+				"observedAt",
+				"evidenceDigest",
+				"truth"
+			], ["outputDigest"]);
+			if (keys.has(observation.scheduleKey)) fail("cycle contains duplicate schedule observations");
+			keys.add(observation.scheduleKey);
+			const item = state.campaign.schedule.find((entry) => entry.scheduleKey === observation.scheduleKey);
+			if (item === void 0 || item.candidateId !== observation.candidateId || item.caseId !== observation.caseId || item.seed !== observation.seed || item.repeatIndex !== observation.repeatIndex) fail("observation schedule reference is invalid");
+			const expectedId = `observation-${canonicalSha256([
+				state.campaign.campaignId,
+				cycle.cycleId,
+				item.scheduleKey,
+				observation.recordDigest
+			]).slice(0, 40)}`;
+			if (observation.observationId !== expectedId) fail("observation id is not deterministic");
+			assertNonProductionEnvironment(observation.deliveryEnvironment, "observation.deliveryEnvironment");
+			assertTruth(observation.truth, "observation.truth");
+			assertMeasurement(observation.modelInvocations, "observation.modelInvocations");
+			assertMeasurement(observation.toolCalls, "observation.toolCalls");
+			assertMeasurement(observation.usage, "observation.usage");
+			assertMeasurement(observation.cost, "observation.cost");
+			assertDigest(observation.recordDigest, "observation.recordDigest");
+			assertDigest(observation.evidenceDigest, "observation.evidenceDigest");
+		});
+		if (cycle.status !== (cycle.observations.length === cycle.expectedRunCount ? "complete" : "partial")) fail("cycle status does not match observation cardinality");
+		if (bodyDigest(cycle, "cycleDigest") !== cycle.cycleDigest) fail("cycle digest verification failed");
+	});
+	assertNonNegativeInteger(state.stateRevision, "state.stateRevision");
+	if (state.stateRevision !== state.cycles.length + state.deploymentHistory.length - 1) fail("stateRevision does not match append-only history");
+	if (state.previousStateDigest !== null) assertDigest(state.previousStateDigest, "state.previousStateDigest");
+	assertTime(state.updatedAt, "state.updatedAt");
+	if (canonicalSha256(createPartialScorecard(state.campaign, state.cycles, state.stateRevision, state.updatedAt)) !== canonicalSha256(state.partialScorecard)) fail("partial scorecard verification failed");
+}
+function verifyShadowCampaignState(value) {
+	try {
+		assertShadowCampaignState(value);
+		return true;
+	} catch {
+		return false;
+	}
+}
+function createShadowCampaignOutbox(state, previousEnvelopeDigest = null) {
+	assertShadowCampaignState(state);
+	if (previousEnvelopeDigest !== null) assertDigest(previousEnvelopeDigest, "previousEnvelopeDigest");
+	const deployment = state.deploymentHistory.at(-1);
+	if (deployment === void 0) fail("campaign has no Deployment revision");
+	const idempotencyKey = `shadow-${canonicalSha256([
+		state.campaign.campaignId,
+		state.stateRevision,
+		state.stateDigest
+	]).slice(0, 48)}`;
+	const body = {
+		schemaVersion: SHADOW_OUTBOX_SCHEMA_VERSION,
+		kind: "aibaji.shadow-campaign.checkpoint",
+		preparedAt: state.updatedAt,
+		sequence: state.stateRevision,
+		idempotencyKey,
+		previousEnvelopeDigest,
+		sourceIdentity: {
+			campaignId: state.campaign.campaignId,
+			releaseId: state.campaign.release.releaseId,
+			releaseDigest: state.campaign.release.releaseDigest,
+			deploymentId: deployment.deploymentId,
+			deploymentDigest: deployment.deploymentDigest
+		},
+		payload: {
+			stateDigest: state.stateDigest,
+			partialScorecardDigest: state.partialScorecard.scorecardDigest,
+			cycleCount: state.cycles.length,
+			cycleDigests: state.cycles.map((cycle) => cycle.cycleDigest)
+		},
+		truth: {
+			...clone(state.campaign.truth),
+			transferPrepared: true,
+			authenticatedTransfer: false
+		},
+		ingress: {
+			authentication: "required-external",
+			authenticated: false
+		},
+		exclusions: [...SHADOW_OUTBOX_EXCLUSIONS]
+	};
+	return {
+		...body,
+		envelopeDigest: canonicalSha256(body)
+	};
+}
+function assertShadowCampaignOutbox(value, state) {
+	assertShadowCampaignState(state);
+	assertExactKeys(value, "outbox", [
+		"schemaVersion",
+		"kind",
+		"preparedAt",
+		"sequence",
+		"idempotencyKey",
+		"previousEnvelopeDigest",
+		"sourceIdentity",
+		"payload",
+		"truth",
+		"ingress",
+		"exclusions",
+		"envelopeDigest"
+	]);
+	const outbox = value;
+	if (outbox.schemaVersion !== "shadow-campaign-outbox/v1" || outbox.kind !== "aibaji.shadow-campaign.checkpoint") fail("outbox schema or kind is invalid");
+	if (bodyDigest(outbox, "envelopeDigest") !== outbox.envelopeDigest) fail("outbox envelope digest verification failed");
+	if (scanSanitizedPayload(outbox).length > 0) fail("outbox redaction scan failed");
+	if (canonicalSha256(createShadowCampaignOutbox(state, outbox.previousEnvelopeDigest)) !== canonicalSha256(outbox)) fail("outbox does not bind the campaign checkpoint");
+	if (outbox.ingress.authentication !== "required-external" || outbox.ingress.authenticated !== false || outbox.truth.authenticatedTransfer !== false) fail("outbox cannot claim authenticated transfer");
+}
+function verifyShadowCampaignOutbox(value, state) {
+	try {
+		assertShadowCampaignOutbox(value, state);
+		return true;
+	} catch {
+		return false;
+	}
+}
+function sealShadowOutboxManifest(input) {
+	const { manifestDigest: _ignored, ...body } = input;
+	const cloned = clone(body);
+	return {
+		...cloned,
+		manifestDigest: canonicalSha256(cloned)
+	};
+}
+function assertShadowOutboxManifest(value, files) {
+	assertExactKeys(value, "manifest", [
+		"schemaVersion",
+		"createdAt",
+		"producer",
+		"artifacts",
+		"ingressMetadata",
+		"exclusions",
+		"manifestDigest"
+	]);
+	const manifest = value;
+	if (manifest.schemaVersion !== "shadow-campaign-outbox-manifest/v1") fail("manifest schemaVersion is invalid");
+	if (bodyDigest(manifest, "manifestDigest") !== manifest.manifestDigest) fail("manifest digest verification failed");
+	if (scanSanitizedPayload(manifest).length > 0) fail("manifest redaction scan failed");
+	assertTime(manifest.createdAt, "manifest.createdAt");
+	if (!/^[a-f0-9]{40,64}$/.test(manifest.producer.sourceBaseCommit)) fail("manifest producer sourceBaseCommit is invalid");
+	if (!RELATIVE_PATH.test(manifest.producer.implementation.path)) fail("manifest implementation path must be relative");
+	if (hashBytes(files.implementation) !== manifest.producer.implementation.fileSha256) fail("manifest implementation SHA does not match");
+	if (hashBytes(files.checkpoint) !== manifest.artifacts.checkpoint.fileSha256) fail("manifest checkpoint SHA does not match");
+	if (hashBytes(files.outbox) !== manifest.artifacts.outbox.fileSha256) fail("manifest outbox SHA does not match");
+	for (const path of [manifest.artifacts.checkpoint.path, manifest.artifacts.outbox.path]) if (!RELATIVE_PATH.test(path)) fail("manifest artifact path must be relative");
+	let stateValue;
+	let outboxValue;
+	try {
+		stateValue = JSON.parse(files.checkpoint.toString());
+	} catch {
+		fail("checkpoint is not valid JSON");
+	}
+	try {
+		outboxValue = JSON.parse(files.outbox.toString());
+	} catch {
+		fail("outbox is not valid JSON");
+	}
+	assertShadowCampaignState(stateValue);
+	const state = stateValue;
+	assertShadowCampaignOutbox(outboxValue, state);
+	const outbox = outboxValue;
+	if (manifest.artifacts.checkpoint.stateDigest !== state.stateDigest || manifest.artifacts.outbox.envelopeDigest !== outbox.envelopeDigest) fail("manifest artifact digests do not close");
+	if (manifest.ingressMetadata.campaignId !== state.campaign.campaignId || manifest.ingressMetadata.sequence !== outbox.sequence || manifest.ingressMetadata.idempotencyKey !== outbox.idempotencyKey) fail("manifest ingress metadata does not bind the outbox");
+	if (manifest.ingressMetadata.authentication !== "required-external" || manifest.ingressMetadata.authenticated !== false) fail("manifest cannot claim authenticated ingress");
+	if (new Set(manifest.exclusions).size !== SHADOW_OUTBOX_EXCLUSIONS.length || canonicalSha256([...manifest.exclusions].sort()) !== canonicalSha256([...SHADOW_OUTBOX_EXCLUSIONS])) fail("manifest exclusions are incomplete");
+}
+function verifyShadowOutboxManifest(value, files) {
+	try {
+		assertShadowOutboxManifest(value, files);
+		return true;
+	} catch {
+		return false;
+	}
+}
+//#endregion
+export { AGENT_DEPLOYMENT_SCHEMA_VERSION, AGENT_RELEASE_SCHEMA_VERSION, EXPERIMENT_SUITE_SCHEMA_VERSION, MINIMUM_SHADOW_DURATION_MS, NATIVE_BUNDLE_KIND, NATIVE_BUNDLE_SCHEMA_ID, NATIVE_BUNDLE_SCHEMA_VERSION, NATIVE_TRANSFER_MANIFEST_SCHEMA_VERSION, NativeContractError, REQUIRED_NATIVE_TRANSFER_EXCLUSIONS, RUN_RECORD_SCHEMA_VERSION, SANITIZED_ENVELOPE_SCHEMA_VERSION, SCORECARD_SCHEMA_VERSION, SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION, SHADOW_CYCLE_SCHEMA_VERSION, SHADOW_OUTBOX_EXCLUSIONS, SHADOW_OUTBOX_MANIFEST_SCHEMA_VERSION, SHADOW_OUTBOX_SCHEMA_VERSION, SHADOW_SCORECARD_SCHEMA_VERSION, appendShadowCycle, appendShadowDeploymentRevision, applyStoredPlan, assertNativeExperimentBundle, assertNativeTransferManifest, assertShadowCampaignOutbox, assertShadowCampaignState, assertShadowOutboxManifest, callAgent, canonicalJson, canonicalSha256, collectFleetUpdates, computeProfileHash, createAgentClient, createAgentPlan, createExperimentScorecard, createFleetPlan, createShadowCampaign, createShadowCampaignOutbox, createStoredPlan, createUpdateMonitor, exactSourceKind, inspectAgent, isSupportedDshVersion, parseAgentConfig, parseFleetManifest, projectLegacyReleaseManifest, promoteAgentDeployment, readAction, readAgentConfig, reconcileFleet, runExperiment, scanSanitizedPayload, sealExperimentSuite, sealNativeTransferManifest, sealReleaseManifest, sealSanitizedEnvelope, sealShadowOutboxManifest, sha256Canonical, splitLegacyReleaseManifest, systemUpdateProbe, validateAgentTarget, validateFleetPlan, validateFleetPlanApproval, verifyAgentDeployment, verifyExperimentRunRecord, verifyExperimentScorecard, verifyExperimentSuite, verifyImmutableAgentRelease, verifyNativeExperimentBundle, verifyNativeTransferManifest, verifyReleaseManifest, verifySanitizedEnvelope, verifyShadowCampaignOutbox, verifyShadowCampaignState, verifyShadowOutboxManifest };

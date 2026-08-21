@@ -54,6 +54,26 @@ export {
   verifyNativeExperimentBundle,
   verifyNativeTransferManifest,
 } from './platform/native-contract.ts'
+export {
+  MINIMUM_SHADOW_DURATION_MS,
+  SHADOW_CAMPAIGN_STATE_SCHEMA_VERSION,
+  SHADOW_CYCLE_SCHEMA_VERSION,
+  SHADOW_OUTBOX_EXCLUSIONS,
+  SHADOW_OUTBOX_MANIFEST_SCHEMA_VERSION,
+  SHADOW_OUTBOX_SCHEMA_VERSION,
+  SHADOW_SCORECARD_SCHEMA_VERSION,
+  appendShadowCycle,
+  appendShadowDeploymentRevision,
+  assertShadowCampaignOutbox,
+  assertShadowCampaignState,
+  assertShadowOutboxManifest,
+  createShadowCampaign,
+  createShadowCampaignOutbox,
+  sealShadowOutboxManifest,
+  verifyShadowCampaignOutbox,
+  verifyShadowCampaignState,
+  verifyShadowOutboxManifest,
+} from './platform/shadow-campaign.ts'
 export type * from './agent/config.ts'
 export type * from './agent/planner.ts'
 export type * from './agent/protocol.ts'
@@ -63,4 +83,5 @@ export type * from './platform/release-deployment.ts'
 export type * from './platform/experiment.ts'
 export type * from './platform/handoff.ts'
 export type * from './platform/native-contract.ts'
+export type * from './platform/shadow-campaign.ts'
 export type * from './shared.ts'

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "shadow-campaign-outbox-manifest/v1",
+  "createdAt": "2026-08-21T03:36:46.209Z",
+  "producer": {
+    "project": "dsh-fleet",
+    "sourceBaseCommit": "b93aaca19ab2d57bf1d66427990564658b58651a",
+    "implementation": {
+      "path": "src/platform/shadow-campaign.ts",
+      "fileSha256": "9b653057647994410ce130364481c62827125d5dc8013425517ba216a549325b"
+    }
+  },
+  "artifacts": {
+    "checkpoint": {
+      "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-checkpoint.json",
+      "fileSha256": "993b0be4bd41c90445e730bde02d1e39a0e0fd3b138d03bc21dca2a93c5d132d",
+      "stateDigest": "de1c3be0e5a042fcbb57e6be8e7c90e6332ec9cf34567f2c2b607112f5de24df"
+    },
+    "outbox": {
+      "path": "docs/delivery/experiment-shadow-loop-v1/shadow-campaign-outbox.json",
+      "fileSha256": "1d22b593f3e85013b630b9013e9a461874aefe5d383b0a33bea471dd583ac1e9",
+      "envelopeDigest": "468204bf6ba18f042d768609e5eea4357cee3cb159cda08fd577f41dd97d9a28"
+    }
+  },
+  "ingressMetadata": {
+    "campaignId": "aibaji-business-auditor-shadow-v1",
+    "sequence": 1,
+    "idempotencyKey": "shadow-7a9e78d77facac6ba9a2585d8ffd37c8ad018a793a925ad9",
+    "authentication": "required-external",
+    "authenticated": false
+  },
+  "exclusions": [
+    "absolute-user-paths",
+    "business-content",
+    "credentials",
+    "ingress-endpoint",
+    "live-runtime-state",
+    "production-promotion",
+    "raw-prompts",
+    "raw-responses"
+  ],
+  "manifestDigest": "f609693d139efbced881231afa29f71647292556d33fb6e6621b76329a41d107"
+}

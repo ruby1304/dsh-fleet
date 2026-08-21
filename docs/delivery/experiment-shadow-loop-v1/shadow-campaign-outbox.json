@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "shadow-campaign-outbox/v1",
+  "kind": "aibaji.shadow-campaign.checkpoint",
+  "preparedAt": "2026-08-21T03:36:46.209Z",
+  "sequence": 1,
+  "idempotencyKey": "shadow-7a9e78d77facac6ba9a2585d8ffd37c8ad018a793a925ad9",
+  "previousEnvelopeDigest": null,
+  "sourceIdentity": {
+    "campaignId": "aibaji-business-auditor-shadow-v1",
+    "releaseId": "release-aibaji-experiment-shadow-loop-v1-offline",
+    "releaseDigest": "c3cb6285e39820028e22d71e1ad723e350429a7bcc72ae906af2ebfbeb079254",
+    "deploymentId": "legacy-22dfd8aaa947094ab28d16c5",
+    "deploymentDigest": "636a0649d71e0d417147e1d83094f300cdea60ade1441f68907a10fc2545fdc1"
+  },
+  "payload": {
+    "stateDigest": "de1c3be0e5a042fcbb57e6be8e7c90e6332ec9cf34567f2c2b607112f5de24df",
+    "partialScorecardDigest": "557dbf57818f19f5cae6d74d1222ac55c8b5236f766a50702a73650f52b7c971",
+    "cycleCount": 1,
+    "cycleDigests": [
+      "69bb02a71ac1308f4038050423d2fd096f0332f766f484b5c687ccc143b759dc"
+    ]
+  },
+  "truth": {
+    "live": false,
+    "recorded": true,
+    "simulated": false,
+    "basis": "frozen-fixture",
+    "transferPrepared": true,
+    "authenticatedTransfer": false
+  },
+  "ingress": {
+    "authentication": "required-external",
+    "authenticated": false
+  },
+  "exclusions": [
+    "absolute-user-paths",
+    "business-content",
+    "credentials",
+    "ingress-endpoint",
+    "live-runtime-state",
+    "production-promotion",
+    "raw-prompts",
+    "raw-responses"
+  ],
+  "envelopeDigest": "468204bf6ba18f042d768609e5eea4357cee3cb159cda08fd577f41dd97d9a28"
+}
